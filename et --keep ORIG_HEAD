@@ -1,0 +1,25 @@
+[33m699fa9b[m[33m ([m[1;36mHEAD -> [m[1;32mmain[m[33m)[m HEAD@{0}: commit: Finalized the categories part
+[33ma2f6477[m HEAD@{1}: commit: Added home screen changes and also summary and tts
+[33m347dd57[m HEAD@{2}: commit: Home screen Api
+[33m93136f5[m HEAD@{3}: commit: Finalized the google sign in apis and the otp apis (only problem is afti is sending 4 otp chars instead of 4)
+[33m9b39319[m HEAD@{4}: commit: Auth api's done(login signup)
+[33mf4d064b[m HEAD@{5}: pull origin main: Fast-forward
+[33mc01d3d9[m HEAD@{6}: commit: changes v2
+[33m82fdb8c[m HEAD@{7}: commit: Finalized the app
+[33m626e023[m HEAD@{8}: commit: Finalized the app
+[33mf0fab1b[m HEAD@{9}: pull origin main: Fast-forward
+[33m6514d06[m HEAD@{10}: commit: Finalized the localization
+[33m8cef05f[m HEAD@{11}: commit: Finalized the localization
+[33m0778ff5[m HEAD@{12}: pull origin main: Fast-forward
+[33m614a6a2[m HEAD@{13}: commit (merge): Resolved merge conflicts
+[33mb982a58[m HEAD@{14}: commit: Finalized the localization in all the screens
+[33m765db54[m HEAD@{15}: pull origin main: Merge made by the 'ort' strategy.
+[33m8dffdc5[m HEAD@{16}: commit: Finalized the app
+[33m6b1ebbe[m HEAD@{17}: commit: Finalized the app
+[33mcf8505c[m HEAD@{18}: commit (merge): finalized the app
+[33m8df4304[m HEAD@{19}: commit (merge): Solved the merge conflicts
+[33m342a3a7[m HEAD@{20}: commit: some screens and popups added
+[33m78692d7[m HEAD@{21}: commit: Finalized the explore books screen with popups and saved screens and get premium screen in saved
+[33mc68fdf0[m HEAD@{22}: commit: Some changes in the explore book
+[33m0dc8e77[m HEAD@{23}: pull origin main: Fast-forward
+[33me5d5726[m HEAD@{24}: commit (initial): Added skeleton of the project and some basic widgets

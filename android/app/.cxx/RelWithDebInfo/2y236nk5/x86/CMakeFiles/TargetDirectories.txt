@@ -1,0 +1,2 @@
+E:/Therapeou-main/Thamra/android/app/.cxx/RelWithDebInfo/2y236nk5/x86/CMakeFiles/edit_cache.dir
+E:/Therapeou-main/Thamra/android/app/.cxx/RelWithDebInfo/2y236nk5/x86/CMakeFiles/rebuild_cache.dir

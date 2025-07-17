@@ -1,0 +1,2 @@
+D:/FYP/Thamra/android/app/.cxx/Debug/4c2v1t72/x86_64/CMakeFiles/edit_cache.dir
+D:/FYP/Thamra/android/app/.cxx/Debug/4c2v1t72/x86_64/CMakeFiles/rebuild_cache.dir

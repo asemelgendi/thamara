@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "209393084796",
+    "project_id": "thamra-app",
+    "storage_bucket": "thamra-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:209393084796:android:35a68e9f7b2942bb9fdcf9",
+        "android_client_info": {
+          "package_name": "com.roxytechnologies.thamra"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "209393084796-p72q2b43l7rshn87kbhnc3489u0v4nnv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.roxytechnologies.thamra",
+            "certificate_hash": "d4fbed05109a60cf56f92dbae865e06f720d26d8"
+          }
+        },
+        {
+          "client_id": "209393084796-ru9ol9b9ql4r233j6g4f4enaqm0i1fp1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-5ZRcFdGf3i5fNGwmjzGzcvZXo1xQRII"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "209393084796-ru9ol9b9ql4r233j6g4f4enaqm0i1fp1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

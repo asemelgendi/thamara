@@ -1,0 +1,2 @@
+C:/Users/PMLS/Documents/Flutter Projects/thamra/android/app/.cxx/RelWithDebInfo/y166y3y8/x86/CMakeFiles/edit_cache.dir
+C:/Users/PMLS/Documents/Flutter Projects/thamra/android/app/.cxx/RelWithDebInfo/y166y3y8/x86/CMakeFiles/rebuild_cache.dir

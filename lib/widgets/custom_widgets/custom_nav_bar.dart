@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:thamra/controllers/audio_controller.dart';
+import 'package:thamra/controllers/book_reading_controller.dart';
+import 'package:thamra/controllers/home_controller.dart';
+import 'package:thamra/controllers/user_controller.dart';
+import 'package:thamra/utils/app_colors.dart';
+import 'package:thamra/utils/app_images.dart';
+
+import '../../controllers/navigation_controller.dart';
+
+class CustomBottomNavBar extends StatelessWidget {
+  const CustomBottomNavBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final HomeController homeController =
+        Get.isRegistered() ? Get.find() : Get.put(HomeController());
+    final UserController userController = Get.find();
+    final NavigationController controller =
+        Get.isRegistered() ? Get.find() : Get.put(NavigationController());
+    final AudioController audioController = Get.isRegistered()
+        ? Get.find<AudioController>()
+        : Get.put(AudioController());
+
+    Widget buildIcon(String assetPath, bool isSelected) {
+      return ColorFiltered(
+        colorFilter: ColorFilter.mode(
+          isSelected ? AppColors.themeColor1 : AppColors.bnvInactiveColor,
+          BlendMode.srcIn,
+        ),
+        child: Image.asset(
+          assetPath,
+          height: 30.h,
+          width: 30.w,
+        ),
+      );
+    }
+
+    return Obx(
+      () => SizedBox(
+        height: audioController.isOpen.value ? 150.h : 90.h,
+        child: Column(
+          children: [
+            audioController.isOpen.value
+                ? Container(
+                    width: double.infinity,
+                    height: 60.h,
+                    color: AppColors.primaryColor,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12.0).w,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          InkWell(
+                            child: Icon(
+                              size: 30.w,
+                              audioController.isPlaying.value
+                                  ? Icons.pause
+                                  : Icons.play_arrow,
+                              color: Colors.black,
+                            ),
+                            onTap: () {
+                              audioController.togglePlayPause(
+                                  audioController.currentBook.value!);
+                            },
+                          ),
+                          const Spacer(),
+                          Text(
+                            audioController.currentBook.value?.title ?? '',
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              color: Colors.black,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Spacer(),
+                          InkWell(
+                            child: Icon(
+                              size: 30.w,
+                              Icons.close,
+                              color: Colors.black,
+                            ),
+                            onTap: () {
+                              audioController.isOpen.value = false;
+                              audioController.currentBook.value = null;
+                              audioController.downloadedAudioFile = null;
+                              audioController.stopAudio();
+                              // print(audioController.currentBook.value?.title);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+            Expanded(
+              child: BottomNavigationBar(
+                currentIndex: controller.selectedIndex.toInt(),
+                onTap: (index) async {
+                  if (controller.selectedIndex == index) {
+                    // Already selected, ignore to prevent duplicate API calls
+                    return;
+                  }
+
+                  controller.setIndex(index);
+
+                  if (index == 0) {
+                    await homeController.refreshHomeData();
+                    BookReadingController.clearAllLocalHighlightsCache();
+                  }
+                },
+
+                type: BottomNavigationBarType.fixed,
+                selectedItemColor: AppColors.darkGreenColor,
+                unselectedItemColor: AppColors.bnvInactiveColor,
+                backgroundColor: AppColors.whiteColor,
+                selectedFontSize: 0,
+                unselectedFontSize: 0,
+                elevation: 5,
+                items: [
+                  BottomNavigationBarItem(
+                    icon: buildIcon(
+                        AppImages.homeBottomNav, controller.selectedIndex == 0),
+                    label: 'profile'.tr,
+                  ),
+                  BottomNavigationBarItem(
+                    icon: buildIcon(AppImages.searchBottomNav,
+                        controller.selectedIndex == 1),
+                    label: 'saved'.tr,
+                  ),
+                  BottomNavigationBarItem(
+                    icon: buildIcon(AppImages.savedBottomNav,
+                        controller.selectedIndex == 2),
+                    label: 'explore'.tr,
+                  ),
+                  BottomNavigationBarItem(
+                    icon: buildIcon(AppImages.profileBottomNav,
+                        controller.selectedIndex == 3),
+                    label: 'home'.tr,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
