@@ -10,7 +10,8 @@ import 'package:thamra/utils/app_images.dart';
 import '../models/books_model.dart';
 import '../widgets/custom_widgets/custom_back_button.dart';
 import '../widgets/custom_widgets/custom_button_widget.dart';
-import 'Home/voice_selection_screen.dart';
+// AUDIO FEATURE REMOVED - Voice selection screen import commented out
+// import 'Home/voice_selection_screen.dart';
 import 'book_reading_screen.dart';
 
 class BookDetailsScreen extends StatefulWidget {
@@ -51,7 +52,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
         return true;
       },
       child: Scaffold(
-        backgroundColor:  AppColors.screenBackgroundColor,
+        backgroundColor: AppColors.screenBackgroundColor,
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -61,7 +62,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 children: [
                   Image.network(
                     (widget.booksModel.image != null &&
-                            widget.booksModel.image!.isNotEmpty)
+                        widget.booksModel.image!.isNotEmpty)
                         ? widget.booksModel.image!
                         : 'https://plus.unsplash.com/premium_photo-1669652639337-c513cc42ead6?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
                     width: double.infinity,
@@ -87,42 +88,43 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       padding: EdgeInsets.symmetric(horizontal: 20.w),
                       child: Row(
                         children: [
-                          Expanded(
-                            child: CustomButtonWidget(
-                                borderRadius: 30,
-                                height: 40.h,
-                                text: 'start_listening'.tr,
-                                textColor: AppColors.whiteColor,
-                                onPressed: () {
-                                  print('Start listening clicked');
-                                  Get.to(() => VoiceSelectionScreen(
-                                        book: widget.booksModel,
-                                      ));
-                                },
-                                backgroundColor: AppColors.primaryColor,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      AppImages.listeningIcon,
-                                      height: 18.r,
-                                      width: 18.r,
-                                      color: AppColors.whiteColor,
-                                    ),
-                                    SizedBox(width: 8.w),
-                                    Text(
-                                     "ابدأ الاستماع",
-                                      style: GoogleFonts.cairo(
-                                       fontSize: 16.sp,
-                                        color: AppColors.whiteColor,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
+                          // AUDIO FEATURE REMOVED - Listen button removed
+                          // Expanded(
+                          //   child: CustomButtonWidget(
+                          //       borderRadius: 30,
+                          //       height: 40.h,
+                          //       text: 'start_listening'.tr,
+                          //       textColor: AppColors.whiteColor,
+                          //       onPressed: () {
+                          //         print('Start listening clicked');
+                          //         Get.to(() => VoiceSelectionScreen(
+                          //               book: widget.booksModel,
+                          //             ));
+                          //       },
+                          //       backgroundColor: AppColors.primaryColor,
+                          //       child: Row(
+                          //         mainAxisAlignment: MainAxisAlignment.center,
+                          //         children: [
+                          //           Image.asset(
+                          //             AppImages.listeningIcon,
+                          //             height: 18.r,
+                          //             width: 18.r,
+                          //             color: AppColors.whiteColor,
+                          //           ),
+                          //           SizedBox(width: 8.w),
+                          //           Text(
+                          //            "ابدأ الاستماع",
+                          //            style: GoogleFonts.cairo(
+                          //             fontSize: 16.sp,
+                          //              color: AppColors.whiteColor,
+                          //              fontWeight: FontWeight.w700,
+                          //            ),
+                          //          ),
+                          //        ],
+                          //      ),
+                          //    ),
+                          //  ),
+                          //  SizedBox(width: 12.w),
                           Expanded(
                             child: CustomButtonWidget(
                               borderRadius: 30,
@@ -131,7 +133,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                               onPressed: () {
                                 print("Start reading clicked");
                                 Get.to(
-                                  () => ReadingScreen(
+                                      () => ReadingScreen(
                                     book: widget.booksModel,
                                     pages: pages.value,
                                     bundleId: widget.bundleId ?? 0,
@@ -197,7 +199,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Wrap your tags so they flow onto new lines instead of overflowing
-                        if (widget.booksModel.tags != null && widget.booksModel.tags!.isNotEmpty)
+                        if (widget.booksModel.tags != null &&
+                            widget.booksModel.tags!.isNotEmpty)
                           Wrap(
                             spacing: 4.w,
                             runSpacing: 4.h,
@@ -251,10 +254,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                         ),
                       ],
                     ),
-
                     SizedBox(height: 20.h),
                     Text(
-                     "ما الذي ستجنيه من هذا الكتاب؟",
+                      "ما الذي ستجنيه من هذا الكتاب؟",
                       style: TextStyle(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w600,
@@ -266,33 +268,33 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: (widget.booksModel.keyPoints?.isEmpty ?? true)
                           ? [
-                              Text(
-                                'No Key Learnings Added',
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w400,
-                                  color: AppColors.blackColorText,
-                                ),
-                              ),
-                            ]
+                        Text(
+                          'No Key Learnings Added',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.blackColorText,
+                          ),
+                        ),
+                      ]
                           : widget.booksModel.keyPoints!
-                              .map(
-                                (keyPoint) => Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '• $keyPoint',
-                                      style: TextStyle(
-                                        fontSize: 14.sp,
-                                        fontWeight: FontWeight.w400,
-                                        color: AppColors.blackColorText,
-                                      ),
-                                    ),
-                                    SizedBox(height: 8.h),
-                                  ],
-                                ),
-                              )
-                              .toList(),
+                          .map(
+                            (keyPoint) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '• $keyPoint',
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.blackColorText,
+                              ),
+                            ),
+                            SizedBox(height: 8.h),
+                          ],
+                        ),
+                      )
+                          .toList(),
                     ),
                     SizedBox(height: 16.h),
                     Text(
@@ -315,7 +317,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                     ),
                     SizedBox(height: 16.h),
                     Text(
-                     "عن المؤلف",
+                      "عن المؤلف",
                       style: TextStyle(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w600,

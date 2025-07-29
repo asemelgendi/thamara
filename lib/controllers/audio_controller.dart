@@ -1,3 +1,12 @@
+// AUDIO FEATURE REMOVED - Entire audio controller commented out
+// This file contains all audio-related functionality including:
+// - Audio player controls (play, pause, stop)
+// - Text-to-speech generation
+// - Playback speed controls
+// - Audio file management
+// - Voice selection functionality
+
+/*
 // audio_controller.dart
 import 'dart:io';
 import 'dart:convert';
@@ -288,3 +297,4 @@ class AudioController extends GetxController {
     }
   }
 }
+*/

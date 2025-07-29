@@ -10,7 +10,8 @@ import 'package:thamra/utils/app_colors.dart';
 import 'package:thamra/utils/localization_service.dart';
 import 'package:thamra/views/onboarding/start_screen.dart';
 
-import 'controllers/audio_controller.dart';
+// AUDIO FEATURE REMOVED - Audio controller import commented out
+// import 'controllers/audio_controller.dart';
 import 'controllers/theme_controller.dart';
 
 Future<void> main() async {
@@ -20,7 +21,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Stripe.publishableKey = dotenv.env['STRIPE_PUBLISHABLE_KEY']!;
   await Stripe.instance.applySettings();
-  Get.put(AudioController());
+  // AUDIO FEATURE REMOVED - Audio controller initialization commented out
+  // Get.put(AudioController());
   runApp(const MyApp());
 }
 

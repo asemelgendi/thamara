@@ -17,7 +17,8 @@ import 'package:thamra/widgets/custom_widgets/custom_bundle_widget.dart';
 import 'package:thamra/widgets/custom_widgets/shimmer_widget.dart';
 
 // import '../../audio_popup/audio_popup_screen.dart';
-import '../../controllers/audio_controller.dart';
+// AUDIO FEATURE REMOVED - Audio controller import commented out
+// import '../../controllers/audio_controller.dart';
 // import '../../controllers/audio_pop_controller.dart';
 import '../../models/books_model.dart';
 import '../../widgets/other/SliverAppBar.dart';
@@ -77,503 +78,492 @@ class _HomeScreenState extends State<HomeScreen> {
           onRefresh: () async {
             await controller.refreshHomeData();
           },
-          child:
-          CustomScrollView(
-              slivers: [
-                const CustomSliverAppBar(
-                  showLanguageDropdown: false,
-                  height: 90,
-                  showLeading: true,
-                  showDivider: true,
-                ),
-                SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 21.0.w),
-                        child: Text(
-                          'visible_categories'.tr,
-                          style: GoogleFonts.cairo(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 18.sp,
-                            color: AppColors.headingGreen,
-                          ),
+          child: CustomScrollView(
+            slivers: [
+              const CustomSliverAppBar(
+                showLanguageDropdown: false,
+                height: 90,
+                showLeading: true,
+                showDivider: true,
+              ),
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 21.0.w),
+                      child: Text(
+                        'visible_categories'.tr,
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18.sp,
+                          color: AppColors.headingGreen,
                         ),
                       ),
-                      SizedBox(height: 10.h),
-                      Obx(() {
-                        if (controller.isLoadingVisibleCategories.value &&
-                            controller.visibleCategories.isEmpty) {
-                          return SizedBox(
-                            height: 165.h,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              shrinkWrap: true,
-                              itemCount: 3,
-                              itemBuilder: (context, index) =>
-                                  const BookShimmerWidget(),
-                            ),
-                          );
-                        }
-                        if (controller.visibleCategories.isEmpty) {
-                          return const Center(
-                              child: Text('لا توجد كتب مجانية '));
-                        }
-                        return Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10.0.w, vertical: 10.h),
-                          child: SizedBox(
-                            // height: 168.h,
-                            height: 175.h,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              shrinkWrap: true,
-                              itemCount: controller.visibleCategories.length,
-                              itemBuilder: (context, index) {
-                                final category =
-                                    controller.visibleCategories[index];
-                                return Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 6.w),
-                                    child:
-                                        CategoryContainer(category: category));
-                              },
-                            ),
+                    ),
+                    SizedBox(height: 10.h),
+                    Obx(() {
+                      if (controller.isLoadingVisibleCategories.value &&
+                          controller.visibleCategories.isEmpty) {
+                        return SizedBox(
+                          height: 165.h,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            itemCount: 3,
+                            itemBuilder: (context, index) =>
+                            const BookShimmerWidget(),
                           ),
                         );
-                      }),
-                      SizedBox(height: 18.h),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 21.0.w),
-                        child: Text(
-                          'free_summaries'.tr,
-                          style: GoogleFonts.cairo(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 18.sp,
-                            color: AppColors.headingGreen,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 10.h),
-                      Obx(() {
-                        if (controller.isLoadingFreeSummaries.value &&
-                            controller.freeBooks.isEmpty) {
-                          return SizedBox(
-                            height: 165.h,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              shrinkWrap: true,
-                              itemCount: 3,
-                              itemBuilder: (context, index) =>
-                                  const BookShimmerWidget(),
-                            ),
-                          );
-                        }
-                        if (controller.freeBooks.isEmpty) {
-                          return const Center(
-                              child: Text('لا توجد كتب مجانية'));
-                        }
-                        return Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10.0.w, vertical: 10.h),
-                          child: SizedBox(
-                            // height: 168.h,
-                            height: 175.h,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              shrinkWrap: true,
-                              itemCount: controller.freeBooks.length,
-                              itemBuilder: (context, index) {
-                                final book = controller.freeBooks[index];
-                                return Padding(
+                      }
+                      if (controller.visibleCategories.isEmpty) {
+                        return const Center(child: Text('لا توجد كتب مجانية '));
+                      }
+                      return Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 10.0.w, vertical: 10.h),
+                        child: SizedBox(
+                          // height: 168.h,
+                          height: 175.h,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            itemCount: controller.visibleCategories.length,
+                            itemBuilder: (context, index) {
+                              final category =
+                              controller.visibleCategories[index];
+                              return Padding(
                                   padding:
-                                      EdgeInsets.symmetric(horizontal: 6.w),
-                                  child: BookShowWidget(
-                                    book: book,
-                                    showName: true,
-                                    onTap: () {
-                                      Get.to(() =>
-                                          BookDetailsScreen(booksModel: book));
-                                    },
+                                  EdgeInsets.symmetric(horizontal: 6.w),
+                                  child: CategoryContainer(category: category));
+                            },
+                          ),
+                        ),
+                      );
+                    }),
+                    SizedBox(height: 18.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 21.0.w),
+                      child: Text(
+                        'free_summaries'.tr,
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18.sp,
+                          color: AppColors.headingGreen,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 10.h),
+                    Obx(() {
+                      if (controller.isLoadingFreeSummaries.value &&
+                          controller.freeBooks.isEmpty) {
+                        return SizedBox(
+                          height: 165.h,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            itemCount: 3,
+                            itemBuilder: (context, index) =>
+                            const BookShimmerWidget(),
+                          ),
+                        );
+                      }
+                      if (controller.freeBooks.isEmpty) {
+                        return const Center(child: Text('لا توجد كتب مجانية'));
+                      }
+                      return Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 10.0.w, vertical: 10.h),
+                        child: SizedBox(
+                          // height: 168.h,
+                          height: 175.h,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            itemCount: controller.freeBooks.length,
+                            itemBuilder: (context, index) {
+                              final book = controller.freeBooks[index];
+                              return Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 6.w),
+                                child: BookShowWidget(
+                                  book: book,
+                                  showName: true,
+                                  onTap: () {
+                                    Get.to(() =>
+                                        BookDetailsScreen(booksModel: book));
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    }),
+                    SizedBox(height: 18.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 21.0.w),
+                      child: Text(
+                        'continue_reading'.tr,
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18.sp,
+                          color: AppColors.headingGreen,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 10.h),
+                    Obx(() {
+                      if (controller.isLoadingContinueReading.value) {
+                        return const ContinueReadingShimmer();
+                      }
+                      if (controller.continueReadingBooks.isEmpty) {
+                        return Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 21.0.w),
+                          child: Container(
+                            height: 192.h,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20.r),
+                              color: AppColors.primaryColor.withOpacity(0.1),
+                            ),
+                            child: Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    AppImages.continueReadingIcon,
+                                    height: 100.h,
+                                    width: 95.w,
                                   ),
-                                );
-                              },
+                                  SizedBox(height: 8.h),
+                                  Text(
+                                    'الرحلة تبدأ بخطوة... هل أنت مستعد للقراءة؟',
+                                    style: GoogleFonts.cairo(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12.sp,
+                                      color: AppColors.primaryColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         );
-                      }),
-                      SizedBox(height: 18.h),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 21.0.w),
-                        child: Text(
-                          'continue_reading'.tr,
-                          style: GoogleFonts.cairo(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 18.sp,
-                            color: AppColors.headingGreen,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 10.h),
-                      Obx(() {
-                        if (controller.isLoadingContinueReading.value) {
-                          return const ContinueReadingShimmer();
-                        }
-                        if (controller.continueReadingBooks.isEmpty) {
-                          return Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 21.0.w),
-                            child: Container(
-                              height: 192.h,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20.r),
-                                color: AppColors.primaryColor.withOpacity(0.1),
-                              ),
-                              child: Center(
+                      }
+                      return Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10.0.w),
+                        child: SizedBox(
+                          height: 190.h,
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            itemCount: controller.continueReadingBooks.length,
+                            itemBuilder: (context, index) {
+                              final data =
+                              controller.continueReadingBooks[index];
+                              print(data.image);
+                              final currentPage =
+                                  controller.currentPageNo[index] ?? 0;
+                              final totalPages =
+                                  int.tryParse(data.pages ?? '1') ?? 1;
+                              return Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 6.w),
                                 child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Image.asset(
-                                      AppImages.continueReadingIcon,
-                                      height: 100.h,
-                                      width: 95.w,
+                                    BookShowWidget(
+                                      book: data,
+                                      onTap: () {
+                                        print(
+                                            "the book image is ${data.headerImage}");
+                                        // print("The book image is ${data.image}");
+                                        Get.to(() => BookDetailsScreen(
+                                          pageNo: currentPage,
+                                          booksModel: data,
+                                        ));
+                                      },
                                     ),
-                                    SizedBox(height: 8.h),
+                                    SizedBox(height: 10.h),
+                                    SizedBox(
+                                      width: 100.w,
+                                      child: Stack(
+                                        children: [
+                                          Container(
+                                            height: 6.h,
+                                            width: double.infinity,
+                                            decoration: BoxDecoration(
+                                              color: Colors.grey[200],
+                                              borderRadius:
+                                              BorderRadius.circular(6.r),
+                                            ),
+                                          ),
+                                          LayoutBuilder(
+                                            builder: (BuildContext context,
+                                                BoxConstraints constraints) {
+                                              double percentage = currentPage ==
+                                                  0
+                                                  ? 0
+                                                  : (currentPage / totalPages) *
+                                                  100;
+                                              double progressWidth =
+                                                  (percentage / 100) *
+                                                      constraints.maxWidth;
+                                              return Container(
+                                                height: 6.h,
+                                                width: progressWidth,
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.primaryColor,
+                                                  borderRadius:
+                                                  BorderRadius.circular(
+                                                      6.r),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    SizedBox(height: 5.h),
                                     Text(
-                                      'الرحلة تبدأ بخطوة... هل أنت مستعد للقراءة؟',
+                                      "$totalPages / $currentPage صفحة",
                                       style: GoogleFonts.cairo(
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 12.sp,
-                                        color: AppColors.primaryColor,
+                                        fontSize: 10.sp,
+                                        color: AppColors.headingGreen,
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ),
-                          );
-                        }
-                        return Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 10.0.w),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    }),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 21.0.w),
+                      child: Text(
+                        'explore_bundles'.tr,
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18.sp,
+                          color: AppColors.headingGreen,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    Obx(() {
+                      if (controller.isLoadingBundles.value) {
+                        return SizedBox(
+                          height: 165.h,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            itemCount: 3,
+                            itemBuilder: (context, index) =>
+                            const BundleShimmerWidget(),
+                          ),
+                        );
+                      }
+                      if (controller.bundles.isEmpty) {
+                        return Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 40.w),
+                            child: Text("لم يتم العثور على الباقة"),
+                          ),
+                        );
+                      }
+                      return NotificationListener<ScrollNotification>(
+                        onNotification: (scrollNotification) {
+                          if (scrollNotification is ScrollEndNotification &&
+                              scrollNotification.metrics.pixels >=
+                                  scrollNotification.metrics.maxScrollExtent -
+                                      50 &&
+                              !controller.isLoadingBundles.value &&
+                              !controller.isLastBundlePage.value) {
+                            controller.fetchBundles();
+                          }
+                          return false;
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10.0.w, vertical: 10.h),
                           child: SizedBox(
-                            height: 190.h,
+                            height: 165.h,
                             child: ListView.builder(
-                              padding: EdgeInsets.zero,
                               scrollDirection: Axis.horizontal,
                               shrinkWrap: true,
-                              itemCount: controller.continueReadingBooks.length,
+                              itemCount: controller.bundles.length,
                               itemBuilder: (context, index) {
-                                final data =
-                                    controller.continueReadingBooks[index];
-                                print(data.image);
-                                final currentPage =
-                                    controller.currentPageNo[index] ?? 0;
-                                final totalPages =
-                                    int.tryParse(data.pages ?? '1') ?? 1;
-                                return Padding(
-                                  padding:
-                                      EdgeInsets.symmetric(horizontal: 6.w),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      BookShowWidget(
-                                        book: data,
-                                        onTap: () {
-                                          print(
-                                              "the book image is ${data.headerImage}");
-                                          // print("The book image is ${data.image}");
-                                          Get.to(() => BookDetailsScreen(
-                                                pageNo: currentPage,
-                                                booksModel: data,
-                                              ));
-                                        },
-                                      ),
-                                      SizedBox(height: 10.h),
-                                      SizedBox(
-                                        width: 100.w,
-                                        child: Stack(
-                                          children: [
-                                            Container(
-                                              height: 6.h,
-                                              width: double.infinity,
-                                              decoration: BoxDecoration(
-                                                color: Colors.grey[200],
-                                                borderRadius:
-                                                    BorderRadius.circular(6.r),
-                                              ),
-                                            ),
-                                            LayoutBuilder(
-                                              builder: (BuildContext context,
-                                                  BoxConstraints constraints) {
-                                                double percentage =
-                                                    currentPage == 0
-                                                        ? 0
-                                                        : (currentPage /
-                                                                totalPages) *
-                                                            100;
-                                                double progressWidth =
-                                                    (percentage / 100) *
-                                                        constraints.maxWidth;
-                                                return Container(
-                                                  height: 6.h,
-                                                  width: progressWidth,
-                                                  decoration: BoxDecoration(
-                                                    color:
-                                                        AppColors.primaryColor,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            6.r),
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      SizedBox(height: 5.h),
-                                      Text(
-                                        "$totalPages / $currentPage صفحة",
-                                        style: GoogleFonts.cairo(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 10.sp,
-                                          color: AppColors.headingGreen,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                final bundle = controller.bundles[index];
+                                return GestureDetector(
+                                  onTap: () {
+                                    print(
+                                        '-----------------------------------------');
+                                    print(
+                                        'going to bundle screen bundle Id ${bundle.id}');
+                                    Get.to(() =>
+                                        OngoingBundleScreen(bundle: bundle));
+                                  },
+                                  child: BundlesWidget(bundle: bundle),
                                 );
                               },
                             ),
                           ),
-                        );
-                      }),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 21.0.w),
-                        child: Text(
-                          'explore_bundles'.tr,
-                          style: GoogleFonts.cairo(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 18.sp,
-                            color: AppColors.headingGreen,
-                          ),
                         ),
+                      );
+                    }),
+                    // SizedBox(height: 15.h,),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 25.w),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text(
+                            "تعليم",
+                            style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 18.sp,
+                                color: AppColors.headingGreen),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: 12.h),
-                      Obx(() {
-                        if (controller.isLoadingBundles.value) {
-                          return SizedBox(
-                            height: 165.h,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              shrinkWrap: true,
-                              itemCount: 3,
-                              itemBuilder: (context, index) =>
-                                  const BundleShimmerWidget(),
-                            ),
-                          );
-                        }
-                        if (controller.bundles.isEmpty) {
-                          return Center(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 40.w),
-                              child: Text("لم يتم العثور على الباقة"),
-                            ),
-                          );
-                        }
-                        return NotificationListener<ScrollNotification>(
-                          onNotification: (scrollNotification) {
-                            if (scrollNotification is ScrollEndNotification &&
-                                scrollNotification.metrics.pixels >=
-                                    scrollNotification.metrics.maxScrollExtent -
-                                        50 &&
-                                !controller.isLoadingBundles.value &&
-                                !controller.isLastBundlePage.value) {
-                              controller.fetchBundles();
-                            }
-                            return false;
-                          },
+                    ),
+                    SizedBox(
+                      height: 5.h,
+                    ),
+                    Obx(() {
+                      if (controller.isLoading.value) {
+                        return SizedBox(
+                          height: 165.h,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            itemCount: 3,
+                            itemBuilder: (context, index) =>
+                            const BundleShimmerWidget(),
+                          ),
+                        );
+                      }
+                      if (controller.cat1Books.isEmpty) {
+                        return Center(
                           child: Padding(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 10.0.w, vertical: 10.h),
-                            child: SizedBox(
-                              height: 165.h,
-                              child: ListView.builder(
-                                scrollDirection: Axis.horizontal,
-                                shrinkWrap: true,
-                                itemCount: controller.bundles.length,
-                                itemBuilder: (context, index) {
-                                  final bundle = controller.bundles[index];
-                                  return GestureDetector(
-                                    onTap: () {
-                                      print(
-                                          '-----------------------------------------');
-                                      print(
-                                          'going to bundle screen bundle Id ${bundle.id}');
-                                      Get.to(() =>
-                                          OngoingBundleScreen(bundle: bundle));
-                                    },
-                                    child: BundlesWidget(bundle: bundle),
-                                  );
-                                },
-                              ),
+                            padding: EdgeInsets.symmetric(vertical: 40.w),
+                            child: Text(
+                              "لم يتم العثور على كتب تعليمية.",
+                              style: TextStyle(fontSize: 16),
                             ),
                           ),
                         );
-                      }),
-                      // SizedBox(height: 15.h,),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 25.w),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Text(
-                              "تعليم",
-                              style: GoogleFonts.cairo(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 18.sp,
-                                  color: AppColors.headingGreen),
-                            ),
-                          ],
+                      }
+                      return SizedBox(
+                        height: 165.h,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 10.w),
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            shrinkWrap: true,
+                            itemCount: controller.cat1Books.length,
+                            itemBuilder: (context, index) {
+                              final category = controller.cat1Books[index];
+                              return Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 6.w),
+                                child: BookShowWidget(
+                                  book: category,
+                                  onTap: () {
+                                    Get.to(() => BookDetailsScreen(
+                                        booksModel: category));
+                                  },
+                                ),
+                              );
+                            },
+                          ),
                         ),
+                      );
+                    }),
+                    SizedBox(
+                      height: 15.h,
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 25.w),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text(
+                            "قيادة",
+                            style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 18.sp,
+                                color: AppColors.headingGreen),
+                          ),
+                        ],
                       ),
-                      SizedBox(
-                        height: 5.h,
-                      ),
-                      Obx(() {
-                        if (controller.isLoading.value) {
-                          return SizedBox(
-                            height: 165.h,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              shrinkWrap: true,
-                              itemCount: 3,
-                              itemBuilder: (context, index) =>
-                                  const BundleShimmerWidget(),
-                            ),
-                          );
-                        }
-                        if (controller.cat1Books.isEmpty) {
-                          return Center(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 40.w),
-                              child: Text(
-                                "لم يتم العثور على كتب تعليمية.",
-                                style: TextStyle(fontSize: 16),
-                              ),
-                            ),
-                          );
-                        }
+                    ),
+                    SizedBox(
+                      height: 5.h,
+                    ),
+                    Obx(() {
+                      if (controller.isLoading.value) {
                         return SizedBox(
                           height: 165.h,
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 10.w),
                             child: ListView.builder(
                               scrollDirection: Axis.horizontal,
-                              physics: const BouncingScrollPhysics(),
                               shrinkWrap: true,
-                              itemCount: controller.cat1Books.length,
-                              itemBuilder: (context, index) {
-                                final category = controller.cat1Books[index];
-                                return Padding(
-                                  padding:
-                                      EdgeInsets.symmetric(horizontal: 6.w),
-                                  child: BookShowWidget(
-                                    book: category,
-                                    onTap: () {
-                                      Get.to(() => BookDetailsScreen(
-                                          booksModel: category));
-                                    },
-                                  ),
-                                );
-                              },
+                              itemCount: 3,
+                              itemBuilder: (context, index) =>
+                              const BundleShimmerWidget(),
                             ),
                           ),
                         );
-                      }),
-                      SizedBox(
-                        height: 15.h,
-                      ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 25.w),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Text(
-                              "قيادة",
-                              style: GoogleFonts.cairo(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 18.sp,
-                                  color: AppColors.headingGreen),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(
-                        height: 5.h,
-                      ),
-                      Obx(() {
-                        if (controller.isLoading.value) {
-                          return SizedBox(
-                            height: 165.h,
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10.w),
-                              child: ListView.builder(
-                                scrollDirection: Axis.horizontal,
-                                shrinkWrap: true,
-                                itemCount: 3,
-                                itemBuilder: (context, index) =>
-                                    const BundleShimmerWidget(),
-                              ),
-                            ),
-                          );
-                        }
-                        if (controller.cat2Books.isEmpty) {
-                          return Center(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 40.w),
-                              child: Text(
-                                "لم يتم العثور على كتب قيادية.",
-                                style: TextStyle(fontSize: 16),
-                              ),
-                            ),
-                          );
-                        }
-                        return SizedBox(
-                          height: 165.h,
+                      }
+                      if (controller.cat2Books.isEmpty) {
+                        return Center(
                           child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 10.w),
-                            child: ListView.builder(
-                              padding: EdgeInsets.zero,
-                              scrollDirection: Axis.horizontal,
-                              physics: const BouncingScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: controller.cat2Books.length,
-                              itemBuilder: (context, index) {
-                                final category = controller.cat2Books[index];
-                                return Padding(
-                                  padding:
-                                      EdgeInsets.symmetric(horizontal: 6.w),
-                                  child: BookShowWidget(
-                                    book: category,
-                                    onTap: () {
-                                      Get.to(() => BookDetailsScreen(
-                                          booksModel: category));
-                                    },
-                                  ),
-                                );
-                              },
+                            padding: EdgeInsets.symmetric(vertical: 40.w),
+                            child: Text(
+                              "لم يتم العثور على كتب قيادية.",
+                              style: TextStyle(fontSize: 16),
                             ),
                           ),
                         );
-                      }),
-                      SizedBox(height: 20.h),
-                      SizedBox(height: 20.h),
-                    ],
-                  ),
+                      }
+                      return SizedBox(
+                        height: 165.h,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 10.w),
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            shrinkWrap: true,
+                            itemCount: controller.cat2Books.length,
+                            itemBuilder: (context, index) {
+                              final category = controller.cat2Books[index];
+                              return Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 6.w),
+                                child: BookShowWidget(
+                                  book: category,
+                                  onTap: () {
+                                    Get.to(() => BookDetailsScreen(
+                                        booksModel: category));
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    }),
+                    SizedBox(height: 20.h),
+                    SizedBox(height: 20.h),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -610,8 +600,8 @@ class BookCategoriesWidget extends StatelessWidget {
                     book: book,
                     onTap: () {
                       Get.to(() => BookDetailsScreen(
-                            booksModel: book,
-                          ));
+                        booksModel: book,
+                      ));
                     },
                   ),
                 );

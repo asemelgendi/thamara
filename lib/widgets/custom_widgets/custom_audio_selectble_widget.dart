@@ -1,3 +1,8 @@
+// AUDIO FEATURE REMOVED - Custom audio selectable widget commented out
+// This widget provides the UI for voice selection in the audio feature
+// Contains selectable voice options with leading/trailing widgets
+
+/*
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:thamra/utils/app_colors.dart';
@@ -61,3 +66,4 @@ class CustomAudioSelectableWidget extends StatelessWidget {
     );
   }
 }
+*/

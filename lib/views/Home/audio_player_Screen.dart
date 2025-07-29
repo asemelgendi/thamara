@@ -1,3 +1,12 @@
+// AUDIO FEATURE REMOVED - Audio player screen commented out
+// This screen provides a full audio player interface with:
+// - Play/pause controls
+// - Progress slider
+// - Seek forward/backward buttons
+// - Playback speed controls
+// - Book cover display
+
+/*
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -242,3 +251,4 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     );
   }
 }
+*/

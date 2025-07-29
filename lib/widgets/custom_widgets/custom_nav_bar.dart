@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:thamra/controllers/audio_controller.dart';
+// AUDIO FEATURE REMOVED - Audio controller import commented out
+// import 'package:thamra/controllers/audio_controller.dart';
 import 'package:thamra/controllers/book_reading_controller.dart';
 import 'package:thamra/controllers/home_controller.dart';
 import 'package:thamra/controllers/user_controller.dart';
@@ -16,13 +17,14 @@ class CustomBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final HomeController homeController =
-        Get.isRegistered() ? Get.find() : Get.put(HomeController());
+    Get.isRegistered() ? Get.find() : Get.put(HomeController());
     final UserController userController = Get.find();
     final NavigationController controller =
-        Get.isRegistered() ? Get.find() : Get.put(NavigationController());
-    final AudioController audioController = Get.isRegistered()
-        ? Get.find<AudioController>()
-        : Get.put(AudioController());
+    Get.isRegistered() ? Get.find() : Get.put(NavigationController());
+    // AUDIO FEATURE REMOVED - Audio controller initialization commented out
+    // final AudioController audioController = Get.isRegistered()
+    //     ? Get.find<AudioController>()
+    //     : Get.put(AudioController());
 
     Widget buildIcon(String assetPath, bool isSelected) {
       return ColorFiltered(
@@ -39,62 +41,65 @@ class CustomBottomNavBar extends StatelessWidget {
     }
 
     return Obx(
-      () => SizedBox(
-        height: audioController.isOpen.value ? 150.h : 90.h,
+          () => SizedBox(
+        // AUDIO FEATURE REMOVED - Audio player height removed, using fixed height
+        // height: audioController.isOpen.value ? 150.h : 90.h,
+        height: 90.h,
         child: Column(
           children: [
-            audioController.isOpen.value
-                ? Container(
-                    width: double.infinity,
-                    height: 60.h,
-                    color: AppColors.primaryColor,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0).w,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          InkWell(
-                            child: Icon(
-                              size: 30.w,
-                              audioController.isPlaying.value
-                                  ? Icons.pause
-                                  : Icons.play_arrow,
-                              color: Colors.black,
-                            ),
-                            onTap: () {
-                              audioController.togglePlayPause(
-                                  audioController.currentBook.value!);
-                            },
-                          ),
-                          const Spacer(),
-                          Text(
-                            audioController.currentBook.value?.title ?? '',
-                            style: TextStyle(
-                              fontSize: 15.sp,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const Spacer(),
-                          InkWell(
-                            child: Icon(
-                              size: 30.w,
-                              Icons.close,
-                              color: Colors.black,
-                            ),
-                            onTap: () {
-                              audioController.isOpen.value = false;
-                              audioController.currentBook.value = null;
-                              audioController.downloadedAudioFile = null;
-                              audioController.stopAudio();
-                              // print(audioController.currentBook.value?.title);
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(),
+            // AUDIO FEATURE REMOVED - Audio player UI removed
+            // audioController.isOpen.value
+            //     ? Container(
+            //         width: double.infinity,
+            //         height: 60.h,
+            //         color: AppColors.primaryColor,
+            //         child: Padding(
+            //           padding: const EdgeInsets.symmetric(horizontal: 12.0).w,
+            //           child: Row(
+            //             mainAxisAlignment: MainAxisAlignment.end,
+            //             children: [
+            //               InkWell(
+            //                 child: Icon(
+            //                   size: 30.w,
+            //                   audioController.isPlaying.value
+            //                       ? Icons.pause
+            //                       : Icons.play_arrow,
+            //                   color: Colors.black,
+            //                 ),
+            //                 onTap: () {
+            //                   audioController.togglePlayPause(
+            //                       audioController.currentBook.value!);
+            //                 },
+            //               ),
+            //               const Spacer(),
+            //               Text(
+            //                 audioController.currentBook.value?.title ?? '',
+            //                 style: TextStyle(
+            //                   fontSize: 15.sp,
+            //                   color: Colors.black,
+            //                   fontWeight: FontWeight.w600,
+            //                 ),
+            //               ),
+            //               const Spacer(),
+            //               InkWell(
+            //                 child: Icon(
+            //                   size: 30.w,
+            //                   Icons.close,
+            //                   color: Colors.black,
+            //                 ),
+            //                 onTap: () {
+            //                   audioController.isOpen.value = false;
+            //                   audioController.currentBook.value = null;
+            //                   audioController.downloadedAudioFile = null;
+            //                   audioController.stopAudio();
+            //                   // print(audioController.currentBook.value?.title);
+            //                 },
+            //               ),
+            //             ],
+            //           ),
+            //         ),
+            //       )
+            //     : const SizedBox.shrink(),
             Expanded(
               child: BottomNavigationBar(
                 currentIndex: controller.selectedIndex.toInt(),
@@ -111,7 +116,6 @@ class CustomBottomNavBar extends StatelessWidget {
                     BookReadingController.clearAllLocalHighlightsCache();
                   }
                 },
-
                 type: BottomNavigationBarType.fixed,
                 selectedItemColor: AppColors.darkGreenColor,
                 unselectedItemColor: AppColors.bnvInactiveColor,

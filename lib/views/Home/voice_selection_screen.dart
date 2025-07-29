@@ -1,3 +1,8 @@
+// AUDIO FEATURE REMOVED - Voice selection screen commented out
+// This screen allows users to select different voice options for text-to-speech
+// Contains voice selection UI and audio controller integration
+
+/*
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -125,3 +130,4 @@ class VoiceSelectionScreen extends StatelessWidget {
     );
   }
 }
+*/
