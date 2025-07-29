@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
@@ -6,6 +7,8 @@ import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:thamra/controllers/user_controller.dart';
+import 'package:thamra/services/notifications/firebase_messaging_service.dart';
+import 'package:thamra/services/notifications/local_notifications_service.dart';
 import 'package:thamra/utils/app_colors.dart';
 import 'package:thamra/utils/localization_service.dart';
 import 'package:thamra/views/onboarding/start_screen.dart';
@@ -13,12 +16,21 @@ import 'package:thamra/views/onboarding/start_screen.dart';
 // AUDIO FEATURE REMOVED - Audio controller import commented out
 // import 'controllers/audio_controller.dart';
 import 'controllers/theme_controller.dart';
+import 'firebase_options.dart';
 
 Future<void> main() async {
   Get.put(UserController());
   Get.put(ThemeController());
   await dotenv.load(fileName: ".env");
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  final localNotificationsService = LocalNotificationsService.instance();
+  await localNotificationsService.init();
+
+  final firebaseMessagingService = FirebaseMessagingService.instance();
+  await firebaseMessagingService.init(
+      localNotificationsService: localNotificationsService);
   Stripe.publishableKey = dotenv.env['STRIPE_PUBLISHABLE_KEY']!;
   await Stripe.instance.applySettings();
   // AUDIO FEATURE REMOVED - Audio controller initialization commented out

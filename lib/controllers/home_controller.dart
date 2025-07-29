@@ -563,6 +563,7 @@ class HomeController extends GetxController {
             '${AppConstants.baseUrl}/api/v2/readingTime?userId=${userController.user.value.id}'),
         headers: {'Content-Type': 'application/json'},
       );
+
       print('stats RESPONSE ${response.body}');
 
       if (response.statusCode == 200) {

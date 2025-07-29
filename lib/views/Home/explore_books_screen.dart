@@ -18,26 +18,51 @@ class ExploreBooksScreen extends StatefulWidget {
   State<ExploreBooksScreen> createState() => _ExploreBooksScreenState();
 }
 
-class _ExploreBooksScreenState extends State<ExploreBooksScreen> {
+class _ExploreBooksScreenState extends State<ExploreBooksScreen>
+    with AutomaticKeepAliveClientMixin {
   final ScrollController _scrollController = ScrollController();
-  GlobalKey filterIconKey = GlobalKey();
+  final GlobalKey _filterIconKey = GlobalKey();
+  ExploreBookController? _controller;
 
-  final ExploreBookController controller = Get.isRegistered()
-      ? Get.find<ExploreBookController>()
-      : Get.put(ExploreBookController());
+  // Keep alive to prevent unnecessary rebuilds when switching tabs
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
     super.initState();
+    _initializeController();
     _setupScrollController();
   }
 
+  /// Safely initialize controller
+  void _initializeController() {
+    try {
+      _controller = Get.isRegistered<ExploreBookController>()
+          ? Get.find<ExploreBookController>()
+          : Get.put(ExploreBookController());
+    } catch (e) {
+      print('Error initializing controller: $e');
+      // Fallback: create new controller
+      _controller = Get.put(ExploreBookController(), permanent: true);
+    }
+  }
+
+  /// Setup scroll controller with error handling
   void _setupScrollController() {
+    if (_controller == null) return;
+
     _scrollController.addListener(() {
-      // Check if we're near the bottom
-      if (_scrollController.position.pixels >=
-          _scrollController.position.maxScrollExtent - 200) {
-        controller.fetchBooks();
+      try {
+        // Check if we're near the bottom with safe bounds checking
+        final position = _scrollController.position;
+        if (position.pixels >= position.maxScrollExtent - 200 &&
+            !_controller!.isLoading &&
+            _controller!.hasMoreData) {
+          _controller!.fetchBooks();
+        }
+      } catch (e) {
+        print('Scroll controller error: $e');
       }
     });
   }
@@ -48,17 +73,76 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen> {
     super.dispose();
   }
 
+  /// Safe refresh with error handling
+  Future<void> _handleRefresh() async {
+    try {
+      if (_controller != null) {
+        await _controller!.fetchBooks(refresh: true);
+        await _controller!.fetchCategories();
+      }
+    } catch (e) {
+      print('Refresh error: $e');
+      // Show user-friendly message
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('حدث خطأ أثناء تحديث البيانات'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
+
+  /// Safe navigation to book details
+  void _navigateToBookDetails(dynamic book) {
+    try {
+      if (book != null) {
+        Get.to(() => BookDetailsScreen(booksModel: book));
+      }
+    } catch (e) {
+      print('Navigation error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('حدث خطأ أثناء فتح تفاصيل الكتاب'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
+
+  /// Safe category filtering
+  void _handleCategoryFilter(int? categoryId) {
+    try {
+      _controller?.filterByCategory(categoryId);
+    } catch (e) {
+      print('Category filter error: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    super.build(context); // Required for AutomaticKeepAliveClientMixin
+
+    // Safety check for controller
+    if (_controller == null) {
+      return Scaffold(
+        backgroundColor: AppColors.screenBackgroundColor,
+        body: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.screenBackgroundColor,
       body: RefreshIndicator(
-        onRefresh: () async {
-          await controller.fetchBooks(refresh: true); // Refresh data from scratch
-        },
+        onRefresh: _handleRefresh,
         child: CustomScrollView(
           controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(), // Enable drag even if content fits on screen
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
@@ -67,113 +151,159 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(height: 50.h),
-                    Align(
-                      alignment: Alignment.center,
-                      child: Text(
-                        textAlign: TextAlign.center,
-                        "استكشاف",
-                        style: TextStyle(
-                          fontSize: 28.sp,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.headingGreen,
-                        ),
-                      ),
-                    ),
+                    _buildHeader(),
                     SizedBox(height: 8.h),
-                    Align(
-                      alignment: Alignment.center,
-                      child: Text(
-                        textAlign: TextAlign.center,
-                        "ابحث عن الكتب الصوتية والملخصات وفقًا لاهتماماتك في القراءة",
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.blackColorText,
-                        ),
-                        maxLines: 2,
-                      ),
-                    ),
+                    _buildSubtitle(),
                     SizedBox(height: 8.h),
-                    CustomTextField(
-                      hintText: 'type_text'.tr,
-                      onChanged: controller.onSearchQueryChanged,
-                      prefixIcon: Image.asset(
-                        AppImages.searchIcon,
-                        color: AppColors.primaryColor,
-                        height: 20.r,
-                        width: 20.r,
-                      ),
-                    ),
+                    _buildSearchField(  _controller),
                     SizedBox(height: 16.h),
-                    Obx(() {
-                      if (controller.isLoading.value) {
-                        return ShimmerWidget.rectangular(
-                          width: double.infinity,
-                          height: 60.h,
-                          verMargin: 6.0.h,
-                        );
-                      } else {
-                        return CustomChipsWidget(
-                          title: "الفئات",
-                          genres: controller.categories.value,
-                          onGenreTap: (categoryId) {
-                            controller.filterByCategory(categoryId);
-                          },
-                        );
-                      }
-                    }),
+                    _buildCategoriesSection(),
                     SizedBox(height: 16.h),
-                    Text(
-                      'hot_reads_text'.tr,
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.headingGreen,
-                      ),
-                    ),
+                    _buildHotReadsTitle(),
                     SizedBox(height: 8.h),
-                    Obx(() {
-                      if (controller.isLoading.value) {
-                        return const Center(child: CircularProgressIndicator());
-                      } else if (controller.books.isEmpty) {
-                        return Center(
-                          child: Padding(
-                            padding: EdgeInsets.only(top: 20.h),
-                            child: const Text("لم يتم العثور على كتب"),
-                          ),
-                        );
-                      } else {
-                        return GridView.builder(
-                          padding: EdgeInsets.symmetric(vertical: 8.h),
-                          physics: const NeverScrollableScrollPhysics(), // Let parent handle scroll
-                          shrinkWrap: true,
-                          itemCount: controller.books.length +
-                              (controller.hasMoreData.value ? 1 : 0),
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            mainAxisSpacing: 12.w,
-                            crossAxisSpacing: 12.w,
-                            childAspectRatio: 0.7,
-                          ),
-                          itemBuilder: (context, index) {
-                            if (index < controller.books.length) {
-                              return BookShowWidget(
-                                book: controller.books[index],
-                                onTap: () {
-                                  Get.to(
-                                        () => BookDetailsScreen(
-                                      booksModel: controller.books[index],
-                                    ),
-                                  );
-                                },
-                              );
-                            }
-                            return const SizedBox.shrink();
-                          },
-                        );
-                      }
-                    }),
                   ],
+                ),
+              ),
+            ),
+            _buildBooksGrid(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Build categories section with safe error handling
+  Widget _buildCategoriesSection() {
+    return Obx(() {
+      try {
+        if (_controller?.isCategoryLoading == true) {
+          return ShimmerWidget.rectangular(
+            width: double.infinity,
+            height: 60.h,
+            verMargin: 6.0.h,
+          );
+        } else {
+          final categories = _controller?.categories ?? [];
+          return CustomChipsWidget(
+            title: "الفئات",
+            genres: categories,
+            onGenreTap: _handleCategoryFilter,
+          );
+        }
+      } catch (e) {
+        print('Categories section error: $e');
+        return SizedBox(height: 60.h);
+      }
+    });
+  }
+
+  /// Build hot reads title
+  Widget _buildHotReadsTitle() {
+    return Text(
+      'hot_reads_text'.tr,
+      style: TextStyle(
+        fontSize: 18.sp,
+        fontWeight: FontWeight.bold,
+        color: AppColors.headingGreen,
+      ),
+    );
+  }
+
+  /// Build books grid with comprehensive error handling
+  Widget _buildBooksGrid() {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 23.h),
+        child: Obx(() {
+          try {
+            // Handle loading state
+            if (_controller?.isLoading == true && _controller?.books.isEmpty == true) {
+              return _buildLoadingGrid();
+            }
+
+            // Handle error state
+            if (_controller?.error.isNotEmpty == true && _controller?.books.isEmpty == true) {
+              return _buildErrorState();
+            }
+
+            // Handle empty state
+            if (_controller?.books.isEmpty == true) {
+              return _buildEmptyState();
+            }
+
+            // Handle books grid
+            return _buildSuccessGrid();
+          } catch (e) {
+            print('Books grid error: $e');
+            return _buildErrorState();
+          }
+        }),
+      ),
+    );
+  }
+
+  /// Build loading grid placeholder
+  Widget _buildLoadingGrid() {
+    return GridView.builder(
+      padding: EdgeInsets.symmetric(vertical: 8.h),
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: 6, // Show 6 shimmer placeholders
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 12.w,
+        crossAxisSpacing: 12.w,
+        childAspectRatio: 0.7,
+      ),
+      itemBuilder: (context, index) {
+        return ShimmerWidget.rectangular(
+          width: double.infinity,
+          height: double.infinity,
+          verMargin: 0,
+        );
+      },
+    );
+  }
+
+  /// Build error state with retry option
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 40.h),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 64.r,
+              color: AppColors.primaryColor.withOpacity(0.5),
+            ),
+            SizedBox(height: 16.h),
+            Text(
+              'حدث خطأ أثناء تحميل البيانات',
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.blackColorText,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 12.h),
+            ElevatedButton(
+              onPressed: () => _handleRefresh(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryColor,
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+              child: Text(
+                'إعادة المحاولة',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -182,4 +312,184 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen> {
       ),
     );
   }
+
+  /// Build empty state
+  Widget _buildEmptyState() {
+    final searchQuery = _controller?.searchQuery ?? '';
+    final isSearching = searchQuery.isNotEmpty;
+
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 40.h),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              isSearching ? Icons.search_off : Icons.book_outlined,
+              size: 64.r,
+              color: AppColors.primaryColor.withOpacity(0.5),
+            ),
+            SizedBox(height: 16.h),
+            Text(
+              isSearching
+                  ? 'لم يتم العثور على كتب تطابق بحثك'
+                  : 'لم يتم العثور على كتب',
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.blackColorText,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (isSearching) ...[
+              SizedBox(height: 8.h),
+              Text(
+                'جرب استخدام كلمات مختلفة أو تحقق من الإملاء',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: AppColors.blackColorText.withOpacity(0.7),
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Build successful books grid
+  Widget _buildSuccessGrid() {
+    final books = _controller?.books ?? [];
+    final hasMoreData = _controller?.hasMoreData ?? false;
+    final isLoadingMore = _controller?.isLoading ?? false;
+
+    return Column(
+      children: [
+        GridView.builder(
+          padding: EdgeInsets.symmetric(vertical: 8.h),
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          itemCount: books.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: 12.w,
+            crossAxisSpacing: 12.w,
+            childAspectRatio: 0.7,
+          ),
+          itemBuilder: (context, index) {
+            try {
+              final book = books[index];
+              return BookShowWidget(
+                book: book,
+                onTap: () => _navigateToBookDetails(book),
+              );
+            } catch (e) {
+              print('Book item error at index $index: $e');
+              return _buildErrorBookItem();
+            }
+          },
+        ),
+
+        // Loading indicator for pagination
+        if (hasMoreData && isLoadingMore) ...[
+          SizedBox(height: 16.h),
+          const Center(
+            child: CircularProgressIndicator(),
+          ),
+          SizedBox(height: 16.h),
+        ],
+
+        // Search results info
+        if (_controller?.searchQuery.isNotEmpty == true) ...[
+          SizedBox(height: 16.h),
+
+        ],
+      ],
+    );
+  }
+
+  /// Build error book item placeholder
+  Widget _buildErrorBookItem() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.primaryColor.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8.r),
+        border: Border.all(
+          color: AppColors.primaryColor.withOpacity(0.3),
+          width: 1,
+        ),
+      ),
+      child: Center(
+        child: Icon(
+          Icons.error_outline,
+          color: AppColors.primaryColor.withOpacity(0.5),
+          size: 32.r,
+        ),
+      ),
+    );
+  }
+
+  /// Build search results information
+
+}
+
+/// Build header with safe text styling
+Widget _buildHeader() {
+  return Align(
+    alignment: Alignment.center,
+    child: Text(
+      "استكشاف",
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: 28.sp,
+        fontWeight: FontWeight.w700,
+        color: AppColors.headingGreen,
+      ),
+    ),
+  );
+}
+
+/// Build subtitle with safe text styling
+Widget _buildSubtitle() {
+  return Align(
+    alignment: Alignment.center,
+    child: Text(
+      "ابحث عن الكتب الصوتية والملخصات وفقًا لاهتماماتك في القراءة",
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: 14.sp,
+        fontWeight: FontWeight.w700,
+        color: AppColors.blackColorText,
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    ),
+  );
+}
+
+/// Build search field with error handling
+Widget _buildSearchField ( ExploreBookController? _controller) {
+  return CustomTextField(
+    hintText: 'type_text'.tr,
+    onChanged: (query) {
+      try {
+        _controller?.onSearchQueryChanged(query);
+      } catch (e) {
+        print('Search field error: $e');
+      }
+    },
+    prefixIcon: Image.asset(
+      AppImages.searchIcon,
+      color: AppColors.primaryColor,
+      height: 20.r,
+      width: 20.r,
+      errorBuilder: (context, error, stackTrace) {
+        return Icon(
+          Icons.search,
+          color: AppColors.primaryColor,
+          size: 20.r,
+        );
+      },
+    ), );
 }
