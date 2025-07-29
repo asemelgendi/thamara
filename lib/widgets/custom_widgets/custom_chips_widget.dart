@@ -55,33 +55,102 @@ class CustomChipsWidget extends StatelessWidget {
   }
 
   Widget _buildGenreChip(String genre, int id) {
-    print("::: the genre is her :$genre");
+    print("::: the genre is here: $genre");
+
+
+    Map<String, dynamic> _getGenreStyle(String name) {
+      switch (name.trim()) {
+        case 'ابن ثروتك':
+          return {
+            'color': const Color(0xFFD4A017),
+            'image': 'assets/categoryImgs/Build Your Wealth.png',
+          };
+        case 'طور نفسك':
+          return {
+            'color': const Color(0xFF2C5F2D),
+            'image': 'assets/categoryImgs/Self-Improvement.png',
+          };
+        case 'سيطر على حياتك':
+          return {
+            'color': const Color(0xFFC75C2C),
+            'image': 'assets/categoryImgs/Control Your Life.png',
+          };
+        case 'عزّز علاقاتك وتواصلك':
+          return {
+            'color': const Color(0xFFA6545D),
+            'image': 'assets/categoryImgs/Relationships and Parenting.png',
+          };
+        case 'طوّر مهاراتك المهنية':
+          return {
+            'color': const Color(0xFF486581),
+            'image': 'assets/categoryImgs/Career.png',
+          };
+        default:
+          return {
+            'color': AppColors.primaryColor,
+            'image': null,
+          };
+      }
+    }
+
+    final style = _getGenreStyle(genre);
+
     return GestureDetector(
       onTap: () {
         if (onGenreTap != null) {
-          // Example: Convert genre to categoryId
           onGenreTap!(id);
         }
       },
-      child: Container(
-        height: 40.h,
+      child: AnimatedContainer(
+        duration: Duration(milliseconds: 200),
+        height: 110.h,
         width: 100.w,
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
         decoration: BoxDecoration(
-          border: Border.all(color: AppColors.blackColor),
-          color: AppColors.primaryColor,
-          borderRadius: BorderRadius.circular(12.r),
-        ),
-        child: Center(
-          child: Text(
-            genre,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: AppColors.whiteColor,
+          color: style['color'],
+          borderRadius: BorderRadius.circular(16.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 6,
+              offset: Offset(0, 3),
             ),
-          ),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (style['image'] != null)
+              Container(
+                width: 46.w,
+                height: 46.h,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withOpacity(0.2),
+                ),
+                padding: EdgeInsets.all(1.w),
+                child: Image.asset(
+                  style['image'],
+                  fit: BoxFit.contain,
+                ),
+              ),
+            SizedBox(height: 8.h),
+            Text(
+              genre,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ],
         ),
       ),
-    );
+    )
+    ;
   }
+
 }
