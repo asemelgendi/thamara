@@ -150,8 +150,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             child: GestureDetector(
                               onTap: () {
-                                print(
-                                    "The user is subscribed: ${userController.isSubscribed}");
+
                                 if (userController.isSubscribed) {
                                   Get.to(() => SubscriptionPaidScreen2());
                                 } else {
@@ -213,7 +212,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       delete: true,
                       email: userController.user.value.email,
                     ));
-                    print("Delete account tapped");
+
                   },
                   child: Text(
                     'حذف الحساب',

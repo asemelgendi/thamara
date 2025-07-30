@@ -55,7 +55,7 @@ class CustomChipsWidget extends StatelessWidget {
   }
 
   Widget _buildGenreChip(String genre, int id) {
-    print("::: the genre is here: $genre");
+
 
 
     Map<String, dynamic> _getGenreStyle(String name) {

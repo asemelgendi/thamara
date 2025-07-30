@@ -59,15 +59,15 @@
 //     try {
 //       final response = await http.get(Uri.parse(imageUrl));
 //       if (response.statusCode == 200) {
-//         print('This is the response body: ${response.bodyBytes}');
+//
 
 //         Directory documentsDirectory = await getApplicationDocumentsDirectory();
-//         print('Got the documents directory: ${documentsDirectory.path}');
+//
 //         // Create an "images" subdirectory
 //         final imagesDir = Directory(join(documentsDirectory.path, 'images'));
-//         print('Got the images directory: ${imagesDir.path}');
+//
 //         if (!(await imagesDir.exists())) {
-//           print('The image directory does not exist, creating it...');
+//
 //           await imagesDir.create(recursive: true);
 //         }
 
@@ -75,16 +75,14 @@
 //         final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
 //         final filePath = join(imagesDir.path, fileName);
 //         final File file = File(filePath);
-//         print('This is the file path: $filePath');
+//
 //         await file.writeAsBytes(response.bodyBytes);
 //         return filePath;
 //       } else {
-//         print('Error downloading image: Status code ${response.statusCode}');
-//         return null;
+ //         return null;
 //       }
 //     } catch (e) {
-//       print('Error downloading image: $e');
-//       return null;
+ //       return null;
 //     }
 //   }
 
@@ -138,8 +136,7 @@
 //       return result;
 //     } catch (e) {
 //       EasyLoading.dismiss();
-//       print('Error saving book: $e');
-//       rethrow; // Or return a special error code if desired.
+ //       rethrow; // Or return a special error code if desired.
 //     }
 //   }
 
@@ -148,8 +145,7 @@
 //     try {
 //       final db = await database;
 //       final List<Map<String, dynamic>> maps = await db.query('saved_books');
-//       print('This is the data im getting from the database: $maps');
-//       return List.generate(maps.length, (i) {
+ //       return List.generate(maps.length, (i) {
 //         // Decode tags safely
 //         List<String>? decodedTags;
 //         if (maps[i]['tags'] != null && maps[i]['tags'] != 'null') {
@@ -217,12 +213,10 @@
 //       //         : null,
 //       //   );
 //       // });
-//       // print(
-//       //     'This is the length of the books in the service button: ${books.length}');
+ //       //     'This is the length of the books in the service button: ${books.length}');
 //       // return books;
 //     } catch (e) {
-//       print('Error retrieving saved books: $e');
-//       return [];
+ //       return [];
 //     }
 //   }
 
@@ -236,8 +230,7 @@
 //         whereArgs: [bookId],
 //       );
 //     } catch (e) {
-//       print('Error unsaving book: $e');
-//       return 0;
+ //       return 0;
 //     }
 //   }
 
@@ -252,8 +245,7 @@
 //       );
 //       return maps.isNotEmpty;
 //     } catch (e) {
-//       print('Error checking if book is saved: $e');
-//       return false;
+ //       return false;
 //     }
 //   }
 // }
@@ -375,11 +367,11 @@ class BookStorageService {
         await file.writeAsBytes(response.bodyBytes);
         return filePath;
       } else {
-        print('Error downloading image: Status ${response.statusCode}');
+
         return null;
       }
     } catch (e) {
-      print('Error downloading image: $e');
+
       return null;
     }
   }
@@ -434,7 +426,7 @@ class BookStorageService {
       return result;
     } catch (e) {
       EasyLoading.dismiss();
-      print('Error saving solo book: $e');
+
       rethrow;
     }
   }
@@ -486,7 +478,7 @@ class BookStorageService {
         );
       });
     } catch (e) {
-      print('Error retrieving solo saved books: $e');
+
       return [];
     }
   }
@@ -501,8 +493,7 @@ class BookStorageService {
         whereArgs: [bookId],
       );
     } catch (e) {
-      print('Error unsaving solo book: $e');
-      return 0;
+       return 0;
     }
   }
 
@@ -517,7 +508,7 @@ class BookStorageService {
       );
       return maps.isNotEmpty;
     } catch (e) {
-      print('Error checking solo book saved status: $e');
+
       return false;
     }
   }
@@ -573,7 +564,7 @@ class BookStorageService {
       return result;
     } catch (e) {
       EasyLoading.dismiss();
-      print('Error saving bundle: $e');
+
       rethrow;
     }
   }
@@ -618,7 +609,7 @@ class BookStorageService {
       );
       return result;
     } catch (e) {
-      print('Error saving bundle book: $e');
+
       rethrow;
     }
   }
@@ -702,7 +693,7 @@ class BookStorageService {
       }
       return bundles;
     } catch (e) {
-      print('Error retrieving saved bundles: $e');
+
       return [];
     }
   }
@@ -724,7 +715,7 @@ class BookStorageService {
         whereArgs: [bundleId],
       );
     } catch (e) {
-      print('Error unsaving bundle: $e');
+
       return 0;
     }
   }
@@ -739,7 +730,7 @@ class BookStorageService {
       );
       return maps.isNotEmpty;
     } catch (e) {
-      print('Error checking if bundle is saved: $e');
+
       return false;
     }
   }
@@ -769,12 +760,12 @@ class BookStorageService {
           where: 'bundleId = ? AND bookId = ?',
           whereArgs: [bundleId, nextBookId],
         );
-        print('This is the result of the update: $r');
+     ;
       }
 
       return count;
     } catch (e) {
-      print('Error updating bundle book status: $e');
+
       return 0;
     }
   }
@@ -815,10 +806,10 @@ class BookStorageService {
           );
         }
       } else {
-        print('Failed to fetch book statuses from API.');
+
       }
     } catch (e) {
-      print('Error syncing book statuses: $e');
+
     }
   }
 }

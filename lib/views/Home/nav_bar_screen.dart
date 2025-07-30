@@ -8,6 +8,7 @@ import 'package:thamra/views/Profile/profile_screen.dart';
 import 'package:thamra/widgets/custom_widgets/custom_nav_bar.dart';
 
 import '../../utils/app_colors.dart';
+import '../task_management/presentation/pages/task_management_entry.dart';
 
 class BottomNavBarScreen extends StatelessWidget {
   BottomNavBarScreen({super.key});
@@ -19,13 +20,13 @@ class BottomNavBarScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.screenBackgroundColor,
       body: Obx(() {
-        print(
-            'Building IndexedStack with index: ${controller.selectedIndex}'); // Debugging
+
         return IndexedStack(
           index: controller.selectedIndex,
           children: [
             const HomeScreen(),
             const ExploreBooksScreen(),
+            const TaskManagementEntry(),
             const SavedScreen(),
             ProfileScreenNew(),
           ],

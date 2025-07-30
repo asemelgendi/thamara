@@ -59,9 +59,7 @@ class AuthController extends GetxController {
           userController.updateUser(userModel, data['token']);
           await LocalStorageService.saveUserToPrefs(userController.user.value);
           await LocalStorageService.saveTokenToPrefs(userController.token);
-          print('This is the name of the user :${userModel.name}');
-          print('This is the email of the user:${userModel.email}');
-          print('This is the profile image of the user:${userModel.userGoals}');
+
 
           Get.snackbar(
             'نجاح',
@@ -188,7 +186,6 @@ class AuthController extends GetxController {
       );
 
       final data = jsonDecode(response.body);
-      print("This is the response of the google sign in $data");
 
       if ((response.statusCode == 200 || response.statusCode == 201) &&
           data['status'] == true) {
@@ -202,8 +199,7 @@ class AuthController extends GetxController {
         final UserController userController = Get.isRegistered<UserController>()
             ? Get.find<UserController>()
             : Get.put(UserController(), permanent: true);
-        print('Before the user model');
-        final userModel = UserModel.fromJson(data['user']);
+         final userModel = UserModel.fromJson(data['user']);
         userController.updateUser(userModel, data['token'] ?? '');
 
         await LocalStorageService.saveUserToPrefs(userController.user.value);
@@ -303,8 +299,7 @@ class AuthController extends GetxController {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email}),
       );
-      print('This is the response of the otp ${response.body}');
-      if (response.statusCode == 200 || response.statusCode == 201) {
+       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = jsonDecode(response.body);
         if (data['status'] == true) {
           Get.snackbar(
@@ -365,8 +360,7 @@ class AuthController extends GetxController {
         }),
       );
 
-      print("This is the response of the verify otp ${response.body}");
-      if (response.statusCode == 200) {
+       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         if (data['status'] == true) {
           // OTP verified successfully
@@ -436,7 +430,7 @@ class AuthController extends GetxController {
       startOtpTimer();
     }
 
-    print('Resend OTP');
+
   }
 
   void toggleCheckbox() {

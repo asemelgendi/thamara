@@ -4,8 +4,8 @@ String formatReadingTime(int totalSeconds) {
   } else if (totalSeconds < 3600) {
     final minutes = totalSeconds ~/ 60;
     final seconds = totalSeconds % 60;
-    print('---------------------------------------');
-    print('Time is ${minutes} Min ${seconds} Sec');
+
+
     // return seconds > 0 ? '$minutes min $seconds sec' : '$minutes min';
     return seconds > 0 ? 'min $minutes sec $seconds' : '$minutes min';
   } else {

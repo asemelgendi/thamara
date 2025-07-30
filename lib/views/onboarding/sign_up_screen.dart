@@ -294,8 +294,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           try {
                             authController.isLoading.value = true;
                             googleUser.value = await GoogleSignInApi.login();
-                            print(
-                                'GOOGLE SIGNIN EMAIL ${googleUser.value?.email}');
+
 
                             if (googleUser.value != null) {
                               final res = await authController.signInWithGoogle(
@@ -311,13 +310,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               // } else {
 
                               // }
-                              print(
-                                  'This is the name of the Google User: ${googleUser.value!.displayName}');
-                              print(
-                                  'This is the email of the Google User: ${googleUser.value!.email}');
+
                             } else {}
                           } catch (e) {
-                            print("Error during Google Sign-In: $e");
+
                             // OOPS - Show exception error
                             Get.snackbar(
                               'عذرًا',
@@ -328,7 +324,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             );
                           } finally {
                             GoogleSignInApi.logout();
-                            print("Google Sign-In process finished");
+
                             authController.isLoading.value = false;
                           }
                           // Get.to(() => const SelectLocationScreen());

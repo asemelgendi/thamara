@@ -279,10 +279,7 @@ class _SavedScreenState extends State<SavedScreen> {
                                       padding: EdgeInsets.only(right: 10.w),
                                       child: SavedHighlightShowWidget(
                                         onTap: () {
-                                          print(
-                                              "The book image is: ${data.headerImage}");
-                                          print(
-                                              "The book image is: ${data.image}");
+
 
                                           Get.dialog(
                                             CustomAlertBox(
@@ -347,8 +344,7 @@ class _SavedScreenState extends State<SavedScreen> {
                             text: "اشترك الآن",
                             backgroundColor: AppColors.primaryColor,
                             onPressed: () {
-                              print(
-                                  "The users subscription status is: ${userController.user.value.isSubscribed}");
+
                               Get.to(() =>
                                   // () => SubscriptionScreenUnpaid(),
                                   SubscriptionUnpaid());

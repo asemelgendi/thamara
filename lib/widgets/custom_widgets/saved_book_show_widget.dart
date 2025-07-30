@@ -24,7 +24,7 @@ class SavedBookShowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print('This is the path of the image: ${book.image}');
+
     return GestureDetector(
       onTap: onTap,
       child: Container(

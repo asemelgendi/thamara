@@ -22,15 +22,13 @@ class StreakController extends GetxController {
       final userId = Get.find<UserController>().user.value.id;
 
       //final userId = 1;
-      print("User is $userId");
+
       final response = await http.get(
         Uri.parse(
             '${AppConstants.baseUrl}/api/v2/streaks/getUserStreak/$userId'),
       );
 
-      print(
-          "This is the status code of fetchUserStreak: ${response.statusCode}");
-      print("This is the response of fetchUserStreak: ${response.body}");
+
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -42,10 +40,10 @@ class StreakController extends GetxController {
           );
         }
       } else {
-        print('Failed to fetch streak: ${response.body}');
+
       }
     } catch (e) {
-      print('Error fetching streak: $e');
+ ;
     } finally {
       isLoading.value = false;
     }
@@ -81,16 +79,15 @@ class StreakController extends GetxController {
         body: '{"userId": $userId}',
       );
 
-      print("This is the status code of 3 minute api: ${response.statusCode}");
-      print("This is the response of 3 minute api: ${response.body}");
+
 
       if (response.statusCode == 200) {
-        print('Streak updated successfully!');
+
       } else {
-        print('Failed to update streak: ${response.body}');
+
       }
     } catch (e) {
-      print('Error hitting streak API: $e');
+
     }
   }
 
@@ -104,17 +101,15 @@ class StreakController extends GetxController {
         body: '{"userId": $userId,"bookId": $bookId}',
       );
 
-      print(
-          "This is the status code of read count api: ${response.statusCode}");
-      print("This is the response of read count api: ${response.body}");
+
 
       if (response.statusCode == 200) {
-        print('Read Count updated successfully!');
+
       } else {
-        print('Failed to update read count: ${response.body}');
+
       }
     } catch (e) {
-      print('Error hitting read count API: $e');
+
     }
   }
 

@@ -58,8 +58,7 @@ class _OngoingBundleScreenState extends State<OngoingBundleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    print('------------------------------------');
-    print('Bundle books list length${widget.bundle.booksList!.length}');
+
     bool allBooksCompleted =
         areAllBooksCompleted(widget.bundle.booksList ?? []);
     return Scaffold(
@@ -100,7 +99,7 @@ class _OngoingBundleScreenState extends State<OngoingBundleScreen> {
                         widget.bundle.booksList =
                             homeController.selectedBundleBooks;
                         for (var i in widget.bundle.booksList!) {
-                          print('This is the book: ${i.title}');
+
                         }
                         await _bookStorageService.saveBundle(widget.bundle);
                         isSavedBundle.value = true;

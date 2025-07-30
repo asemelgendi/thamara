@@ -50,13 +50,11 @@ class UserModel {
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    print('This is the response of the user: $json');
-    print(
-        'This is the type of the userGoals: ${json['userGoals'].runtimeType}');
+
     final List<String>? userGoals = (json['userGoals'] as List<dynamic>?)
         ?.map((goal) => goal.toString())
         .toList();
-    print('This is the userGoals: $userGoals');
+
     return UserModel(
       name: json['name'] ?? 'Unknown',
       email: json['email'] ?? '',
@@ -132,8 +130,7 @@ class BadgeModel {
 
   // Factory constructor to create BadgeModel from JSON
   factory BadgeModel.fromJson(Map<String, dynamic> json) {
-    print('This is the badge json: $json');
-    print('This is the image of the badge: ${json['image']}');
+
     return BadgeModel(
       id: json['id'] ?? 0,
       title: json['title'] ?? '',

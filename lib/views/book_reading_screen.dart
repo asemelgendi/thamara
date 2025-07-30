@@ -116,16 +116,12 @@ class _ReadingScreenState extends State<ReadingScreen> {
     // final intervals = <Interval>[];
 
     // Get API highlights if available.
-    print(
-        '_____ Local intervals length ${bookReadingController.localIntervals.length}');
 
-    print(
-        'is opening this book first time ${!BookReadingController.hasLoadedHighlights(widget.book.id!)}');
 
     if (bookReadingController.localIntervals.isEmpty) {
       if (!BookReadingController.hasLoadedHighlights(widget.book.id!)) {
         intervals = bookReadingController.localIntervals;
-        print('local intervals are empty');
+
         if (widget.book.highlightOverviews != null) {
           intervals.addAll(
             widget.book.highlightOverviews!
@@ -141,15 +137,14 @@ class _ReadingScreenState extends State<ReadingScreen> {
         BookReadingController.setLocalIntervalCache(widget.book.id!, intervals);
       }
     } else {
-      print('local intervals are not empty');
+
       intervals.clear();
       intervals.addAll(
         bookReadingController.localIntervals
             .map((h) => Interval(h.start, h.end))
             .toList(),
       );
-      print('length of intervals from local');
-      print(bookReadingController.localIntervals.length);
+
     }
 
     // Get local (unsynced) highlights.
@@ -160,8 +155,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
     //       .map((h) => Interval(h.startIndex!, h.endIndex!))
     //       .toList(),
     // );
-    // print('length of intervals local highlights');
-    // print(bookReadingController.localHighlights.length);
+
 
     return intervals.mergeOverlapping();
   }
@@ -231,8 +225,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
 
       // Debug print for clamping.
       if (interval.end >= text.length) {
-        print(
-            "Clamped interval end from ${interval.end} to $safeEnd for text length ${text.length}");
+
       }
 
       // Add non-highlighted text before the interval.
@@ -272,12 +265,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _counter++;
     });
-    print('This is the book id ${widget.book.id}');
-    print('--------------------------------');
-    print('CURRENT PAGE NUMBER: ${widget.currentPage}');
-    print('IS CURRENT PAGE EMPTY ${widget.currentPage == null}');
-    // print(
-    // 'current page in controller $bookReadingController.currentPage.value');
+
 
     bookReadingController = Get.isRegistered()
         ? Get.find()
@@ -288,14 +276,12 @@ class _ReadingScreenState extends State<ReadingScreen> {
                 widget.currentPage ?? 1, // changed the value from 1 to 0 here
             bookId: widget.book.id ?? 0,
           ));
-    print(
-        'current page in controller after adding the values ${bookReadingController.currentPage.value}');
-    print('total pages in the book ${bookReadingController.pages.length}');
+
     pageController = PageController(
         initialPage: bookReadingController.currentPage.value - 1);
     final StreakController streakController =
         Get.isRegistered() ? Get.find() : Get.put(StreakController());
-    print("Starting 3 minute API call");
+
     streakController.start3MinApiCall(bookId: widget.book.id!);
     Future.delayed(Duration.zero, () async {
       bool saved =
@@ -311,7 +297,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
           if (res == 1) {
             savedController.fetchSavedBundles();
           } else {
-            print('Error updating book status');
+
           }
         }
       }
@@ -322,35 +308,28 @@ class _ReadingScreenState extends State<ReadingScreen> {
 //               isCompleted: true,
 //               widget.book.id ?? 0,
 //               pageNumber: bookReadingController.currentPage.value);
-//           print(
-//               "1111111  The page number is ${bookReadingController.currentPage.value}");
+//
 //         }
 // /*        if (widget.pages.length > 1) {
 //           bookReadingController.updateReadingStatus(
 //               widget.bundleId ?? 0, widget.book.id ?? 0,
 //               pageNumber: bookReadingController.currentPage.value);
 //         }*/
-//         print(
-//             "2222222  The page number is ${bookReadingController.currentPage.value}");
-//         print('BOOOKKK ${bookReadingController.currentPage.value}');
-//         print('BOOOKKK ${widget.book.id}');
+//
 //       }
     });
   }
 
   @override
   void dispose() {
-    print("Cancelling timer");
+
     Get.find<StreakController>().cancelTimer();
-    print('--------------------------------------');
-    print('printing counter value');
-    print(_counter);
+
     bookReadingController.sendReadingTime(
         userId: userController.user.value.id,
         bookId: widget.book.id ?? 0,
         counter: _counter);
 
-    // print("_counter for reading time $_counter");
 
     super.dispose();
   }
@@ -359,7 +338,6 @@ class _ReadingScreenState extends State<ReadingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    print('This is the nextBookId: ${widget.nextBookId}');
 
     return WillPopScope(
       onWillPop: () async {
@@ -446,19 +424,13 @@ class _ReadingScreenState extends State<ReadingScreen> {
                               .firstWhere((book) => book.id == widget.book.id)
                               .status = 'completed';
                         } else {
-                          print('Error updating book status');
-                        }
+                         }
                       }
                     } else {
                       bookReadingController.updateReadingStatus(
                           widget.bundleId ?? 0, widget.book.id ?? 0,
                           pageNumber: bookReadingController.currentPage.value);
-                      //print('BOOOKKK ${bookReadingController.currentPage.value}');
-                      print(
-                          '--------------------------------------------------------- ');
-                      print('page view builder body code running ');
-                      print(
-                          "3333333  The page number is ${bookReadingController.currentPage.value}");
+
                     }
                   },
                   itemBuilder: (context, index) {
@@ -510,9 +482,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                         //         final endIndex =
                         //             startIndex + selectedText.length - 1;
 
-                        //         // print('Highlighted text: $selectedText');
-                        //         // print('Start index: $startIndex');
-                        //         // print('End index: $endIndex');
+                        //
 
                         //         // final isHighlighted =
                         //         bookReadingController.highlightText.value =
@@ -541,9 +511,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                         //         final endIndex =
                         //             startIndex + selectedText.length - 1;
 
-                        //         print('Highlighted text: $selectedText');
-                        //         print('Start index: $startIndex');
-                        //         print('End index: $endIndex');
+                        //
 
                         //         // final isHighlighted =
                         //         // bookReadingController.highlightText.value =
@@ -590,9 +558,6 @@ class _ReadingScreenState extends State<ReadingScreen> {
                         //         final endIndex =
                         //             startIndex + selectedText.length - 1;
 
-                        //         // print('Highlighted text: $selectedText');
-                        //         // print('Start index: $startIndex');
-                        //         // print('End index: $endIndex');
 
                         //         // final isHighlighted =
                         //         bookReadingController.highlightText.value =
@@ -621,9 +586,6 @@ class _ReadingScreenState extends State<ReadingScreen> {
                         //         final endIndex =
                         //             startIndex + selectedText.length - 1;
 
-                        //         print('Highlighted text: $selectedText');
-                        //         print('Start index: $startIndex');
-                        //         print('End index: $endIndex');
 
                         //         // final isHighlighted =
                         //         // bookReadingController.highlightText.value =
@@ -666,9 +628,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                         //   //       final endIndex =
                         //   //           startIndex + selectedText.length - 1;
 
-                        //   //       print('Highlighted text: $selectedText');
-                        //   //       print('Start index: $startIndex');
-                        //   //       print('End index: $endIndex');
+
 
                         //   //       bookReadingController.deleteHighlightOverview(
                         //   //         bookId: widget.book.id!,

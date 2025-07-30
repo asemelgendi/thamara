@@ -24,7 +24,7 @@ class BundlesWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print('This is the bundle: ${bundle.image}');
+
 
     // Calculate the number of completed books
     final completedBooksCount = countCompletedBooks(bundle.booksList??[]);

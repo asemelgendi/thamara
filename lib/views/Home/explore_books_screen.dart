@@ -42,8 +42,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
           ? Get.find<ExploreBookController>()
           : Get.put(ExploreBookController());
     } catch (e) {
-      print('Error initializing controller: $e');
-      // Fallback: create new controller
+       // Fallback: create new controller
       _controller = Get.put(ExploreBookController(), permanent: true);
     }
   }
@@ -62,7 +61,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
           _controller!.fetchBooks();
         }
       } catch (e) {
-        print('Scroll controller error: $e');
+
       }
     });
   }
@@ -81,8 +80,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
         await _controller!.fetchCategories();
       }
     } catch (e) {
-      print('Refresh error: $e');
-      // Show user-friendly message
+       // Show user-friendly message
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -101,8 +99,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
         Get.to(() => BookDetailsScreen(booksModel: book));
       }
     } catch (e) {
-      print('Navigation error: $e');
-      if (mounted) {
+       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('حدث خطأ أثناء فتح تفاصيل الكتاب'),
@@ -118,8 +115,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
     try {
       _controller?.filterByCategory(categoryId);
     } catch (e) {
-      print('Category filter error: $e');
-    }
+     }
   }
 
   @override
@@ -179,7 +175,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
         if (_controller?.isCategoryLoading == true) {
           return ShimmerWidget.rectangular(
             width: double.infinity,
-            height: 60.h,
+            height: 160.h,
             verMargin: 6.0.h,
           );
         } else {
@@ -191,8 +187,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
           );
         }
       } catch (e) {
-        print('Categories section error: $e');
-        return SizedBox(height: 60.h);
+         return SizedBox(height: 60.h);
       }
     });
   }
@@ -234,8 +229,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
             // Handle books grid
             return _buildSuccessGrid();
           } catch (e) {
-            print('Books grid error: $e');
-            return _buildErrorState();
+             return _buildErrorState();
           }
         }),
       ),
@@ -385,8 +379,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
                 onTap: () => _navigateToBookDetails(book),
               );
             } catch (e) {
-              print('Book item error at index $index: $e');
-              return _buildErrorBookItem();
+               return _buildErrorBookItem();
             }
           },
         ),
@@ -476,8 +469,7 @@ Widget _buildSearchField ( ExploreBookController? _controller) {
       try {
         _controller?.onSearchQueryChanged(query);
       } catch (e) {
-        print('Search field error: $e');
-      }
+       }
     },
     prefixIcon: Image.asset(
       AppImages.searchIcon,

@@ -39,8 +39,7 @@ class _CustomBookTimelineForOfflineState
       children: widget.books.asMap().entries.map((entry) {
         final index = entry.key;
         final book = entry.value;
-        print('This is the book status: ${book.status}');
-        print('This is the book id: ${book.id}');
+
 
         return Column(
           children: [

@@ -10,7 +10,7 @@ class NavigationController extends GetxController {
   }
 
   void navigateToIndex(int index) {
-    print('Navigating to index: $index'); // Debugging
+  // Debugging
     _selectedIndex.value = index;
     update();
     Get.offAll(

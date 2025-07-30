@@ -28,7 +28,7 @@ class SavedController extends GetxController {
     isLoadingBooks.value = true;
     savedBooks.clear();
     final books = await _bookStorageService.getSoloSavedBooks();
-    print('This is the length of the books: ${books.length}');
+
     savedBooks.addAll(books);
     isLoadingBooks.value = false;
   }
@@ -49,7 +49,7 @@ class SavedController extends GetxController {
 
       myBundles.assignAll(bundles);
     } catch (error) {
-      print('Error fetching saved bundles: $error');
+
     } finally {
       isLoadingBundles.value = false;
     }

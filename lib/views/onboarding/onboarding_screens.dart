@@ -32,12 +32,10 @@ class OnBoardingScreen extends StatelessWidget {
               controller: pageController,
               itemCount: onBoardingController.onboardingScreenData.length,
               onPageChanged: (index) {
-                print('This is the index: $index');
+
 
                 onBoardingController.currentPage.value = index;
-                print(
-                    'This is the lottie animation ${onBoardingController.onboardingScreenData[onBoardingController.currentPage.value]['imagePath']}');
-              },
+                },
               itemBuilder: (context, index) {
                 final data = onBoardingController.onboardingScreenData[index];
                 return Padding(

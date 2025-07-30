@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:thamra/utils/app_constants.dart';
 
 import '../services/notifications/firebase_messaging_service.dart';
 
@@ -26,11 +27,11 @@ class SettingsController extends GetxController {
       }
 
       // Subscribe to FCM topic
-      await FirebaseMessagingService.instance().subscribeToTopic("allDevices");
+      await FirebaseMessagingService.instance().subscribeToTopic(AppConstants.notificationTopic);
       log("Notifications enabled");
     } else {
       // Unsubscribe from FCM topic
-      await FirebaseMessagingService.instance().unsubscribeFromTopic("allDevices");
+      await FirebaseMessagingService.instance().unsubscribeFromTopic(AppConstants.notificationTopic);
       log("Notifications disabled");
 
       // Optional: inform user how to disable from system settings

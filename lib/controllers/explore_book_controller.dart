@@ -383,7 +383,7 @@ class ExploreBookController extends GetxController {
         try {
           return BooksModel.fromJson(item);
         } catch (e) {
-          print('Warning: Failed to parse book item: $e');
+
           return null;
         }
       })
@@ -441,8 +441,7 @@ class ExploreBookController extends GetxController {
               try {
                 return BookCategoryModel.fromJson(e);
               } catch (error) {
-                print('Warning: Failed to parse category: $error');
-                return null;
+                 return null;
               }
             })
                 .where((category) => category != null)
@@ -583,8 +582,7 @@ class ExploreBookController extends GetxController {
         params['createdBefore'] = date.toIso8601String();
       }
     } catch (e) {
-      print('Warning: Error building filter parameters: $e');
-    }
+     }
 
     return params;
   }
@@ -621,8 +619,7 @@ class ExploreBookController extends GetxController {
           try {
             return BooksModel.fromJson(item);
           } catch (e) {
-            print('Warning: Failed to parse filtered book: $e');
-            return null;
+             return null;
           }
         })
             .where((book) => book != null)
@@ -642,8 +639,7 @@ class ExploreBookController extends GetxController {
   /// Centralized error handling
   void _handleError(String message, dynamic error) {
     final errorMessage = '$message: ${error.toString()}';
-    print('ExploreBookController Error: $errorMessage');
-    _error.value = message; // User-friendly message
+     _error.value = message; // User-friendly message
 
     // Optional: Show user-friendly snackbar
     // Get.snackbar('خطأ', message, snackPosition: SnackPosition.BOTTOM);
@@ -682,7 +678,7 @@ class SearchDebouncer {
       _timer?.cancel();
       _timer = Timer(Duration(milliseconds: milliseconds), action);
     } catch (e) {
-      print('Debouncer error: $e');
+
       // Execute immediately as fallback
       action();
     }

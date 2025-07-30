@@ -23,8 +23,7 @@ class BookShowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(":::: the url of images are :${book.image}");
-    return GestureDetector(
+     return GestureDetector(
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,

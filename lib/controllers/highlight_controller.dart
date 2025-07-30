@@ -35,32 +35,7 @@ class HighlightsController extends GetxController {
   // Get check state for a specific item (default false)
   bool isChecked(int index) => checkedItems[index] ?? false;
 
-  // RxList<HighlightModel> highlights = <HighlightModel>[].obs;
 
-  // Future<void> fetchHighlights() async {
-  //   try {
-  //     final userId = Get.find<UserController>().user.value.id;
-  //     print(":::: the userId :${userId}");
-  //     final response = await http.get(
-  //       Uri.parse(
-  //           '${AppConstants.baseUrl}/api/v2/highlightedOverviews/all?userId=$userId'),
-  //     );
-  //     print("::: the response of  highlightes are :${response.body}");
-  //     if (response.statusCode == 200) {
-  //       final data = jsonDecode(response.body);
-  //       if (data['overviews'] != null) {
-  //         List<HighlightModel> fetchedHighlights = List<HighlightModel>.from(
-  //           data['overviews'].map((json) => HighlightModel.fromJson(json)),
-  //         );
-  //         highlights.assignAll(fetchedHighlights);
-  //       }
-  //     } else {
-  //       print('Failed to fetch highlights: ${response.body}');
-  //     }
-  //   } catch (e) {
-  //     print('Error fetching highlights: $e');
-  //   }
-  // }
 
   Future<void> fetchBooksHighlights() async {
     try {
@@ -88,14 +63,13 @@ class HighlightsController extends GetxController {
         throw Exception('Failed to load books');
       }
     } catch (e) {
-      print(e);
+
     } finally {
       isLoading(false);
     }
   }
 
-  // Delete selected highlights
-// Delete selected highlights
+
   Future<void> deleteSelectedHighlights(BuildContext context) async {
     try {
       if (selectedHighlights.isEmpty) {
@@ -119,7 +93,7 @@ class HighlightsController extends GetxController {
         }),
       );
 
-      print("The response of the API is here: ${response.body}");
+
 
       if (response.statusCode == 200) {
         // Remove deleted highlights from the list

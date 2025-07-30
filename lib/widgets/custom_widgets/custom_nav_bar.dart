@@ -92,7 +92,7 @@ class CustomBottomNavBar extends StatelessWidget {
             //                   audioController.currentBook.value = null;
             //                   audioController.downloadedAudioFile = null;
             //                   audioController.stopAudio();
-            //                   // print(audioController.currentBook.value?.title);
+            //
             //                 },
             //               ),
             //             ],
@@ -134,14 +134,15 @@ class CustomBottomNavBar extends StatelessWidget {
                         controller.selectedIndex == 1),
                     label: 'saved'.tr,
                   ),
+                  BottomNavigationBarItem(icon: Icon(Icons.check_circle,size: 30.sp,color: controller.selectedIndex == 2 ? AppColors.themeColor1 : AppColors.bnvInactiveColor,), label: ''),
                   BottomNavigationBarItem(
                     icon: buildIcon(AppImages.savedBottomNav,
-                        controller.selectedIndex == 2),
+                        controller.selectedIndex == 3),
                     label: 'explore'.tr,
                   ),
                   BottomNavigationBarItem(
                     icon: buildIcon(AppImages.profileBottomNav,
-                        controller.selectedIndex == 3),
+                        controller.selectedIndex == 4),
                     label: 'home'.tr,
                   ),
                 ],

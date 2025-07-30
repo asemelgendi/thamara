@@ -23,9 +23,7 @@ class BundleModel {
   });
 
   factory BundleModel.fromJson(Map<String, dynamic> json) {
-    print('This is the bundle json: $json');
-    print('This is the cover: ${json['cover']}');
-    print('This is the json of the badge: ${json['badge']}');
+
     return BundleModel(
       id: json['id'],
       name: json['title'],

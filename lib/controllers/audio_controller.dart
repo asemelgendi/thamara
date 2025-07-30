@@ -53,12 +53,12 @@ class AudioController extends GetxController {
   }
 
   void togglePlayPause(BooksModel book) async {
-    print('This is the downloadedAudioFile: $downloadedAudioFile');
+
     if (downloadedAudioFile == null) {
       await downloadAndPlayTTS(
           book.content ?? 'No Content', book.title ?? "No Title");
     } else if (audioPlayer.playing) {
-      print('Pause');
+
       audioPlayer.pause();
     }
     // else if(audioPlayer.)
@@ -66,12 +66,11 @@ class AudioController extends GetxController {
       if (audioPlayer.position >= (audioPlayer.duration ?? Duration.zero)) {
         await audioPlayer.seek(Duration.zero);
       }
-      print('Play');
+
       await audioPlayer.play();
     }
     isPlaying.value = audioPlayer.playing;
-    print('audio player value ${isPlaying.value}');
-  }
+   }
 
   void stopAudio() async {
     await audioPlayer.stop();
@@ -221,8 +220,7 @@ class AudioController extends GetxController {
         });
       }
     } catch (e) {
-      print('Error in downloadAndPlayTTS: $e');
-      EasyLoading.showError(
+       EasyLoading.showError(
         Get.locale?.languageCode == 'ar'
             ? 'حدث خطأ أثناء تشغيل الصوت'
             : 'An error occurred while playing audio',
@@ -245,8 +243,7 @@ class AudioController extends GetxController {
     );
 
     try {
-      print('This button is Pressed');
-      final url =
+       final url =
           'https://api.elevenlabs.io/v1/text-to-speech/$voiceId?optimize_streaming_latency=0';
 
       final headers = {
@@ -269,7 +266,6 @@ class AudioController extends GetxController {
         body: body,
       );
 
-      print('This is the response: ${response.body}');
 
       if (response.statusCode == 200) {
         final tempDir = await getTemporaryDirectory();
@@ -285,8 +281,7 @@ class AudioController extends GetxController {
             'Failed to generate TTS. Status code: ${response.statusCode} - ${response.reasonPhrase}');
       }
     } catch (e) {
-      print('Error in generateTTS: $e');
-      EasyLoading.showError(
+       EasyLoading.showError(
         Get.locale?.languageCode == 'ar'
             ? 'فشل في إنشاء الصوت'
             : 'Failed to generate audio',

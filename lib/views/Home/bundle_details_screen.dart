@@ -71,7 +71,7 @@ class _BundleDetailScreenState extends State<BundleDetailScreen> {
     final completedBooksCount =
         countCompletedBooks(widget.bundle.booksList ?? []);
     final totalBooksCount = widget.bundle.booksList?.length;
-    print("completed count book is :${completedCount.toDouble()}");
+
     savedController.selectedOfflineBundle.value = widget.bundle;
 
     return Scaffold(

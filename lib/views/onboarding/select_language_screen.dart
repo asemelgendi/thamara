@@ -120,8 +120,7 @@
 //                       title: 'Arabic'.tr,
 //                       isSelected: languageController.isArabicSelected.value,
 //                       onTap: () {
-//                         print('This on tap is called');
-//                         languageController.isArabicSelected.value =
+ //                         languageController.isArabicSelected.value =
 //                             !languageController.isArabicSelected.value;
 //                         languageController.isEnglishSelected.value = false;
 //                         languageController.changeLanguageToArabic();

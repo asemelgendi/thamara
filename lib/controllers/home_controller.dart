@@ -125,7 +125,6 @@ class HomeController extends GetxController {
       final response = await http.get(Uri.parse(
           '${AppConstants.baseUrl}/api/v2/books/category/specific/education-leadership-books?page=1'));
 
-      print(":::: the response of api is here of fetch education book:${response.body}");
 
       if (response.statusCode == 200) {
         var jsonResponse = jsonDecode(response.body);
@@ -150,7 +149,7 @@ class HomeController extends GetxController {
         throw Exception('Failed to load books: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error fetching books: $e');
+
     } finally {
       isLoading(false);
     }
@@ -171,7 +170,7 @@ class HomeController extends GetxController {
             '${AppConstants.baseUrl}/api/v2/user/userStats?userId=${userController.user.value.id}'),
       );
 
-      print("This is the response body of the overall stats: ${response.body}");
+
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body)['data'];
@@ -179,12 +178,12 @@ class HomeController extends GetxController {
         totalBooks.value = data['totalBooks'] ?? 0;
         totalBundles.value = data['totalBundles'] ?? 0;
         totalReadingTime.value = data['totalReadingTime'] ?? 0;
-        print('total reading time ${totalReadingTime.value}');
+
         topGenres.assignAll(data['topGenres']);
         earnedBadges.assignAll(data['earnedBadges']);
       }
     } catch (e) {
-      print('Error fetching overall stats: $e');
+
     }
   }
 
@@ -214,9 +213,9 @@ class HomeController extends GetxController {
             '${AppConstants.baseUrl}/api/v2/bundles/batch?page=${currentBundlePage.value}&userId=${Get.find<UserController>().user.value.id}'),
       );
 
-      print(":::: the user id is here:${Get.find<UserController>().user.value.id}");
+
       final Map<String, dynamic> jsonResponse = json.decode(response.body);
-      print('This is the response of the bundles: ${response.body}');
+
 
       if (response.statusCode == 200) {
         if (jsonResponse['status'] == true) {
@@ -250,7 +249,7 @@ class HomeController extends GetxController {
         );
       }
     } catch (e) {
-      print('Error fetching bundles: $e');
+
     } finally {
       isLoadingBundles.value = false;
     }
@@ -258,7 +257,7 @@ class HomeController extends GetxController {
 
   Future<void> fetchCategories(int userId) async {
     isLoadingCategories(true);
-    print('This is the user id: $userId');
+
 
     // Clear old categories before refetching
     categories.clear();
@@ -270,11 +269,11 @@ class HomeController extends GetxController {
       );
 
       var data = json.decode(response.body);
-      print('This is the response body of the categories: ${response.body}');
+
 
       if (response.statusCode == 200) {
         List categoriesData = data['data']['categories'] as List;
-        print('Before the map function');
+
         List<BookCategoryModel> mappedCategories = categoriesData.map((e) {
           return BookCategoryModel.fromJson(e, smallBooks: true);
         }).toList();
@@ -287,10 +286,10 @@ class HomeController extends GetxController {
 
         categories.assignAll(fetchedCategories);
       } else {
-        print("Error: ${response.body}");
+
       }
     } catch (e) {
-      print('Error fetching categories: $e');
+
     } finally {
       isLoadingCategories(false);
     }
@@ -310,7 +309,7 @@ class HomeController extends GetxController {
       var response = await http.get(Uri.parse(
           '${AppConstants.baseUrl}/api/v2/books/item/search?page=$currentPageFreeSummaries&userId=${Get.find<UserController>().user.value.id}'));
 
-      print('This is the response body of the free books: ${response.body}');
+
 
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
@@ -327,41 +326,13 @@ class HomeController extends GetxController {
         }
       }
     } catch (e) {
-      print('Error fetching free books: $e');
+
     } finally {
       isLoadingFreeSummaries.value = false;  // Reset loading state
     }
   }
 
-  // Future<void> fetchBooks(int bundleId) async {
-  //   isLoadingBooks.value = true;
-  //   try {
-  //     final response = await http.post(
-  //       Uri.parse('${AppConstants.baseUrl}/api/v2/bundles/getUserBundleBooks'),
-  //       headers: {'Content-Type': 'application/json'},
-  //       body: jsonEncode(
-  //           {"userId": userController.user.value.id, "bundleId": bundleId}),
-  //     );
-  //     print(response.body);
-  //     if (response.statusCode == 200) {
-  //       var data = json.decode(response.body);
-  //       List<BooksModel> fetchedBooks = (data['booksList'] as List)
-  //           .map((e) => BooksModel.fromJson(e))
-  //           .toList();
-  //
-  //       if (fetchedBooks.isNotEmpty) {
-  //         selectedBundleBooks.assignAll(fetchedBooks);
-  //       } else {
-  //         isLoadingBooks.value = false;
-  //       }
-  //     }
-  //   } catch (e) {
-  //     print('Error fetching books: $e');
-  //     isLoadingBooks.value = false;
-  //   } finally {
-  //     isLoadingBooks.value = false;
-  //   }
-  // }
+
   Future<void> fetchVisibleCategories() async {
     isLoadingVisibleCategories.value = true;
 
@@ -372,8 +343,7 @@ class HomeController extends GetxController {
 
     try {
       final response = await http.get(Uri.parse(url));
-      print('Fetching visible categories...');
-      print(response.statusCode);
+
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -386,10 +356,10 @@ class HomeController extends GetxController {
           }
         }
 
-        print('Visible categories fetched: ${visibleCategories.length}');
+
       }
     } catch (e) {
-      print('Error fetching visible categories: $e');
+
     } finally {
       isLoadingVisibleCategories.value = false;
     }
@@ -412,10 +382,7 @@ class HomeController extends GetxController {
         }),
       );
 
-      print('-----------------------------------');
-      print(' user id: ${userController.user.value.id}');
-      print('Fetching bundles');
-      print(response.body);
+
 
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
@@ -447,7 +414,7 @@ class HomeController extends GetxController {
         }
       }
     } catch (e) {
-      print('Error fetching books: $e');
+
     } finally {
       isLoadingBooks.value = false;
     }
@@ -467,8 +434,7 @@ class HomeController extends GetxController {
         headers: {'Content-Type': 'application/json'},
       );
 
-      print('Continue Reading Book RESPONSE: ${response.body}');
-      print("THE current page number coming from API is: ${currentPageNo}");
+
 
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
@@ -485,7 +451,7 @@ class HomeController extends GetxController {
         }
       }
     } catch (e) {
-      print('Error fetching continue reading books: $e');
+
     } finally {
       isLoadingContinueReading.value = false;
     }
@@ -514,10 +480,10 @@ class HomeController extends GetxController {
           }
         }
       } else {
-        print('Error fetching all badges: ${response.statusCode}');
+
       }
     } catch (e) {
-      print('Error fetching all badges: $e');
+
     }
   }
 
@@ -533,7 +499,7 @@ class HomeController extends GetxController {
         headers: {'Content-Type': 'application/json'},
       );
 
-      print('User Badges RESPONSE: ${response.body}');
+
 
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
@@ -548,7 +514,7 @@ class HomeController extends GetxController {
         }
       }
     } catch (e) {
-      print('Error fetching badges: $e');
+
     } finally {
       isLoadingBadges.value = false;
     }
@@ -564,7 +530,7 @@ class HomeController extends GetxController {
         headers: {'Content-Type': 'application/json'},
       );
 
-      print('stats RESPONSE ${response.body}');
+
 
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
@@ -575,56 +541,14 @@ class HomeController extends GetxController {
         isLoadingOverallStats.value = false;
       }
     } catch (e) {
-      print('Error fetching stats: $e');
+
       isLoadingContinueReading.value = false;
     } finally {
       isLoadingContinueReading.value = false;
     }
   }
 
-  // Future<void> getFeed(int userId) async {
-  //   final String url = '${AppConstants.baseUrl}/api/v2/user/getFeed/$userId';
-  //   try {
-  //     final response = await http.get(Uri.parse(url));
-  //     print('This is the response of the feed: ${response.body}');
-  //     if (response.statusCode == 200) {
-  //       final Map<String, dynamic> data = json.decode(response.body);
-  //       if (data['status'] == true) {
-  //         // List<BooksModel> freebook = (data['data']['freeBooks'] as List)
-  //         //     .map((book) => BooksModel.fromJson(book))
-  //         //     .toList();
-  //         // freeBooks.value = freebook;
 
-  //         // List<BundleModel> bundle = (data['data']['bundles'] as List)
-  //         //     .map((bundle) => BundleModel.fromJson(bundle))
-  //         //     .toList();
-  //         // bundles.value = bundle;
-
-  //         // List<BookCategoryModel> category =
-  //         //     (data['data']['categories'] as List)
-  //         //         .map((category) => BookCategoryModel.fromJson(category))
-  //         //         .toList();
-  //         // categories.value = category;
-
-  //         print('Free Books: ${freeBooks.length}');
-  //         print('Bundles: ${bundles.length}');
-  //         print('Categories: ${categories.length}');
-  //       } else {
-  //         print('Error: ${data['message']}');
-  //       }
-  //     } else {
-  //       print('Failed to fetch data: ${response.statusCode}');
-  //     }
-  //   } catch (e) {
-  //     print('Exception occurred: $e');
-  //   } finally {
-  //     isLoadingHeadings.value = false;
-  //     isLoadingFreeSummaries.value = false;
-  //     isLoadingContinueReading.value = false;
-  //     isLoadingBundles.value = false;
-  //     isLoadingPopularReads.value = false;
-  //   }
-  // }
 
   void startLoadingTimers() {
     Future.delayed(const Duration(seconds: 3), () {

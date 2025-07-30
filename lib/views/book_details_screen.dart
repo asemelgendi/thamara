@@ -42,10 +42,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
       widget.booksModel.content ?? 'No Content',
       context,
     );
-    print('Book overview: ${widget.booksModel.bookOverview}');
-    print('Book content: ${widget.booksModel.content}');
-    print('Image: ${widget.booksModel.image}');
-    print('This is the current page number: ${widget.pageNo}');
+
     return WillPopScope(
       onWillPop: () async {
         widget._homeController.fetchBooks(widget.bundleId ?? 0);
@@ -96,7 +93,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                           //       text: 'start_listening'.tr,
                           //       textColor: AppColors.whiteColor,
                           //       onPressed: () {
-                          //         print('Start listening clicked');
+
                           //         Get.to(() => VoiceSelectionScreen(
                           //               book: widget.booksModel,
                           //             ));
@@ -131,7 +128,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                               height: 40.h,
                               text: 'start_reading'.tr,
                               onPressed: () {
-                                print("Start reading clicked");
+
                                 Get.to(
                                       () => ReadingScreen(
                                     book: widget.booksModel,

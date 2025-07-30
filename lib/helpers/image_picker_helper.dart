@@ -26,8 +26,7 @@ class ImagePickerHelper {
 
       return image?.path;
     } catch (e) {
-      print('There was an error: $e');
-      return null;
+       return null;
     }
   }
 

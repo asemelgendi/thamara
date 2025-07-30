@@ -44,9 +44,7 @@ class _BookDetailsScreenForOfflineState
       widget.booksModel.content ?? 'No Content',
       context,
     );
-    print('Book overview: ${widget.booksModel.bookOverview}');
-    print('Book content: ${widget.booksModel.content}');
-    print('Image: ${widget.booksModel.image}');
+
 
     return Scaffold(
       backgroundColor: AppColors.screenBackgroundColor,
@@ -94,7 +92,7 @@ class _BookDetailsScreenForOfflineState
                         //     height: 40.h,
                         //     text: 'start_listening'.tr,
                         //     onPressed: () {
-                        //       print('Start listening clicked');
+                        //
                         //       Get.to(() => VoiceSelectionScreen(
                         //             book: widget.booksModel,
                         //           ));
@@ -129,7 +127,7 @@ class _BookDetailsScreenForOfflineState
                             height: 45.h,
                             text: 'start_reading'.tr,
                             onPressed: () {
-                              print("Start reading clicked");
+
                               Get.to(
                                 () => ReadingScreen(
                                   book: widget.booksModel,

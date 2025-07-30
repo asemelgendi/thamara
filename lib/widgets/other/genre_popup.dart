@@ -69,7 +69,7 @@ class GenrePopup extends StatelessWidget {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              print("the genre in functio is here:${genre}");
+
                               if (onGenreSelected != null) {
                                 // Example: Convert genre to categoryId
                                 onGenreSelected!(genre.id ?? 0);

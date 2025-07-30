@@ -68,7 +68,7 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
       );
       return success;
     } catch (err) {
-      print('Error in makePayment: $err');
+
       // OOPS: Payment was not successful
       Get.snackbar(
         'عذرًا',
@@ -90,12 +90,11 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
       await Stripe.instance.presentPaymentSheet();
       isLoading.value = false;
     } on StripeException catch (e) {
-      print('StripeException in displayPaymentSheet: $e');
+
       isLoading.value = false;
       throw Exception('Payment failed: $e');
     } catch (e) {
-      print('Error in displayPaymentSheet: $e');
-      isLoading.value = false;
+       isLoading.value = false;
       throw Exception('Payment failed: $e');
     } finally {
       isLoading.value = false;
@@ -114,10 +113,7 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
           'Content-Type': 'application/json',
         },
       );
-      print("This is the uid of the user ${userController.user.value.id}");
-      print("THIS IS THE RESPONSE BODY OF FETCH SUBSCRIPTION DETAILS");
- print("This is the status code of fetch subscription details ${response.statusCode}");
- print("This is the response body of fetch subscription details ${response.body}");
+
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
         subscription.value = Subscription.fromJson(responseData);
@@ -139,8 +135,7 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
-      print("This is the error of fetch subscription details $e");
-    } finally {
+     } finally {
       isLoading.value = false;
     }
   }
@@ -165,12 +160,10 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
         body: body,
       );
 
-      print('Payment Intent Response: ${response.body}');
-      isLoading.value = false;
+       isLoading.value = false;
       return json.decode(response.body);
     } catch (err) {
-      print('Error in createPaymentIntent: $err');
-      isLoading.value = false;
+       isLoading.value = false;
       throw Exception(err.toString());
     } finally {
       isLoading.value = false;
@@ -187,11 +180,9 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
           'Authorization': 'Bearer ${dotenv.env['STRIPE_SECRET_KEY']}',
         },
       );
-      print('Retrieve Payment Data Response: ${response.body}');
-      return json.decode(response.body);
+       return json.decode(response.body);
     } catch (err) {
-      print('Error in retrievePaymentData: $err');
-      throw Exception('Failed to retrieve payment data: $err');
+       throw Exception('Failed to retrieve payment data: $err');
     } finally {
       isLoading.value = false;
     }
@@ -207,7 +198,6 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
         'paymentId': paymentIntentId,
       });
 
-      print("The body is $body");
 
       const url = '${AppConstants.baseUrl}/api/v2/subscriptions/create';
       final response = await http.post(
@@ -219,12 +209,11 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
         body: body,
       );
 
-      print('Response from payment create API: ${response.body}');
-      print("Status code: ${response.statusCode}");
+
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
-        print('Response Data: $responseData');
+
 
         // Get.dialog(
         //   TransactionSuccessDialog(
@@ -276,7 +265,7 @@ Future<void> pauseSubscription() async {
         'userId': userController.user.value.id,
       }),
     );
-    print("This is the response of pause subscription ${response.body}");
+
 
     final responseData = jsonDecode(response.body);
 
@@ -344,8 +333,7 @@ Future<void> resumeSubscription() async {
       }),
     );
 
-    print("This is the response of resume subscription ${response.body}");
-    final responseData = jsonDecode(response.body);
+     final responseData = jsonDecode(response.body);
 
     if (response.statusCode == 200 && responseData['status'] == true) {
       // Success: Subscription resumed successfully
@@ -410,8 +398,7 @@ Future<void> stopSubscription() async {
       }),
     );
 
-    print("This is the response of stop subscription ${response.body}");
-    final responseData = jsonDecode(response.body);
+     final responseData = jsonDecode(response.body);
 
     if (response.statusCode == 200 && responseData['status'] == true) {
       Get.snackbar(
@@ -511,8 +498,7 @@ Future<bool> sendOtp(String email) async {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'email': email}),
     );
-    print("Otp sent to email: $email");
-    print('Response from sendOtp: ${response.body}');
+
     if (response.statusCode == 200 || response.statusCode == 201) {
       final data = jsonDecode(response.body);
       if (data['status'] == true) {
@@ -568,7 +554,6 @@ Future<bool> verifyOtp(String email, String otp) async {
       body: jsonEncode({'email': email, 'otp': otp}),
     );
 
-    print("The response of verify otp is ${response.body}");
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
@@ -634,8 +619,7 @@ Future<void> resendOtp(String email) async {
     remainingTime.value = 30;
     startOtpTimer();
   }
-  print('Resend OTP');
-}
+ }
 
 
 }

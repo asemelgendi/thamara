@@ -413,8 +413,7 @@ class _SubscriptionPaidScreen2State extends State<SubscriptionPaidScreen2> {
                   text: "تحديث طريقة الدفع",
                   textColor: AppColors.whiteColor,
                   onPressed: (){
-                    print("Pressed: Update Payment Method");
-                  },
+                   },
                 ),*/
                 Divider(
                   color: AppColors.blackColor.withOpacity(0.5),
@@ -510,8 +509,7 @@ class _SubscriptionPaidScreen2State extends State<SubscriptionPaidScreen2> {
                     text: "عرض المعاملات",
                     textColor: AppColors.whiteColor,
                     onPressed: () {
-                      print("Pressed: View Transactions");
-                      Get.to(() => PaymentHistoryScreen());
+                       Get.to(() => PaymentHistoryScreen());
                     },
                   ),
                 ),
@@ -568,7 +566,7 @@ class _SubscriptionPaidScreen2State extends State<SubscriptionPaidScreen2> {
                 Center(
                   child: CustomButtonWidget(
                     onPressed: () {
-                      print("Pressed: Contact Support");
+
                       Get.to(() => RefundPolicyScreen());
                     },
                     width: 150.w,

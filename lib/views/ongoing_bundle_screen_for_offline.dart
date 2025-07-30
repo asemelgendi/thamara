@@ -63,8 +63,7 @@ class _OngoingBundleScreenForOfflineState
 
   @override
   Widget build(BuildContext context) {
-    print('included_books_text'.trParams({'number_of_books': '3'}));
-    savedController.selectedOfflineBundle.value = widget.bundle;
+     savedController.selectedOfflineBundle.value = widget.bundle;
 
     // WidgetsBinding.instance!.addPostFrameCallback((timeStamp) {
     //   Get.updateLocale(Get.locale!);
@@ -120,8 +119,7 @@ class _OngoingBundleScreenForOfflineState
                   savedController.selectedOfflineBundle.value!.booksList =
                       savedController.myBundles[bundleIndex].booksList;
                   // for (var i in widget.bundle.booksList!) {
-                  //   print('This is the book: ${i.title}');
-                  // }
+                   // }
                   await _bookStorageService
                       .saveBundle(savedController.selectedOfflineBundle.value!);
                   isSavedBundle.value = true;

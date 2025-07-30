@@ -86,8 +86,7 @@ class BookReadingController extends GetxController {
   bool checkIfHighlighted(int start, int end) {
     return localIntervals.any((v) => v.start == start && v.end == end);
 
-    // print('checking highlighted value returns ${highlightText.value}');
-    // return localIntervals.any((v) => v.start == start && v.end == end);
+
   }
 
   bool isHighlighted(int start, int end) {
@@ -107,7 +106,7 @@ class BookReadingController extends GetxController {
     _localIntervalsCache.clear();
     _loadedHighlights.clear();
 
-    print('All local highlights cache cleared');
+
   }
 
   // Check if highlights have been loaded for a specific book
@@ -129,14 +128,7 @@ class BookReadingController extends GetxController {
   }) async {
     try {
       final userId = Get.find<UserController>().user.value.id;
-      print({
-        'bookId': bookId,
-        'summary': summary,
-        'pageNo': pageNo,
-        'userId': userId,
-        'startIndex': startIndex,
-        'endIndex': endIndex,
-      });
+
 
       // Create a temporary highlight.
       final newHighlight = HighlightOverview(
@@ -156,7 +148,7 @@ class BookReadingController extends GetxController {
       // Add to the local list.
       localHighlights.add(newHighlight);
       for (int i = 0; i < localHighlights.length; i++) {
-        print('local Highlights ${localHighlights[i].summary}');
+
       }
 
       // Also update the static cache.
@@ -166,7 +158,7 @@ class BookReadingController extends GetxController {
         _localHighlightsCache[bookId] = [newHighlight];
       }
 
-      // print(_localHighlightsCache[bookId]?.first);
+
 
       localIntervals.add(Interval(startIndex, endIndex));
       _localIntervalsCache[bookId]!.add(Interval(startIndex, endIndex));
@@ -185,16 +177,16 @@ class BookReadingController extends GetxController {
         }),
       );
 
-      print('Response body: ${response.body}');
+
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        print('Text Highlighted');
+
 
         final data = jsonDecode(response.body);
         // Optionally update the highlight with API info.
       }
     } catch (e) {
-      print('Error creating highlight: $e');
+
     }
   }
 
@@ -205,11 +197,7 @@ class BookReadingController extends GetxController {
     required int startIndex,
     required int endIndex,
   }) async {
-    print('book id $bookId' +
-        'summary $summary' +
-        'page no $pageNo' +
-        'start index $startIndex' +
-        'end index $endIndex');
+
 
     try {
       final userId = Get.find<UserController>().user.value.id;
@@ -225,7 +213,7 @@ class BookReadingController extends GetxController {
 
       // _updateTime = DateTime.now().millisecondsSinceEpoch;
 
-      print(localHighlights.length);
+
       localHighlights.removeWhere((value) {
         return (value.bookId == deleteHighlight.bookId &&
             value.startIndex == deleteHighlight.startIndex &&
@@ -234,12 +222,10 @@ class BookReadingController extends GetxController {
             value.userId == deleteHighlight.userId &&
             value.summary == deleteHighlight.summary);
       });
-      // print(localHighlights.length);
+
 
       localIntervals.removeWhere((value) {
-        // print('checking if local intervals are deletign or not');
-        // print(value.start == deleteHighlight.startIndex);
-        // print(value.end == deleteHighlight.endIndex);
+
         return (value.start == deleteHighlight.startIndex &&
             value.end == deleteHighlight.endIndex);
       });
@@ -256,13 +242,12 @@ class BookReadingController extends GetxController {
         });
       }
 
-      print(
-          '-----Before----------local interval cache length ${_localIntervalsCache.length}');
+
       if (_localIntervalsCache.containsKey(bookId)
           // && interval.length == 1
           ) {
         _localIntervalsCache[bookId]!.removeWhere((value) {
-          print(value.start == startIndex && value.end == endIndex);
+
           return (value.start == startIndex && value.end == endIndex);
         });
       }
@@ -271,21 +256,9 @@ class BookReadingController extends GetxController {
       //     return (value.start == startIndex && value.end == endIndex);
       //   });
       // }
-      print(
-          '-------After--------local interval cache length ${_localIntervalsCache.length}');
 
-      print(
-          'Highlight we wan to delete Start Index: ${deleteHighlight.startIndex} End Index: ${deleteHighlight.endIndex}');
-      // interval.removeWhere((value) {
-      //   print('Start Index ${value.start} and End Index ${value.end}');
-      //   print(value.start == deleteHighlight.startIndex &&
-      //       value.end == deleteHighlight.endIndex);
 
-      //   return value.start == deleteHighlight.startIndex &&
-      //       value.end == deleteHighlight.endIndex;
-      // });
-      print('length of intervals in delete function ');
-      // print(interval.length);
+
 
       final response = await http.delete(
         Uri.parse('${AppConstants.baseUrl}/api/v2/highlightedOverviews'),
@@ -299,20 +272,19 @@ class BookReadingController extends GetxController {
           'endIndex': endIndex,
         }),
       );
-      print('Response body: ${response.body}');
+
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        print('Deleted Highlighted');
+
 
         // final data = jsonDecode(response.body);
         // Optionally update the highlight with API info.
       }
     } catch (e) {
-      print(e.toString());
-      print('error');
+
     }
 
-    // print(_localHighlightsCache[bookId]);
+
   }
 
   /// Loads the theme mode from SharedPreferences.
@@ -327,7 +299,7 @@ class BookReadingController extends GetxController {
     isDarkMode.value = !isDarkMode.value;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool("isDarkMode", isDarkMode.value);
-    print('The theme is toggled');
+
   }
 
   Future<void> updateReadingStatus(
@@ -336,9 +308,7 @@ class BookReadingController extends GetxController {
     bool? isCompleted,
     required int pageNumber,
   }) async {
-    print('bundle id in reading status ${bundleId}');
-    print('-----------------------------------------------');
-    print('print page no ${pageNumber}');
+
     try {
       final userId = Get.find<UserController>().user.value.id;
       String status = isCompleted ?? (currentPage.value == pages.length)
@@ -350,11 +320,7 @@ class BookReadingController extends GetxController {
           bundleId: bundleId,
         );
       }
-      print("THe body of the update reading status is : ${{
-        "bookId": bookId,
-        "status": status,
-        "pageNo": pageNumber,
-      }}");
+
 
       final response = await http.post(
         Uri.parse(
@@ -369,19 +335,16 @@ class BookReadingController extends GetxController {
         ),
       );
 
-      print('[updateReadingStatus] PageNumber passed: $pageNumber');
-      print('[updateReadingStatus] currentPage.value: ${currentPage.value}');
 
-      // print("Response status of updateReadingStatus: ${response.statusCode}");
-      // print("Response body of updateReadingStatus: ${response.body}");
+
       if (response.statusCode == 200) {
-        print('Reading status updated: $status');
+
         Get.find<HomeController>().fetchContinueReading();
       } else {
-        print('Failed to update reading status: ${response.body}');
+
       }
     } catch (e) {
-      print('Error updating reading status: $e');
+
     }
   }
 
@@ -402,21 +365,18 @@ class BookReadingController extends GetxController {
           'counter': counter,
         }),
       );
-      print(
-          'This is the response body of the send reading time: ${response.body}');
+
 
       if (response.statusCode == 200) {
         // Request was successful.
-        print('Reading time updated successfully.');
+
       } else {
         // Handle error response.
-        print(
-            'Failed to update reading time. Status code: ${response.statusCode}');
-        print('Response body: ${response.body}');
+
       }
     } catch (e) {
       // Handle connection or other errors.
-      print('Error sending reading time: $e');
+
     }
   }
 
@@ -435,17 +395,14 @@ class BookReadingController extends GetxController {
           body: jsonEncode(
               {"bookId": bookId, "userId": userId, "bundleId": bundleId}),
         );
-        print('---------------------------------------');
-        print('Bundle progress update');
-        print("Response status of updateBookProgress: ${response.statusCode}");
-        print("Response body of updateBookProgress: ${response.body}");
+
         if (response.statusCode == 200) {
-          print('Book progress updated: $status');
+
         } else {
-          print('Failed to update book progress: ${response.body}');
+
         }
       } catch (e) {
-        print('Error updating  book progress: $e');
+
       }
     }
   }

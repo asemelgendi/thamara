@@ -261,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             itemBuilder: (context, index) {
                               final data =
                               controller.continueReadingBooks[index];
-                              print(data.image);
+
                               final currentPage =
                                   controller.currentPageNo[index] ?? 0;
                               final totalPages =
@@ -274,9 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     BookShowWidget(
                                       book: data,
                                       onTap: () {
-                                        print(
-                                            "the book image is ${data.headerImage}");
-                                        // print("The book image is ${data.image}");
+
                                         Get.to(() => BookDetailsScreen(
                                           pageNo: currentPage,
                                           booksModel: data,
@@ -398,10 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 final bundle = controller.bundles[index];
                                 return GestureDetector(
                                   onTap: () {
-                                    print(
-                                        '-----------------------------------------');
-                                    print(
-                                        'going to bundle screen bundle Id ${bundle.id}');
+
                                     Get.to(() =>
                                         OngoingBundleScreen(bundle: bundle));
                                   },

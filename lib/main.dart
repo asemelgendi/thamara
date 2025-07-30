@@ -16,6 +16,7 @@ import 'package:thamra/views/onboarding/start_screen.dart';
 // AUDIO FEATURE REMOVED - Audio controller import commented out
 // import 'controllers/audio_controller.dart';
 import 'controllers/theme_controller.dart';
+import 'di/service_locator.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -31,6 +32,9 @@ Future<void> main() async {
   final firebaseMessagingService = FirebaseMessagingService.instance();
   await firebaseMessagingService.init(
       localNotificationsService: localNotificationsService);
+
+  //init di container
+  init();
   Stripe.publishableKey = dotenv.env['STRIPE_PUBLISHABLE_KEY']!;
   await Stripe.instance.applySettings();
   // AUDIO FEATURE REMOVED - Audio controller initialization commented out
@@ -62,8 +66,10 @@ class MyApp extends StatelessWidget {
             fallbackLocale: LocalizationService.fallbackLocale,
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(seedColor: Colors.white),
+              colorScheme: ColorScheme.fromSeed(    seedColor: const Color(0xFF7D913A),
+                background: const Color(0xFFFFFCF3),),
               useMaterial3: false,
+
               scaffoldBackgroundColor: Colors.white,
               textTheme: GoogleFonts.cairoTextTheme(),
             ),
