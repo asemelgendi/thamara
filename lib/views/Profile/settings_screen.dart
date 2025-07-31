@@ -345,9 +345,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       scale: 0.75,
                       child: CupertinoSwitch(
                         //activeColor: AppColors.blackColor,
-                        activeTrackColor: AppColors.whiteColor,
-                        inactiveThumbColor: Colors.white,
-                        inactiveTrackColor: AppColors.lightGreenColor2,
+                        // activeTrackColor: AppColors.whiteColor,
+                        // inactiveThumbColor: Colors.white,
+                        // inactiveTrackColor: AppColors.lightGreenColor2,
 
                         value: value.value,
                         onChanged: (val) {

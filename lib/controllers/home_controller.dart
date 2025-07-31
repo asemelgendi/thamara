@@ -322,6 +322,7 @@ class HomeController extends GetxController {
           freeBooks.addAll(fetchedBooks);
           currentPageFreeSummaries++;  // Move to the next page for subsequent fetches
         } else {
+
           isMoreDataAvailableForFreeSummaries.value = false;  // No more data available
         }
       }
