@@ -8,4 +8,5 @@ abstract class TaskRepository {
   Future<void> updateTask(int id, Map<String, dynamic> data);
   Future<List<Routine>> getRoutines();
   Future<void> completeRoutine(int id);
+  Future<void> deleteTask(int id);
 }

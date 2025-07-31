@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import '../../domain/entities/task.dart';
 import '../../domain/entities/routine.dart';
 
@@ -17,6 +19,8 @@ class TaskLoaded extends TaskState {
 class TaskError extends TaskState {
   final String message;
 
-  TaskError(this.message);
+  TaskError(this.message){
+   log("here err of the state"+message);
+  }
 }
 

@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:developer';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -9,9 +11,12 @@ import 'package:thamra/models/book_category_model.dart';
 import 'package:thamra/models/books_model.dart';
 import 'package:thamra/models/bundle_model.dart';
 import 'package:thamra/models/category_model.dart';
+import 'package:thamra/models/todo_model.dart';
 import 'package:thamra/utils/app_constants.dart';
 
 import '../models/overall_stats_model.dart';
+import '../services/local_storage_service.dart';
+import '../utils/app_colors.dart';
 
 class HomeController extends GetxController {
   // Current progress step (0, 1, 2)
@@ -74,6 +79,14 @@ class HomeController extends GetxController {
   RxList<dynamic> topGenres = <dynamic>[].obs;
   RxList<dynamic> earnedBadges = <dynamic>[].obs;
 
+  // Todo Variables
+  final RxList<TodoModel> bookTodos = <TodoModel>[].obs;
+  var isLoadingTodos = false.obs;
+
+  // Todo Logs Variables
+  final RxList<Map<String, dynamic>> todoLogs = <Map<String, dynamic>>[].obs;
+  var isLoadingTodoLogs = false.obs;
+
   @override
   void onInit() {
     super.onInit();
@@ -114,8 +127,112 @@ class HomeController extends GetxController {
     ]);
   }
 
-  Future<void> fetchBooksEducation() async {
+  // Get user's todo logs
 
+
+  // Create a new todo log
+  Future<bool> createTodoLog({
+    required int todoId,
+    required String date,
+    bool reminder = false,
+    String? reminderTime,
+  }) async {
+    try {
+      final token = await LocalStorageService.getTokenFromPrefs();
+      print('Creating todo log with token: $token');
+
+      final body = {
+        'todoId': todoId,
+        'date': date,
+        'reminder': reminder ? 1 : 0,
+        if (reminderTime != null) 'reminderTime': reminderTime,
+      };
+
+      print('Creating todo log with body: $body');
+
+      final response = await http.post(
+        Uri.parse('${AppConstants.baseUrl}/api/v2/todos/user/todo-logs'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: json.encode(body),
+      );
+
+      print('Create todo log API response status: ${response.statusCode}');
+      print('Create todo log API response body: ${response.body}');
+
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      print('Error creating todo log: $e');
+      return false;
+    }
+  }
+
+  // Update a todo log
+  Future<bool> updateTodoLog({
+    required int logId,
+    String? status,
+    String? date,
+    bool? reminder,
+    String? reminderTime,
+  }) async {
+    try {
+      final token = await LocalStorageService.getTokenFromPrefs();
+      print('Updating todo log $logId with token: $token');
+
+      final body = <String, dynamic>{};
+      if (status != null) body['status'] = status;
+      if (date != null) body['date'] = date;
+      if (reminder != null) body['reminder'] = reminder ? 1 : 0;
+      if (reminderTime != null) body['reminderTime'] = reminderTime;
+
+      print('Updating todo log with body: $body');
+
+      final response = await http.patch(
+        Uri.parse('${AppConstants.baseUrl}/api/v2/todos/user/todo-logs/$logId'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: json.encode(body),
+      );
+
+      print('Update todo log API response status: ${response.statusCode}');
+      print('Update todo log API response body: ${response.body}');
+
+      return response.statusCode == 200;
+    } catch (e) {
+      print('Error updating todo log: $e');
+      return false;
+    }
+  }
+
+  // Delete a todo log
+  Future<bool> deleteTodoLog(int logId) async {
+    try {
+      final token = await LocalStorageService.getTokenFromPrefs();
+      print('Deleting todo log $logId with token: $token');
+
+      final response = await http.delete(
+        Uri.parse('${AppConstants.baseUrl}/api/v2/todos/user/todo-logs/$logId'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      print('Delete todo log API response status: ${response.statusCode}');
+      print('Delete todo log API response body: ${response.body}');
+
+      return response.statusCode == 200;
+    } catch (e) {
+      print('Error deleting todo log: $e');
+      return false;
+    }
+  }
+
+  Future<void> fetchBooksEducation() async {
     try {
       isLoading(true);
       // Clear old data before fetching new
@@ -124,7 +241,6 @@ class HomeController extends GetxController {
 
       final response = await http.get(Uri.parse(
           '${AppConstants.baseUrl}/api/v2/books/category/specific/education-leadership-books?page=1'));
-
 
       if (response.statusCode == 200) {
         var jsonResponse = jsonDecode(response.body);
@@ -149,7 +265,6 @@ class HomeController extends GetxController {
         throw Exception('Failed to load books: ${response.statusCode}');
       }
     } catch (e) {
-
     } finally {
       isLoading(false);
     }
@@ -170,8 +285,6 @@ class HomeController extends GetxController {
             '${AppConstants.baseUrl}/api/v2/user/userStats?userId=${userController.user.value.id}'),
       );
 
-
-
       if (response.statusCode == 200) {
         final data = json.decode(response.body)['data'];
         longestStreak.value = data['longestStreak'] ?? 0;
@@ -182,9 +295,7 @@ class HomeController extends GetxController {
         topGenres.assignAll(data['topGenres']);
         earnedBadges.assignAll(data['earnedBadges']);
       }
-    } catch (e) {
-
-    }
+    } catch (e) {}
   }
 
   double get completionPercentage {
@@ -200,7 +311,7 @@ class HomeController extends GetxController {
     if (isRefresh) {
       currentBundlePage.value = 1;
       isLastBundlePage.value = false;
-      bundles.clear();  // Clear existing bundles before refetching
+      bundles.clear(); // Clear existing bundles before refetching
     }
 
     if (isLastBundlePage.value) return;
@@ -213,21 +324,19 @@ class HomeController extends GetxController {
             '${AppConstants.baseUrl}/api/v2/bundles/batch?page=${currentBundlePage.value}&userId=${Get.find<UserController>().user.value.id}'),
       );
 
-
       final Map<String, dynamic> jsonResponse = json.decode(response.body);
-
 
       if (response.statusCode == 200) {
         if (jsonResponse['status'] == true) {
           final List<dynamic> bundlesJson = jsonResponse['data']['bundles'];
           final List<BundleModel> fetchedBundles =
-          bundlesJson.map((e) => BundleModel.fromJson(e)).toList();
+              bundlesJson.map((e) => BundleModel.fromJson(e)).toList();
 
           // If no bundles returned, mark as last page
           if (fetchedBundles.isEmpty) {
             isLastBundlePage.value = true;
           } else {
-            bundles.addAll(fetchedBundles);  // Append only new bundles
+            bundles.addAll(fetchedBundles); // Append only new bundles
             currentBundlePage.value++;
           }
         } else {
@@ -249,7 +358,6 @@ class HomeController extends GetxController {
         );
       }
     } catch (e) {
-
     } finally {
       isLoadingBundles.value = false;
     }
@@ -257,7 +365,6 @@ class HomeController extends GetxController {
 
   Future<void> fetchCategories(int userId) async {
     isLoadingCategories(true);
-
 
     // Clear old categories before refetching
     categories.clear();
@@ -270,7 +377,6 @@ class HomeController extends GetxController {
 
       var data = json.decode(response.body);
 
-
       if (response.statusCode == 200) {
         List categoriesData = data['data']['categories'] as List;
 
@@ -281,19 +387,17 @@ class HomeController extends GetxController {
         // Filter categories with non-empty books
         List<BookCategoryModel> fetchedCategories = mappedCategories
             .where((category) =>
-        category.books != null && category.books!.isNotEmpty)
+                category.books != null && category.books!.isNotEmpty)
             .toList();
 
         categories.assignAll(fetchedCategories);
-      } else {
-
-      }
+      } else {}
     } catch (e) {
-
     } finally {
       isLoadingCategories(false);
     }
   }
+
   Future<void> fetchFreeBooks({bool isRefresh = false}) async {
     // Start by setting the loading state
     isLoadingFreeSummaries.value = true;
@@ -301,38 +405,34 @@ class HomeController extends GetxController {
     // If refresh is true, reset the page, clear previous data, and allow new data fetching
     if (isRefresh) {
       currentPageFreeSummaries = 1;
-      freeBooks.clear();  // Clear old data to prevent duplicates
-      isMoreDataAvailableForFreeSummaries.value = true;  // Reset this flag to allow fetching
+      freeBooks.clear(); // Clear old data to prevent duplicates
+      isMoreDataAvailableForFreeSummaries.value =
+          true; // Reset this flag to allow fetching
     }
 
     try {
       var response = await http.get(Uri.parse(
           '${AppConstants.baseUrl}/api/v2/books/item/search?page=$currentPageFreeSummaries&userId=${Get.find<UserController>().user.value.id}'));
 
-
-
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
-        List<BooksModel> fetchedBooks = (data['books'] as List)
-            .map((e) => BooksModel.fromJson(e))
-            .toList();
+        List<BooksModel> fetchedBooks =
+            (data['books'] as List).map((e) => BooksModel.fromJson(e)).toList();
 
         if (fetchedBooks.isNotEmpty) {
           // Add the newly fetched books to the freeBooks list
           freeBooks.addAll(fetchedBooks);
-          currentPageFreeSummaries++;  // Move to the next page for subsequent fetches
+          currentPageFreeSummaries++; // Move to the next page for subsequent fetches
         } else {
-
-          isMoreDataAvailableForFreeSummaries.value = false;  // No more data available
+          isMoreDataAvailableForFreeSummaries.value =
+              false; // No more data available
         }
       }
     } catch (e) {
-
     } finally {
-      isLoadingFreeSummaries.value = false;  // Reset loading state
+      isLoadingFreeSummaries.value = false; // Reset loading state
     }
   }
-
 
   Future<void> fetchVisibleCategories() async {
     isLoadingVisibleCategories.value = true;
@@ -340,11 +440,11 @@ class HomeController extends GetxController {
     // Clear previous categories before fetching new ones
     visibleCategories.clear();
 
-    final String url = '${AppConstants.baseUrl}/api/v2/categoryVisibility/visible';
+    final String url =
+        '${AppConstants.baseUrl}/api/v2/categoryVisibility/visible';
 
     try {
       final response = await http.get(Uri.parse(url));
-
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -356,11 +456,8 @@ class HomeController extends GetxController {
             visibleCategories.add(category);
           }
         }
-
-
       }
     } catch (e) {
-
     } finally {
       isLoadingVisibleCategories.value = false;
     }
@@ -382,8 +479,6 @@ class HomeController extends GetxController {
           "bundleId": bundleId,
         }),
       );
-
-
 
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
@@ -415,7 +510,6 @@ class HomeController extends GetxController {
         }
       }
     } catch (e) {
-
     } finally {
       isLoadingBooks.value = false;
     }
@@ -426,7 +520,7 @@ class HomeController extends GetxController {
 
     // Clear the existing list before fetching new data
     continueReadingBooks.clear();
-    currentPageNo.clear();  // Clear page numbers as well
+    currentPageNo.clear(); // Clear page numbers as well
 
     try {
       final response = await http.get(
@@ -435,24 +529,24 @@ class HomeController extends GetxController {
         headers: {'Content-Type': 'application/json'},
       );
 
-
-
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
 
         if (data['progress'] is List && data['progress'].isNotEmpty) {
-          List<BooksModel> books = (data['progress'] as List).map((progressItem) {
+          List<BooksModel> books =
+              (data['progress'] as List).map((progressItem) {
             currentPageNo.add(progressItem['pageNo']);
-            return BooksModel.fromJson(progressItem['Book'] as Map<String, dynamic>);
+            return BooksModel.fromJson(
+                progressItem['Book'] as Map<String, dynamic>);
           }).toList();
 
           continueReadingBooks.assignAll(books);
         } else {
-          continueReadingBooks.clear();  // Clear the list if no progress is found
+          continueReadingBooks
+              .clear(); // Clear the list if no progress is found
         }
       }
     } catch (e) {
-
     } finally {
       isLoadingContinueReading.value = false;
     }
@@ -472,20 +566,17 @@ class HomeController extends GetxController {
       if (response.statusCode == 200) {
         List<dynamic> jsonList = json.decode(response.body);
         List<BadgeModel> badges =
-        jsonList.map((json) => BadgeModel.fromJson(json)).toList();
+            jsonList.map((json) => BadgeModel.fromJson(json)).toList();
 
         // Check if the badges already exist in the fetched list
         for (var badge in badges) {
-          if (!fetchedBadges.any((existingBadge) => existingBadge.id == badge.id)) {
+          if (!fetchedBadges
+              .any((existingBadge) => existingBadge.id == badge.id)) {
             fetchedBadges.add(badge);
           }
         }
-      } else {
-
-      }
-    } catch (e) {
-
-    }
+      } else {}
+    } catch (e) {}
   }
 
   Future<void> fetchUserBadges() async {
@@ -500,14 +591,12 @@ class HomeController extends GetxController {
         headers: {'Content-Type': 'application/json'},
       );
 
-
-
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
         if (data['badgeDetails'] is List && data['badgeDetails'].isNotEmpty) {
           List<BadgeModel> badges = (data['badgeDetails'] as List)
               .map((progressItem) => BadgeModel.fromJson(
-              progressItem['Badge'] as Map<String, dynamic>))
+                  progressItem['Badge'] as Map<String, dynamic>))
               .toList();
           fetchedBadges.assignAll(badges);
         } else {
@@ -515,12 +604,10 @@ class HomeController extends GetxController {
         }
       }
     } catch (e) {
-
     } finally {
       isLoadingBadges.value = false;
     }
   }
-
 
   Future<void> fetchOverallStats() async {
     isLoadingOverallStats.value = true;
@@ -531,8 +618,6 @@ class HomeController extends GetxController {
         headers: {'Content-Type': 'application/json'},
       );
 
-
-
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
 
@@ -542,14 +627,47 @@ class HomeController extends GetxController {
         isLoadingOverallStats.value = false;
       }
     } catch (e) {
-
       isLoadingContinueReading.value = false;
     } finally {
       isLoadingContinueReading.value = false;
     }
   }
 
+  Future<void> fetchTodosForBook(int bookId) async {
+    isLoadingTodos.value = true;
+    try {
+      bookTodos.clear();
+      final token = await LocalStorageService.getTokenFromPrefs();
+      print('Fetching todos for book $bookId with token: $token');
+      final response = await http.get(
+        Uri.parse(
+            'https://back.thamragroup.com/api/v2/todos/getForBook/$bookId'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+      print('Todos API response status: ${response.statusCode}');
+      print('Todos API response body: ${response.body}');
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
 
+        if (data is List && data.isNotEmpty) {
+          List<TodoModel> todos = data
+              .map((todo) => TodoModel.fromJson(todo))
+              .toList()
+              .cast<TodoModel>();
+          bookTodos.assignAll(todos);
+        } else {
+          bookTodos.clear();
+        }
+      }
+    } catch (e) {
+      print('Error fetching todos: $e');
+    } finally {
+      isLoadingTodos.value = false;
+    }
+  }
 
   void startLoadingTimers() {
     Future.delayed(const Duration(seconds: 3), () {
@@ -572,4 +690,224 @@ class HomeController extends GetxController {
       isLoadingPopularReads.value = false;
     });
   }
+
+  RxBool isLoadingAddTodo = false.obs;
+  final TextEditingController todoContentController = TextEditingController();
+  final TextEditingController todoTagsController = TextEditingController();
+  RxString selectedDate = ''.obs;
+  RxBool reminderEnabled = false.obs;
+  RxString reminderTime = ''.obs;
+
+  // ... your existing methods ...
+
+  // Add Todo with enhanced loading and validation
+  Future<void> addTodoForBook(int bookId) async {
+    if (isLoadingAddTodo.value) return;
+
+    // Basic validation
+    if (todoContentController.text.isEmpty) {
+      Get.snackbar('خطأ', 'يرجى إدخال محتوى المهمة');
+      return;
+    }
+    if (selectedDate.value.isEmpty) {
+      Get.snackbar('خطأ', 'يرجى تحديد تاريخ المهمة');
+      return;
+    }
+
+    isLoadingAddTodo.value = true;
+    try {
+      final token = await LocalStorageService.getTokenFromPrefs();
+      final response = await http.post(
+        Uri.parse('https://back.thamragroup.com/api/v2/todos/user/todo-logs'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: json.encode({
+          'todoId': bookId,
+          'content': todoContentController.text,
+          'tags': todoTagsController.text,
+          'date': selectedDate.value,
+          'reminder': reminderEnabled.value ? 1 : 0,
+          'reminderTime': reminderEnabled.value ? reminderTime.value : null,
+        }),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        _showSuccessAndReset(bookId);
+      } else {
+        throw Exception('Failed to add todo: ${response.statusCode}');
+      }
+    } catch (e) {
+      Get.snackbar(
+        'خطأ',
+        'فشل إضافة المهمة: ${e.toString().replaceAll('Exception: ', '')}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoadingAddTodo.value = false;
+    }
+  }
+
+
+  Rx<TodoModel?> selectedTodo = Rx<TodoModel?>(null);
+
+  // Modified addTodoLog method
+  Future<void> addTodoLog(int todoId) async {
+    if (isLoadingAddTodo.value || selectedTodo.value == null) return;
+
+    // Basic validation
+    if (selectedDate.value.isEmpty) {
+      Get.snackbar('Error', 'Please select a date');
+      return;
+    }
+
+    isLoadingAddTodo.value = true;
+    try {
+      final token = await LocalStorageService.getTokenFromPrefs();
+      log("Creating todo log - Date: ${selectedDate.value}, Reminder: ${reminderEnabled.value}, Time: ${reminderTime.value}");
+
+      final response = await http.post(
+        Uri.parse('https://back.thamragroup.com/api/v2/todos/user/todo-logs'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: json.encode({
+          'todoId': todoId,
+          'date': selectedDate.value,
+          'reminder': reminderEnabled.value ? 1 : 0,
+          'reminderTime': reminderEnabled.value ? reminderTime.value : null,
+        }),
+      );
+
+      final responseBody = json.decode(response.body);
+      log("API Response: ${response.statusCode} - ${response.body}");
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        _showSuccessAndReset();
+      } else {
+        // Handle specific API error messages
+        if (responseBody.containsKey('error')) {
+          final errorMessage = responseBody['error'];
+
+          if (errorMessage.contains('تم تسجيل هذا المهام مسبقًا في هذا التاريخ')) {
+            Get.snackbar(
+              'Error'.tr,
+              'This task is already registered for the selected date'.tr,
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: Colors.orange,
+              colorText: Colors.white,
+              duration: const Duration(seconds: 4),
+            );
+          } else {
+            throw Exception(errorMessage);
+          }
+        } else {
+          throw Exception('Failed to add todo log: ${response.statusCode}');
+        }
+      }
+    } on SocketException {
+      Get.snackbar(
+        'Connection Error'.tr,
+        'Please check your internet connection'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } on http.ClientException catch (e) {
+      Get.snackbar(
+        'Network Error'.tr,
+        'Failed to connect to server'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      log("Network error: ${e.toString()}");
+    } on FormatException catch (e) {
+      Get.snackbar(
+        'Data Error'.tr,
+        'Invalid server response'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      log("JSON parsing error: ${e.toString()}");
+    } on Exception catch (e) {
+      Get.snackbar(
+        'Error'.tr,
+        e.toString().replaceAll('Exception: ', ''),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      log("Error adding todo log: ${e.toString()}");
+    } finally {
+      isLoadingAddTodo.value = false;
+    }
+  }
+
+  void _showSuccessAndReset( [ int? bookId]) async {
+    Get.back(); // Close dialog
+    Get.snackbar(
+      'Success',
+      'Todo log added successfully',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.green,
+      colorText: Colors.white,
+    );
+
+    // Reset form
+    selectedTodo.value = null;
+    selectedDate.value = '';
+    reminderEnabled.value = false;
+    reminderTime.value = '';
+  }
+
+  // Date/Time Pickers
+  Future<void> selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime(2100),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.primaryColor,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null) {
+      selectedDate.value = "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
+    }
+  }
+
+  Future<void> selectTime(BuildContext context) async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.primaryColor,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null) {
+      reminderTime.value = "${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}";
+    }
+  }
+
+
 }

@@ -14,8 +14,10 @@ import 'package:thamra/controllers/settings_controller.dart';
 import 'package:thamra/controllers/user_controller.dart';
 import 'package:thamra/models/books_model.dart';
 import 'package:thamra/services/book_storage_service.dart';
+import 'package:thamra/widgets/todo_section_widget.dart';
 
 import '../controllers/book_reading_controller.dart';
+import '../controllers/home_controller.dart';
 import '../controllers/streak_controller.dart';
 import '../utils/app_colors.dart';
 import '../widgets/custom_widgets/custom_back_button.dart';
@@ -106,9 +108,8 @@ class _ReadingScreenState extends State<ReadingScreen> {
       Get.isRegistered() ? Get.find() : Get.put(SettingsController());
   Timer? _timer;
   int _counter = 0;
-
+final homeController = Get.find<HomeController>();
   List<Interval> _getMergedHighlightsForPage(int pageNo, String text) {
-    // Get.find<HomeController>().fetchContinueReading()
     List<Interval> intervals = [];
     // intervals.clear();
     // var intervals = <Interval>[];
@@ -672,52 +673,59 @@ class _ReadingScreenState extends State<ReadingScreen> {
                             //         : Colors.black,
                             //   ),
                             // );
-                            return Html(
-                              data: '<body>$pageText</body>',
-                              style: {
-                                "h1": Style(
-                                    color:
-                                        bookReadingController.isDarkMode.value
-                                            ? Colors.white
-                                            : Colors.black,
-                                    fontSize: FontSize(bookReadingController
-                                        .textSize.value.sp)),
-                                "body": Style(
-                                    // textAlign: TextAlign.right,
-                                    // display: Display.block,
-                                    color:
-                                        bookReadingController.isDarkMode.value
-                                            ? Colors.white
-                                            : Colors.black,
-                                    fontSize: FontSize(bookReadingController
-                                        .textSize.value.sp)),
-                                // ),
-                                "p": Style(
-                                    textAlign: TextAlign.right,
-                                    display: Display.inlineBlock,
-                                    color:
-                                        bookReadingController.isDarkMode.value
-                                            ? Colors.white
-                                            : Colors.black,
-                                    fontSize: FontSize(bookReadingController
-                                        .textSize.value.sp)),
-                                "li": Style(
-                                    textAlign: TextAlign.right,
-                                    color:
-                                        bookReadingController.isDarkMode.value
-                                            ? Colors.white
-                                            : Colors.black,
-                                    fontSize: FontSize(bookReadingController
-                                        .textSize.value.sp)),
-                                "ul": Style(
-                                    textAlign: TextAlign.right,
-                                    color:
-                                        bookReadingController.isDarkMode.value
-                                            ? Colors.white
-                                            : Colors.black,
-                                    fontSize: FontSize(bookReadingController
-                                        .textSize.value.sp)),
-                              },
+                            return SingleChildScrollView(
+                              child: Column(
+                                children: [
+                                  Html(
+                                    data: '<body>$pageText</body>',
+                                    style: {
+                                      "h1": Style(
+                                          color:
+                                              bookReadingController.isDarkMode.value
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                          fontSize: FontSize(bookReadingController
+                                              .textSize.value.sp)),
+                                      "body": Style(
+                                          // textAlign: TextAlign.right,
+                                          // display: Display.block,
+                                          color:
+                                              bookReadingController.isDarkMode.value
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                          fontSize: FontSize(bookReadingController
+                                              .textSize.value.sp)),
+                                      // ),
+                                      "p": Style(
+                                          textAlign: TextAlign.right,
+                                          display: Display.inlineBlock,
+                                          color:
+                                              bookReadingController.isDarkMode.value
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                          fontSize: FontSize(bookReadingController
+                                              .textSize.value.sp)),
+                                      "li": Style(
+                                          textAlign: TextAlign.right,
+                                          color:
+                                              bookReadingController.isDarkMode.value
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                          fontSize: FontSize(bookReadingController
+                                              .textSize.value.sp)),
+                                      "ul": Style(
+                                          textAlign: TextAlign.right,
+                                          color:
+                                              bookReadingController.isDarkMode.value
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                          fontSize: FontSize(bookReadingController
+                                              .textSize.value.sp)),
+                                    },
+                                  ),
+                                  if(index == bookReadingController.pages.length - 1) TodoSectionWidget(controller:homeController )
+                                ],
+                              ),
                             );
                           },
                         ),

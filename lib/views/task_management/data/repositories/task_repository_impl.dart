@@ -1,9 +1,9 @@
 import '../../domain/repositories/task_repository.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/routine.dart';
-import '../datasources/task_remote_datasource.dart';
 import '../datasources/task_local_datasource.dart';
-import '../dtos/routine_dto.dart';
+import '../datasources/task_remote_datasource.dart';
+ import '../dtos/routine_dto.dart';
 import '../dtos/task_dto.dart';
 
 
@@ -30,23 +30,35 @@ class TaskRepositoryImpl implements TaskRepository {
 
   @override
   Future<List<Routine>> getRoutines() async {
+    return [];
+  }
+  @override
+  Future<void> updateTask(int id, Map<String, dynamic> data) async {
     try {
-      final dtos = await remote.getRoutines();
-      await local.cacheRoutines(dtos);
-      return _mapRoutineDtosToEntities(dtos);
+      await remote.updateTask(id, data);
+      // Update local cache if needed
+      local.updateCachedTask(id, data);
     } catch (e) {
-      final cachedDtos = local.getCachedRoutines();
-      if (cachedDtos.isNotEmpty) {
-        return _mapRoutineDtosToEntities(cachedDtos);
-      }
-      throw Exception('No cached routines available and API failed: $e');
+      // If remote fails, still update local cache for offline functionality
+      local.updateCachedTask(id, data);
+      rethrow;
     }
   }
 
   @override
-  Future<void> updateTask(int id, Map<String, dynamic> data) async {
-    await remote.updateTask(id, data);
+  Future<void> deleteTask(int id) async {
+    try {
+      await remote.deleteTask(id);
+      // Remove from local cache
+      local.removeCachedTask(id);
+    } catch (e) {
+      // If remote fails, still remove from local cache
+      local.removeCachedTask(id);
+      rethrow;
+    }
   }
+  @override
+
 
   @override
   Future<void> completeRoutine(int id) async {
@@ -56,11 +68,14 @@ class TaskRepositoryImpl implements TaskRepository {
   List<Task> _mapTaskDtosToEntities(List<TaskDto> dtos) {
     return dtos.map((dto) => Task(
       id: dto.id,
-      bookId: dto.bookId,
-      bookTitle: dto.bookTitle,
-      action: dto.action,
-      dueDate: dto.dueDate,
-      status: dto.status,
+      bookTitle: dto.bookTitle ?? 'Untitled', // Provide default if null
+      content: dto.content ?? '', // Default empty string
+      icon: dto.icon, // Can remain null if needed
+      tags: dto.tags ?? '', // Default empty string
+      dueDate: dto.dueDate ?? '', // Default empty string
+      status: dto.status ?? 'pending', // Default 'pending' status
+      overdue: dto.overdue,
+      reminder: dto.reminder, // Can remain null
     )).toList();
   }
 

@@ -6,8 +6,11 @@ import 'package:thamra/controllers/home_controller.dart';
 import 'package:thamra/helpers/helper_functions.dart';
 import 'package:thamra/utils/app_colors.dart';
 import 'package:thamra/utils/app_images.dart';
+import 'package:thamra/widgets/todo_section_widget.dart';
 
 import '../models/books_model.dart';
+import '../models/todo_model.dart';
+import '../utils/app_constants.dart';
 import '../widgets/custom_widgets/custom_back_button.dart';
 import '../widgets/custom_widgets/custom_button_widget.dart';
 // AUDIO FEATURE REMOVED - Voice selection screen import commented out
@@ -34,6 +37,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   @override
   void initState() {
     super.initState();
+    // Fetch todos for this book
+    widget._homeController.fetchTodosForBook(widget.booksModel.id ?? 0);
   }
 
   @override
@@ -59,7 +64,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 children: [
                   Image.network(
                     (widget.booksModel.image != null &&
-                        widget.booksModel.image!.isNotEmpty)
+                            widget.booksModel.image!.isNotEmpty)
                         ? widget.booksModel.image!
                         : 'https://plus.unsplash.com/premium_photo-1669652639337-c513cc42ead6?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
                     width: double.infinity,
@@ -128,9 +133,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                               height: 40.h,
                               text: 'start_reading'.tr,
                               onPressed: () {
-
                                 Get.to(
-                                      () => ReadingScreen(
+                                  () => ReadingScreen(
                                     book: widget.booksModel,
                                     pages: pages.value,
                                     bundleId: widget.bundleId ?? 0,
@@ -203,12 +207,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                             runSpacing: 4.h,
                             children: widget.booksModel.tags!
                                 .map((tag) => Text(
-                              '$tag |',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: AppColors.headingGreen,
-                              ),
-                            ))
+                                      '$tag |',
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        color: AppColors.headingGreen,
+                                      ),
+                                    ))
                                 .toList(),
                           ),
 
@@ -226,12 +230,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                             ),
                             SizedBox(width: 4.w),
                             Obx(() => Text(
-                              pages.length.toString(),
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: AppColors.headingGreen,
-                              ),
-                            )),
+                                  pages.length.toString(),
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: AppColors.headingGreen,
+                                  ),
+                                )),
                             SizedBox(width: 12.w),
                             Image.asset(
                               AppImages.duration,
@@ -265,33 +269,33 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: (widget.booksModel.keyPoints?.isEmpty ?? true)
                           ? [
-                        Text(
-                          'No Key Learnings Added',
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.blackColorText,
-                          ),
-                        ),
-                      ]
-                          : widget.booksModel.keyPoints!
-                          .map(
-                            (keyPoint) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '• $keyPoint',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.blackColorText,
+                              Text(
+                                'No Key Learnings Added',
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w400,
+                                  color: AppColors.blackColorText,
+                                ),
                               ),
-                            ),
-                            SizedBox(height: 8.h),
-                          ],
-                        ),
-                      )
-                          .toList(),
+                            ]
+                          : widget.booksModel.keyPoints!
+                              .map(
+                                (keyPoint) => Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '• $keyPoint',
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w400,
+                                        color: AppColors.blackColorText,
+                                      ),
+                                    ),
+                                    SizedBox(height: 8.h),
+                                  ],
+                                ),
+                              )
+                              .toList(),
                     ),
                     SizedBox(height: 16.h),
                     Text(
@@ -332,6 +336,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       ),
                     ),
                     SizedBox(height: 20.h),
+
+                    // Todo Section
+
+                    SizedBox(height: 12.h),
+
+
                   ],
                 ),
               ),
@@ -341,4 +351,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
       ),
     );
   }
+
+
+
+
+
 }

@@ -63,7 +63,7 @@ class RoutineTab extends StatelessWidget {
             return DraggableRoutineItem(
               key: ValueKey(routine.id),
               routine: routine,
-              onToggle: () => context.read<TaskCubit>().completeRoutineAction(routine.id),
+              onToggle:  (){},
             );
           },
           onReorder: (oldIndex, newIndex) {

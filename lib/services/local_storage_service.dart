@@ -25,7 +25,7 @@ class LocalStorageService {
 
   static Future<String?> getTokenFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('token');
+    return prefs.getString('token')??"";
   }
 
   static Future<void> clearUserAndTokenFromPrefs() async {

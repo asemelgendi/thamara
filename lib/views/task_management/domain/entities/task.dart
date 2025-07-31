@@ -1,35 +1,47 @@
 class Task {
   final int id;
-  final int bookId;
-  final String bookTitle;
-  final String action;
+  final String? bookTitle;
+  final String? content;
+  final String? icon;
+  final String? tags;
   final String? dueDate;
-  final String status;
+  final String? status;
+  final bool overdue;
+  final String? reminder;
 
   Task({
     required this.id,
-    required this.bookId,
-    required this.bookTitle,
-    required this.action,
+    this.bookTitle,
+    this.content,
+    this.icon,
+    this.tags,
     this.dueDate,
-    required this.status,
+    this.status,
+    required this.overdue,
+    this.reminder,
   });
 
   Task copyWith({
     int? id,
-    int? bookId,
     String? bookTitle,
-    String? action,
+    String? content,
+    String? icon,
+    String? tags,
     String? dueDate,
     String? status,
+    bool? overdue,
+    String? reminder,
   }) {
     return Task(
       id: id ?? this.id,
-      bookId: bookId ?? this.bookId,
       bookTitle: bookTitle ?? this.bookTitle,
-      action: action ?? this.action,
+      content: content ?? this.content,
+      icon: icon ?? this.icon,
+      tags: tags ?? this.tags,
       dueDate: dueDate ?? this.dueDate,
       status: status ?? this.status,
+      overdue: overdue ?? this.overdue,
+      reminder: reminder ?? this.reminder,
     );
   }
 
