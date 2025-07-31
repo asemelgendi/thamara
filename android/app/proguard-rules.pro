@@ -3,3 +3,19 @@
 -dontwarn com.stripe.android.pushProvisioning.PushProvisioningActivityStarter$Error
 -dontwarn com.stripe.android.pushProvisioning.PushProvisioningActivityStarter
 -dontwarn com.stripe.android.pushProvisioning.PushProvisioningEphemeralKeyProvider
+-keep class androidx.window.** { *; }
+-dontwarn androidx.window.**
+-dontwarn androidx.work.Constraints$Builder
+-dontwarn androidx.work.Constraints
+-dontwarn androidx.work.CoroutineWorker
+-dontwarn androidx.work.Data$Builder
+-dontwarn androidx.work.Data
+-dontwarn androidx.work.DirectExecutor
+-dontwarn androidx.work.NetworkType
+-dontwarn androidx.work.OneTimeWorkRequest$Builder
+-dontwarn androidx.work.OneTimeWorkRequest
+-dontwarn androidx.work.Operation$State$SUCCESS
+-dontwarn androidx.work.Operation
+-dontwarn androidx.work.WorkManager
+-dontwarn androidx.work.WorkRequest$Builder
+-dontwarn androidx.work.WorkRequest

@@ -56,11 +56,16 @@ android {
         }
     }
     buildTypes {
+        
         release {
             signingConfig signingConfigs.release // Temporarily disabled for unsigned build
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // signingConfig signingConfigs.release
+            // minifyEnabled false
+            // shrinkResources false
+            // proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     configurations.all {

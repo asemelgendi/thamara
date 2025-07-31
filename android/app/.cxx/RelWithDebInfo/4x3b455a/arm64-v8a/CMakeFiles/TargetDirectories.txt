@@ -1,0 +1,2 @@
+/Users/aymansawair/Desktop/geel_tech_projects/thamara-mobile/android/app/.cxx/RelWithDebInfo/4x3b455a/arm64-v8a/CMakeFiles/edit_cache.dir
+/Users/aymansawair/Desktop/geel_tech_projects/thamara-mobile/android/app/.cxx/RelWithDebInfo/4x3b455a/arm64-v8a/CMakeFiles/rebuild_cache.dir

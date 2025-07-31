@@ -355,12 +355,12 @@ class SignInScreen extends StatelessWidget {
                                   // decoration: TextDecoration.underline,
                                 ),
                               ),
-                              Container(
-                                height: 1,
-                                width: 22.w,
-                                color: AppColors.darkGreenColor,
-                                // margin: const EdgeInsets.only(top: 0),
-                              ),
+                              // Container(
+                              //   height: 1,
+                              //   width: 22.w,
+                              //   color: AppColors.darkGreenColor,
+                              //   // margin: const EdgeInsets.only(top: 0),
+                              // ),
                             ],
                           ),
                         ),
