@@ -259,6 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             shrinkWrap: true,
                             itemCount: controller.continueReadingBooks.length,
                             itemBuilder: (context, index) {
+
                               final data =
                                   controller.continueReadingBooks[index];
 
@@ -266,6 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   controller.currentPageNo[index] ?? 0;
                               final totalPages =
                                   int.tryParse(data.pages ?? '1') ?? 1;
+
                               return Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 6.w),
                                 child: Column(
@@ -392,13 +394,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               shrinkWrap: true,
                               itemCount: controller.bundles.length,
                               itemBuilder: (context, index) {
-                                final bundle = controller.bundles[index];
+                                print(controller.bundles[index].badge!.image);
                                 return GestureDetector(
                                   onTap: () {
                                     Get.to(() =>
-                                        OngoingBundleScreen(bundle: bundle));
+                                        OngoingBundleScreen(bundle: controller.bundles[index]));
                                   },
-                                  child: BundlesWidget(bundle: bundle),
+                                  child: BundlesWidget(bundle: controller.bundles[index]),
                                 );
                               },
                             ),

@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -139,17 +140,57 @@ class _CustomBookTimelineState extends State<CustomBookTimeline> {
                     CustomButtonWidget(
                       borderRadius: 30.r,
                       textColor: AppColors.whiteColor,
-                      backgroundColor: AppColors.primaryColor,
+                      backgroundColor: book.status == 'locked' 
+                          ? Colors.grey 
+                          : AppColors.primaryColor,
                       buttonMargin: EdgeInsets.zero,
                       height: 38.h,
                       width: 140.w,
-                      text: 'get_started'.tr,
+                      text: book.status == 'locked' 
+                          ? 'مقفل'.tr 
+                          : book.status == 'completed' 
+                              ? 'مكتمل'.tr 
+                              : 'get_started'.tr,
                       onPressed: () {
-                        if ((book.status == 'unlocked')) {
-                          Get.to(() => BookDetailsScreen(
-                                booksModel: book,
-                                bundleId: widget.bundleId,
-                              ));
+                        if (kDebugMode) {
+                          print('Button pressed for book: ${book.title}');
+                          print('Book Status: ${book.status}');
+                          print('Book ID: ${book.id}');
+                        }
+                        
+                        // Handle different book statuses
+                        switch (book.status) {
+                          case 'unlocked':
+                            Get.to(() => BookDetailsScreen(
+                                  booksModel: book,
+                                  bundleId: widget.bundleId,
+                                ));
+                            break;
+                          case 'locked':
+                            Get.snackbar(
+                              'مقفل',
+                              'هذا الكتاب مقفل حالياً',
+                              snackPosition: SnackPosition.TOP,
+                              backgroundColor: Colors.orange,
+                              colorText: Colors.white,
+                            );
+                            break;
+                          case 'completed':
+                            Get.to(() => BookDetailsScreen(
+                                  booksModel: book,
+                                  bundleId: widget.bundleId,
+                                ));
+                            break;
+                          default:
+                            if (kDebugMode) {
+                              print('Unknown book status: ${book.status}');
+                            }
+                            // Try to navigate anyway
+                            Get.to(() => BookDetailsScreen(
+                                  booksModel: book,
+                                  bundleId: widget.bundleId,
+                                ));
+                            break;
                         }
                       },
                     ),

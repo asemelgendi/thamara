@@ -20,6 +20,7 @@ import '../onboarding/sign_in_screen.dart';
 import '../subscription/subscription_paid_screen.dart';
 import '../subscription/subscription_unpaid.dart';
 import 'contact_us_screen.dart';
+import '../debug/api_test_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   SettingsScreen({super.key});
@@ -58,7 +59,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
         centerTitle: true,
-        title: Text("الإعدادات",
+        title: Text("الإعدادات".tr,
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 28.sp,
@@ -72,7 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
 
-              Text("الحساب الشخصي", // "Personal Account"
+              Text("الحساب الشخصي".tr, // "Personal Account"
                   textAlign: TextAlign.right,
                   style: TextStyle(
                     fontSize: 22.sp,
@@ -248,6 +249,71 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   setState(() {});
                 },
               ),
+              
+              // Offline status and sync indicator
+              Obx(() {
+                // Only show indicator if there are pending updates or if connectivity is available and offline
+                if (settingsController.pendingFcmTokenUpdate.value || 
+                    (settingsController.isOnline.value == false)) {
+                  return Container(
+                    margin: EdgeInsets.only(top: 10.h),
+                    padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 8.h),
+                    decoration: BoxDecoration(
+                      color: settingsController.isOnline.value 
+                          ? AppColors.lightGreenColor.withOpacity(0.8)
+                          : Colors.orange.withOpacity(0.8),
+                      borderRadius: BorderRadius.circular(15.r),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              settingsController.isOnline.value 
+                                  ? Icons.sync
+                                  : Icons.wifi_off,
+                              color: Colors.white,
+                              size: 16.sp,
+                            ),
+                            SizedBox(width: 8.w),
+                            Text(
+                              settingsController.isOnline.value 
+                                  ? 'جاري المزامنة...'
+                                  : 'غير متصل بالإنترنت',
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (settingsController.pendingFcmTokenUpdate.value && settingsController.isOnline.value)
+                          GestureDetector(
+                            onTap: () => settingsController.syncPendingUpdates(),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(20.r),
+                              ),
+                              child: Text(
+                                'مزامنة',
+                                style: TextStyle(
+                                  fontSize: 10.sp,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                }
+                return SizedBox.shrink();
+              }),
+              
               // "Dark Mode"
               SizedBox(height: 20.h),
               Image.asset(AppImages.divider2),
@@ -278,6 +344,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 infoBtn("تواصل معنا", () {
                   Get.to(() => ContactUs);
                 }), // "Contact Us"
+                infoBtn("اختبار API", () {
+                  Get.to(() => const ApiTestScreen());
+                }), // "API Test"
               ]),
             ],
           ),

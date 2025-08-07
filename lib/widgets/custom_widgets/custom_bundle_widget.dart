@@ -43,19 +43,19 @@ class BundlesWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (bundle.badge?.image == null || (bundle.image?.isEmpty ?? true))
+
+            if (bundle.badge?.image.isNotEmpty ?? false)
+              Image.network(
+                bundle.badge!.image,
+                width: 85.w,
+                height: 85.h,
+                fit: BoxFit.contain,
+              )else if (bundle.badge?.image == null || (bundle.image?.isEmpty ?? true))
               Image.asset(
                 AppImages.kindnessMaster,
                 width: 85.w,
                 height: isBundle ? 145.h : 85.h,
                 fit: isBundle ? BoxFit.cover : BoxFit.contain,
-              ),
-            if (bundle.image?.isNotEmpty ?? false)
-              Image.network(
-                bundle.image!,
-                width: 85.w,
-                height: 85.h,
-                fit: BoxFit.contain,
               ),
             FittedBox(
               child: Padding(
@@ -78,7 +78,7 @@ class BundlesWidget extends StatelessWidget {
               padding: EdgeInsets.only(bottom: 2.h),
               child: CustomProgressBarWidget(
                 completedBooksCount: completedBooksCount,
-                totalBooksCount: 4,
+                totalBooksCount: totalBooksCount!,
               ),
             ),
           ],

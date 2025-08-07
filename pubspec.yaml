@@ -61,6 +61,7 @@ dependencies:
   device_info_plus:
   flutter_local_notifications:
   flutter_reorderable_list:
+  connectivity_plus:
   get_it:
   equatable:
   dio:

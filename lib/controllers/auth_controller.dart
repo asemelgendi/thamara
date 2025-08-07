@@ -13,6 +13,7 @@ import 'package:thamra/services/local_storage_service.dart';
 import 'package:thamra/utils/app_constants.dart';
 import 'package:http/http.dart' as http;
 import 'package:thamra/views/onboarding/sign_in_screen.dart';
+import 'package:thamra/services/notifications/firebase_messaging_service.dart';
 
 class AuthController extends GetxController {
   var isAccepted = false.obs;
@@ -40,16 +41,21 @@ class AuthController extends GetxController {
     isLoading.value = true;
 
     try {
+      // Get FCM token
+      final fcmToken = await FirebaseMessagingService.instance().getFcmToken();
+      
       final response = await http.post(
         Uri.parse('${AppConstants.baseUrl}/api/v2/user/signin'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'email': email,
           'password': password,
+          'fcmToken': fcmToken ?? '',
         }),
       );
 
       if (response.statusCode == 200) {
+        print("$fcmToken");
         final data = jsonDecode(response.body);
         if (data['status'] == true) {
           final UserController userController =
@@ -109,6 +115,9 @@ class AuthController extends GetxController {
   Future<bool> signupUser(String name, String email, String password) async {
     isLoading.value = true;
     try {
+      // Get FCM token
+      final fcmToken = await FirebaseMessagingService.instance().getFcmToken();
+      
       final response = await http.post(
         Uri.parse('${AppConstants.baseUrl}/api/v2/user/signup'),
         headers: {'Content-Type': 'application/json'},
@@ -118,6 +127,7 @@ class AuthController extends GetxController {
           'password': password,
          // 'myGoals': selectedGoals.join(','),
           'myGoals': 'static_goal1,static_goal2',
+          'fcmToken': fcmToken ?? '',
         }),
       );
 
@@ -184,10 +194,20 @@ class AuthController extends GetxController {
     log("📤 [signInWithGoogle] Request Body: ${jsonEncode(body)}");
 
     try {
+      // Get FCM token
+      final fcmToken = await FirebaseMessagingService.instance().getFcmToken();
+      
       final response = await http.post(
         Uri.parse(url),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(body),
+
+        body: jsonEncode({
+          "email": email,
+          "profilePic": profilePic,
+          "name": name,
+          "fcmToken": fcmToken ?? '',
+        }),
+
       );
 
       log("📥 [signInWithGoogle] Response Status Code: ${response.statusCode}");

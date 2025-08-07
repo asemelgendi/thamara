@@ -55,6 +55,25 @@ class FirebaseMessagingService {
   /// ----------- functions to handle Push Notifications token -----------
   String? taken;
 
+  /// Get the current FCM token
+  String? get fcmToken => taken;
+
+  /// Get FCM token asynchronously
+  Future<String?> getFcmToken() async {
+    if (taken != null && taken != "-") {
+      return taken;
+    }
+    
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      taken = token ?? "-";
+      return token;
+    } catch (e) {
+      log('Error getting FCM token: $e');
+      return null;
+    }
+  }
+
   Future<void> _handlePushNotificationsToken() async {
     try {
       // For iOS, check if we have APNS token first

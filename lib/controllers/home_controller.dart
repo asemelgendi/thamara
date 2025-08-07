@@ -467,8 +467,8 @@ class HomeController extends GetxController {
     isLoadingBooks.value = true;
 
     try {
-      // Clear the existing books in the selectedBundleBooks list
-      selectedBundleBooks.clear();
+      // Don't clear the existing books immediately - keep them until new data arrives
+      // selectedBundleBooks.clear(); // Commented out to prevent clearing existing books
 
       final response = await http.post(
         Uri.parse('${AppConstants.baseUrl}/api/v2/bundles/getUserBundleBooks'),
@@ -485,30 +485,40 @@ class HomeController extends GetxController {
             .map((e) => BooksModel.fromJson(e))
             .toList();
 
-        // Ensure that new books are added
+        // Only update if we got books from the API
         if (fetchedBooks.isNotEmpty) {
           selectedBundleBooks.assignAll(fetchedBooks);
           progress.value = completionPercentage;
+          
+          // Update the bundle in the bundles list with the fetched books
+          int bundleIndex = bundles.indexWhere((bundle) => bundle.id == bundleId);
+          if (bundleIndex != -1) {
+            BundleModel currentBundle = bundles[bundleIndex];
+            BundleModel updatedBundle = BundleModel(
+              id: currentBundle.id,
+              name: currentBundle.name,
+              image: currentBundle.image,
+              description: currentBundle.description,
+              booksList: fetchedBooks,
+              badge: currentBundle.badge,
+              createdAt: currentBundle.createdAt,
+              updatedAt: currentBundle.updatedAt,
+            );
+            bundles[bundleIndex] = updatedBundle;
+          }
+        } else {
+          // If no books returned from API, keep existing books if any
+          print('No books returned from API for bundle $bundleId');
         }
-
-        // Update the bundle in the bundles list
-        int bundleIndex = bundles.indexWhere((bundle) => bundle.id == bundleId);
-        if (bundleIndex != -1) {
-          BundleModel currentBundle = bundles[bundleIndex];
-          BundleModel updatedBundle = BundleModel(
-            id: currentBundle.id,
-            name: currentBundle.name,
-            image: currentBundle.image,
-            description: currentBundle.description,
-            booksList: fetchedBooks,
-            badge: currentBundle.badge,
-            createdAt: currentBundle.createdAt,
-            updatedAt: currentBundle.updatedAt,
-          );
-          bundles[bundleIndex] = updatedBundle;
-        }
+      } else {
+        print('Failed to fetch books for bundle $bundleId. Status: ${response.statusCode}');
+        // Keep existing books if API call fails
       }
     } catch (e) {
+
+      print('Error fetching books for bundle $bundleId: $e');
+      // Keep existing books if there's an error
+
     } finally {
       isLoadingBooks.value = false;
     }

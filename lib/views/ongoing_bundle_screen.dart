@@ -15,6 +15,7 @@ import 'package:thamra/widgets/custom_widgets/custom_book_timeline.dart';
 import 'package:thamra/widgets/custom_widgets/custom_button_widget.dart';
 import 'package:thamra/widgets/other/progress_bar_widget.dart';
 import 'package:thamra/widgets/shimmers/custom_book_timeline_shimmer.dart';
+import 'package:flutter/foundation.dart';
 
 // This screen shows the ongoing bundle details or a congratulatory message if all books are completed.
 // Arabic texts used in this screen:
@@ -41,7 +42,26 @@ class _OngoingBundleScreenState extends State<OngoingBundleScreen> {
   @override
   void initState() {
     homeController = Get.find();
-    homeController.fetchBooks(widget.bundle.id ?? 0);
+    
+    // Debug: Print bundle information
+    print('Bundle ID: ${widget.bundle.id}');
+    print('Bundle Name: ${widget.bundle.name}');
+    print('Bundle Books Count: ${widget.bundle.booksList?.length ?? 0}');
+    if (widget.bundle.booksList != null && widget.bundle.booksList!.isNotEmpty) {
+      print('First Book Title: ${widget.bundle.booksList![0].title}');
+    }
+    
+    // Check if the bundle already has books, if not then fetch them
+    if (widget.bundle.booksList == null || widget.bundle.booksList!.isEmpty) {
+      print('Bundle has no books, fetching from API...');
+      homeController.fetchBooks(widget.bundle.id ?? 0);
+    } else {
+      print('Bundle has ${widget.bundle.booksList!.length} books, using existing data');
+      // If bundle already has books, use them directly
+      homeController.selectedBundleBooks.assignAll(widget.bundle.booksList!);
+      homeController.progress.value = homeController.completionPercentage;
+      homeController.isLoadingBooks.value = false;
+    }
 
     Future.delayed(Duration.zero, () async {
       bool saved =
@@ -59,8 +79,7 @@ class _OngoingBundleScreenState extends State<OngoingBundleScreen> {
   @override
   Widget build(BuildContext context) {
 
-    bool allBooksCompleted =
-        areAllBooksCompleted(widget.bundle.booksList ?? []);
+    bool allBooksCompleted = areAllBooksCompleted(widget.bundle.booksList ?? []);
     return Scaffold(
       backgroundColor: AppColors.screenBackgroundColor,
       body: CustomScrollView(
@@ -135,12 +154,19 @@ class _OngoingBundleScreenState extends State<OngoingBundleScreen> {
             SliverToBoxAdapter(
               child: Stack(
                 children: [
-                  // A custom button widget is positioned at the top right (you may add functionality as needed)
-                  Positioned(
-                    top: 5.h,
-                    right: 5.w,
-                    child: CustomButtonWidget(),
-                  ),
+                  // // A custom button widget is positioned at the top right (you may add functionality as needed)
+                  // Positioned(
+                  //   top: 5.h,
+                  //   right: 5.w,
+                  //   child: CustomButtonWidget(
+                  //     width: 100.w,
+                  //     height: 40.h,
+                  //     text: "إعدادات",
+                  //     onPressed: () {
+                  //       // Add functionality here
+                  //     },
+                  //   ),
+                  // ),
                   Center(
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 30.w),
@@ -277,6 +303,13 @@ class _OngoingBundleScreenState extends State<OngoingBundleScreen> {
                           if (homeController.isLoadingBooks.value) {
                             return const CustomBookTimelineShimmer();
                           } else {
+                            // Debug: Print book information
+                            if (kDebugMode) {
+                              print('Books count: ${homeController.selectedBundleBooks.length}');
+                              for (var book in homeController.selectedBundleBooks) {
+                                print('Book: ${book.title}, Status: ${book.status}, ID: ${book.id}');
+                              }
+                            }
                             return CustomBookTimeline(
                               books: homeController.selectedBundleBooks,
                               bundleId: widget.bundle.id,
