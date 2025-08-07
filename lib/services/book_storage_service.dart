@@ -79,10 +79,10 @@
 //         await file.writeAsBytes(response.bodyBytes);
 //         return filePath;
 //       } else {
- //         return null;
+//         return null;
 //       }
 //     } catch (e) {
- //       return null;
+//       return null;
 //     }
 //   }
 
@@ -136,7 +136,7 @@
 //       return result;
 //     } catch (e) {
 //       EasyLoading.dismiss();
- //       rethrow; // Or return a special error code if desired.
+//       rethrow; // Or return a special error code if desired.
 //     }
 //   }
 
@@ -145,7 +145,7 @@
 //     try {
 //       final db = await database;
 //       final List<Map<String, dynamic>> maps = await db.query('saved_books');
- //       return List.generate(maps.length, (i) {
+//       return List.generate(maps.length, (i) {
 //         // Decode tags safely
 //         List<String>? decodedTags;
 //         if (maps[i]['tags'] != null && maps[i]['tags'] != 'null') {
@@ -213,10 +213,10 @@
 //       //         : null,
 //       //   );
 //       // });
- //       //     'This is the length of the books in the service button: ${books.length}');
+//       //     'This is the length of the books in the service button: ${books.length}');
 //       // return books;
 //     } catch (e) {
- //       return [];
+//       return [];
 //     }
 //   }
 
@@ -230,7 +230,7 @@
 //         whereArgs: [bookId],
 //       );
 //     } catch (e) {
- //       return 0;
+//       return 0;
 //     }
 //   }
 
@@ -245,7 +245,7 @@
 //       );
 //       return maps.isNotEmpty;
 //     } catch (e) {
- //       return false;
+//       return false;
 //     }
 //   }
 // }
@@ -367,11 +367,9 @@ class BookStorageService {
         await file.writeAsBytes(response.bodyBytes);
         return filePath;
       } else {
-
         return null;
       }
     } catch (e) {
-
       return null;
     }
   }
@@ -401,7 +399,7 @@ class BookStorageService {
       Map<String, dynamic> data = {
         'id': book.id,
         'title': book.title,
-        'content': book.content,
+        // 'content': book.content,
         'cover': localCover,
         'categoryId': book.categoryId,
         'time': book.duration,
@@ -415,6 +413,7 @@ class BookStorageService {
         'createdAt': book.createdAt?.toIso8601String(),
         'updatedAt': book.updatedAt?.toIso8601String(),
         'status': book.status,
+        "contentParts": book.contentParts,
       };
 
       int result = await db.insert(
@@ -457,7 +456,7 @@ class BookStorageService {
         return BooksModel(
           id: maps[i]['id'],
           title: maps[i]['title'],
-          content: maps[i]['content'],
+          // content: maps[i]['content'],
           image: maps[i]['cover'],
           categoryId: maps[i]['categoryId'],
           duration: maps[i]['time'],
@@ -475,10 +474,10 @@ class BookStorageService {
               ? DateTime.parse(maps[i]['updatedAt'])
               : null,
           status: maps[i]['status'],
+          contentParts: maps[i]['contentParts'],
         );
       });
     } catch (e) {
-
       return [];
     }
   }
@@ -493,7 +492,7 @@ class BookStorageService {
         whereArgs: [bookId],
       );
     } catch (e) {
-       return 0;
+      return 0;
     }
   }
 
@@ -508,7 +507,6 @@ class BookStorageService {
       );
       return maps.isNotEmpty;
     } catch (e) {
-
       return false;
     }
   }
@@ -586,7 +584,7 @@ class BookStorageService {
         'bundleId': bundleId,
         'bookId': book.id,
         'title': book.title,
-        'content': book.content,
+        // 'content': book.content,
         'cover': localCover,
         'categoryId': book.categoryId,
         'time': book.duration,
@@ -609,7 +607,6 @@ class BookStorageService {
       );
       return result;
     } catch (e) {
-
       rethrow;
     }
   }
@@ -646,27 +643,27 @@ class BookStorageService {
             }
           }
           BooksModel book = BooksModel(
-            id: map['bookId'],
-            title: map['title'],
-            content: map['content'],
-            image: map['cover'],
-            categoryId: map['categoryId'],
-            duration: map['time'],
-            pages: map['pages'],
-            author: map['author'],
-            isPremium: map['isPremium'] == 1,
-            tags: decodedTags,
-            keyPoints: decodedKeyPoints,
-            bookOverview: map['bookOverview'],
-            aboutAuthor: map['aboutAuthor'],
-            createdAt: map['createdAt'] != null
-                ? DateTime.parse(map['createdAt'])
-                : null,
-            updatedAt: map['updatedAt'] != null
-                ? DateTime.parse(map['updatedAt'])
-                : null,
-            status: map['status'],
-          );
+              id: map['bookId'],
+              title: map['title'],
+              // content: map['content'],
+              image: map['cover'],
+              categoryId: map['categoryId'],
+              duration: map['time'],
+              pages: map['pages'],
+              author: map['author'],
+              isPremium: map['isPremium'] == 1,
+              tags: decodedTags,
+              keyPoints: decodedKeyPoints,
+              bookOverview: map['bookOverview'],
+              aboutAuthor: map['aboutAuthor'],
+              createdAt: map['createdAt'] != null
+                  ? DateTime.parse(map['createdAt'])
+                  : null,
+              updatedAt: map['updatedAt'] != null
+                  ? DateTime.parse(map['updatedAt'])
+                  : null,
+              status: map['status'],
+              contentParts: map['contentParts']);
           booksList.add(book);
         }
 
@@ -693,7 +690,6 @@ class BookStorageService {
       }
       return bundles;
     } catch (e) {
-
       return [];
     }
   }
@@ -715,7 +711,6 @@ class BookStorageService {
         whereArgs: [bundleId],
       );
     } catch (e) {
-
       return 0;
     }
   }
@@ -730,7 +725,6 @@ class BookStorageService {
       );
       return maps.isNotEmpty;
     } catch (e) {
-
       return false;
     }
   }
@@ -760,12 +754,11 @@ class BookStorageService {
           where: 'bundleId = ? AND bookId = ?',
           whereArgs: [bundleId, nextBookId],
         );
-     ;
+        ;
       }
 
       return count;
     } catch (e) {
-
       return 0;
     }
   }
@@ -805,11 +798,7 @@ class BookStorageService {
             whereArgs: [statusData['id']],
           );
         }
-      } else {
-
-      }
-    } catch (e) {
-
-    }
+      } else {}
+    } catch (e) {}
   }
 }

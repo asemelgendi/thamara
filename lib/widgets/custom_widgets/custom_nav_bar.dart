@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -11,16 +13,20 @@ import 'package:thamra/utils/app_images.dart';
 
 import '../../controllers/navigation_controller.dart';
 
-class CustomBottomNavBar extends StatelessWidget {
+class CustomBottomNavBar extends StatefulWidget {
   const CustomBottomNavBar({super.key});
 
   @override
+  State<CustomBottomNavBar> createState() => _CustomBottomNavBarState();
+}
+
+class _CustomBottomNavBarState extends State<CustomBottomNavBar> {
+  @override
   Widget build(BuildContext context) {
     final HomeController homeController =
-    Get.isRegistered() ? Get.find() : Get.put(HomeController());
+        Get.isRegistered() ? Get.find() : Get.put(HomeController());
     final UserController userController = Get.find();
-    final NavigationController controller =
-    Get.isRegistered() ? Get.find() : Get.put(NavigationController());
+    final NavigationController controller = Get.find<NavigationController>();
     // AUDIO FEATURE REMOVED - Audio controller initialization commented out
     // final AudioController audioController = Get.isRegistered()
     //     ? Get.find<AudioController>()
@@ -41,7 +47,7 @@ class CustomBottomNavBar extends StatelessWidget {
     }
 
     return Obx(
-          () => SizedBox(
+      () => SizedBox(
         // AUDIO FEATURE REMOVED - Audio player height removed, using fixed height
         // height: audioController.isOpen.value ? 150.h : 90.h,
         height: 90.h,
@@ -115,6 +121,8 @@ class CustomBottomNavBar extends StatelessWidget {
                     await homeController.refreshHomeData();
                     BookReadingController.clearAllLocalHighlightsCache();
                   }
+                  setState(() {});
+                  log('BottomNavigationBar tapped: $index');
                 },
                 type: BottomNavigationBarType.fixed,
                 selectedItemColor: AppColors.darkGreenColor,
@@ -134,7 +142,15 @@ class CustomBottomNavBar extends StatelessWidget {
                         controller.selectedIndex == 1),
                     label: 'saved'.tr,
                   ),
-                  BottomNavigationBarItem(icon: Icon(Icons.check_circle,size: 30.sp,color: controller.selectedIndex == 2 ? AppColors.themeColor1 : AppColors.bnvInactiveColor,), label: ''),
+                  BottomNavigationBarItem(
+                      icon: Icon(
+                        Icons.check_circle,
+                        size: 30.sp,
+                        color: controller.selectedIndex == 2
+                            ? AppColors.themeColor1
+                            : AppColors.bnvInactiveColor,
+                      ),
+                      label: ''),
                   BottomNavigationBarItem(
                     icon: buildIcon(AppImages.savedBottomNav,
                         controller.selectedIndex == 3),

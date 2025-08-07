@@ -3,9 +3,8 @@ import '../../domain/entities/task.dart';
 import '../../domain/entities/routine.dart';
 import '../datasources/task_local_datasource.dart';
 import '../datasources/task_remote_datasource.dart';
- import '../dtos/routine_dto.dart';
+import '../dtos/routine_dto.dart';
 import '../dtos/task_dto.dart';
-
 
 class TaskRepositoryImpl implements TaskRepository {
   final TaskRemoteDataSource remote;
@@ -32,6 +31,7 @@ class TaskRepositoryImpl implements TaskRepository {
   Future<List<Routine>> getRoutines() async {
     return [];
   }
+
   @override
   Future<void> updateTask(int id, Map<String, dynamic> data) async {
     try {
@@ -57,38 +57,26 @@ class TaskRepositoryImpl implements TaskRepository {
       rethrow;
     }
   }
+
   @override
-
-
   @override
   Future<void> completeRoutine(int id) async {
     await remote.completeRoutine(id);
   }
 
   List<Task> _mapTaskDtosToEntities(List<TaskDto> dtos) {
-    return dtos.map((dto) => Task(
-      id: dto.id,
-      bookTitle: dto.bookTitle ?? 'Untitled', // Provide default if null
-      content: dto.content ?? '', // Default empty string
-      icon: dto.icon, // Can remain null if needed
-      tags: dto.tags ?? '', // Default empty string
-      dueDate: dto.dueDate ?? '', // Default empty string
-      status: dto.status ?? 'pending', // Default 'pending' status
-      overdue: dto.overdue,
-      reminder: dto.reminder, // Can remain null
-    )).toList();
-  }
-
-  List<Routine> _mapRoutineDtosToEntities(List<RoutineDto> dtos) {
-    return dtos.map((dto) => Routine(
-      id: dto.id,
-      bookId: dto.bookId,
-      bookTitle: dto.bookTitle,
-      action: dto.action,
-      frequency: dto.frequency,
-      progress: dto.progress,
-      total: dto.total,
-      completed: dto.completed,
-    )).toList();
+    return dtos
+        .map((dto) => Task(
+              id: dto.id,
+              bookTitle: dto.bookTitle ?? 'Untitled', // Provide default if null
+              content: dto.content ?? '', // Default empty string
+              icon: dto.icon, // Can remain null if needed
+              tags: dto.tags ?? '', // Default empty string
+              dueDate: dto.dueDate ?? '', // Default empty string
+              status: dto.status ?? 'pending', // Default 'pending' status
+              overdue: dto.overdue,
+              reminder: dto.reminder, // Can remain null
+            ))
+        .toList();
   }
 }

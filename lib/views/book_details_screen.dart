@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -32,22 +34,28 @@ class BookDetailsScreen extends StatefulWidget {
 
 class _BookDetailsScreenState extends State<BookDetailsScreen> {
   final TextEditingController textController = TextEditingController();
-  final RxList<String> pages = <String>[].obs;
+  final RxList<String> pagesBefore = <String>[].obs;
+  final RxList<String> pagesAfter = <String>[].obs;
 
   @override
   void initState() {
     super.initState();
-    // Fetch todos for this book
-    widget._homeController.fetchTodosForBook(widget.booksModel.id ?? 0);
+    WidgetsBinding.instance.addPostFrameCallback((e) {
+      pagesBefore.value = HelperFunctions.paginateText(
+        widget.booksModel.contentParts?[0] ?? 'No Content',
+        context,
+      );
+      pagesAfter.value = HelperFunctions.paginateText(
+        widget.booksModel.contentParts?[1] ?? 'No Content',
+        context,
+      );
+      log("pagesBefore: ${pagesBefore[0]}");
+      log("pagesAfter: ${pagesAfter.length}");
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    pages.value = HelperFunctions.paginateText(
-      widget.booksModel.content ?? 'No Content',
-      context,
-    );
-
     return WillPopScope(
       onWillPop: () async {
         widget._homeController.fetchBooks(widget.bundleId ?? 0);
@@ -136,7 +144,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                                 Get.to(
                                   () => ReadingScreen(
                                     book: widget.booksModel,
-                                    pages: pages.value,
+                                    pagesAfter: pagesAfter,
+                                    pagesBefore: pagesBefore,
                                     bundleId: widget.bundleId ?? 0,
                                     currentPage: widget.pageNo ?? 0,
                                   ),
@@ -230,7 +239,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                             ),
                             SizedBox(width: 4.w),
                             Obx(() => Text(
-                                  pages.length.toString(),
+                                  (pagesBefore.length + pagesAfter.length)
+                                      .toString(),
                                   style: TextStyle(
                                     fontSize: 14.sp,
                                     color: AppColors.headingGreen,

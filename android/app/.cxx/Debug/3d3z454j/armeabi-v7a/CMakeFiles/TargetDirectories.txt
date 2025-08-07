@@ -1,2 +1,0 @@
-D:/coding/office/Thamra/android/app/.cxx/Debug/3d3z454j/armeabi-v7a/CMakeFiles/edit_cache.dir
-D:/coding/office/Thamra/android/app/.cxx/Debug/3d3z454j/armeabi-v7a/CMakeFiles/rebuild_cache.dir

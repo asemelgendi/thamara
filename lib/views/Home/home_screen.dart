@@ -83,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const CustomSliverAppBar(
                 showLanguageDropdown: false,
                 height: 90,
-                showLeading: true,
+                showLeading: true,showNotification: true,
                 showDivider: true,
               ),
               SliverToBoxAdapter(
@@ -112,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             shrinkWrap: true,
                             itemCount: 3,
                             itemBuilder: (context, index) =>
-                            const BookShimmerWidget(),
+                                const BookShimmerWidget(),
                           ),
                         );
                       }
@@ -131,10 +131,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             itemCount: controller.visibleCategories.length,
                             itemBuilder: (context, index) {
                               final category =
-                              controller.visibleCategories[index];
+                                  controller.visibleCategories[index];
                               return Padding(
                                   padding:
-                                  EdgeInsets.symmetric(horizontal: 6.w),
+                                      EdgeInsets.symmetric(horizontal: 6.w),
                                   child: CategoryContainer(category: category));
                             },
                           ),
@@ -164,7 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             shrinkWrap: true,
                             itemCount: 3,
                             itemBuilder: (context, index) =>
-                            const BookShimmerWidget(),
+                                const BookShimmerWidget(),
                           ),
                         );
                       }
@@ -260,7 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             itemCount: controller.continueReadingBooks.length,
                             itemBuilder: (context, index) {
                               final data =
-                              controller.continueReadingBooks[index];
+                                  controller.continueReadingBooks[index];
 
                               final currentPage =
                                   controller.currentPageNo[index] ?? 0;
@@ -274,11 +274,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                     BookShowWidget(
                                       book: data,
                                       onTap: () {
-
                                         Get.to(() => BookDetailsScreen(
-                                          pageNo: currentPage,
-                                          booksModel: data,
-                                        ));
+                                              pageNo: currentPage,
+                                              booksModel: data,
+                                            ));
                                       },
                                     ),
                                     SizedBox(height: 10.h),
@@ -292,17 +291,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                             decoration: BoxDecoration(
                                               color: Colors.grey[200],
                                               borderRadius:
-                                              BorderRadius.circular(6.r),
+                                                  BorderRadius.circular(6.r),
                                             ),
                                           ),
                                           LayoutBuilder(
                                             builder: (BuildContext context,
                                                 BoxConstraints constraints) {
                                               double percentage = currentPage ==
-                                                  0
+                                                      0
                                                   ? 0
                                                   : (currentPage / totalPages) *
-                                                  100;
+                                                      100;
                                               double progressWidth =
                                                   (percentage / 100) *
                                                       constraints.maxWidth;
@@ -312,8 +311,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 decoration: BoxDecoration(
                                                   color: AppColors.primaryColor,
                                                   borderRadius:
-                                                  BorderRadius.circular(
-                                                      6.r),
+                                                      BorderRadius.circular(
+                                                          6.r),
                                                 ),
                                               );
                                             },
@@ -359,7 +358,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             shrinkWrap: true,
                             itemCount: 3,
                             itemBuilder: (context, index) =>
-                            const BundleShimmerWidget(),
+                                const BundleShimmerWidget(),
                           ),
                         );
                       }
@@ -396,7 +395,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 final bundle = controller.bundles[index];
                                 return GestureDetector(
                                   onTap: () {
-
                                     Get.to(() =>
                                         OngoingBundleScreen(bundle: bundle));
                                   },
@@ -436,7 +434,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             shrinkWrap: true,
                             itemCount: 3,
                             itemBuilder: (context, index) =>
-                            const BundleShimmerWidget(),
+                                const BundleShimmerWidget(),
                           ),
                         );
                       }
@@ -509,7 +507,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               shrinkWrap: true,
                               itemCount: 3,
                               itemBuilder: (context, index) =>
-                              const BundleShimmerWidget(),
+                                  const BundleShimmerWidget(),
                             ),
                           ),
                         );
@@ -595,8 +593,8 @@ class BookCategoriesWidget extends StatelessWidget {
                     book: book,
                     onTap: () {
                       Get.to(() => BookDetailsScreen(
-                        booksModel: book,
-                      ));
+                            booksModel: book,
+                          ));
                     },
                   ),
                 );

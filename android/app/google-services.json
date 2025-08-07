@@ -12,7 +12,20 @@
           "package_name": "com.roxytechnologies.thamra"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "71370198833-i68qfg5tois6r51885hhpldvbdt3omdm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.roxytechnologies.thamra",
+            "certificate_hash": "59fa16da36eae8ae7ae6ff803911e2f91e893c25"
+          }
+        },
+        {
+          "client_id": "71370198833-bo16agea4dgkj7lfffn0b0gn2rod7em4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBH8cVy8zP3PZW6GxeO5J0Ytx7X8H1nYP0"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "71370198833-bo16agea4dgkj7lfffn0b0gn2rod7em4.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "71370198833-hp2229f52221krr9hki11s90nfk6l5do.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.roxytechnologies.thamra"
+              }
+            }
+          ]
         }
       }
     }

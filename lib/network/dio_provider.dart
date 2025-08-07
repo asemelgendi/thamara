@@ -37,8 +37,10 @@ Body: ${options.data}
       },
       onResponse: (response, handler) {
         final endTime = DateTime.now();
-        final startTime = response.requestOptions.extra['startTime'] as DateTime?;
-        final duration = startTime != null ? endTime.difference(startTime) : null;
+        final startTime =
+            response.requestOptions.extra['startTime'] as DateTime?;
+        final duration =
+            startTime != null ? endTime.difference(startTime) : null;
 
         log('''
 ✅ RESPONSE ← ${response.requestOptions.uri}

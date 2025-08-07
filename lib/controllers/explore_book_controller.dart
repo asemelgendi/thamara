@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -58,6 +59,7 @@ class ExploreBookController extends GetxController {
   TextEditingController get lengthController => _lengthController;
   TextEditingController get authorController => _authorController;
   DateTime? get selectedReleaseDate => _selectedReleaseDate.value;
+  final TextEditingController searchTextController = TextEditingController();
 
   @override
   void onInit() {
@@ -68,6 +70,7 @@ class ExploreBookController extends GetxController {
   @override
   void onClose() {
     _cleanup();
+    searchTextController.dispose();
     super.onClose();
   }
 
@@ -136,7 +139,13 @@ class ExploreBookController extends GetxController {
       final matches = <BookMatch>[];
 
       for (final book in _allBooks) {
-        final score = _calculateRelevanceScore(book, queryLower);
+        double score = _calculateRelevanceScore(book, queryLower);
+
+        // Add categoryId match
+        if (book.categoryId != null && book.categoryId.toString() == queryLower) {
+          score += 1000; // High score for exact category id match
+        }
+
         if (score > 0) {
           matches.add(BookMatch(book: book, score: score));
         }
@@ -431,7 +440,7 @@ class ExploreBookController extends GetxController {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-
+log("here is the response ${jsonResponse}");
         if (jsonResponse?['status'] == true) {
           final categoryList = jsonResponse['categories'] as List?;
           if (categoryList != null) {
@@ -462,9 +471,18 @@ class ExploreBookController extends GetxController {
   }
 
   /// Safe filter by category
+  void filterbyCategoryName( String categoryName) {
+    try {
+      onSearchQueryChanged(categoryName);
+
+    } catch (e) {
+      _handleError('Failed to filter by category', e);
+    }
+  }
   void filterByCategory(int? categoryId) {
     try {
       if (_selectedCategoryId.value != categoryId) {
+
         _selectedCategoryId.value = categoryId;
         fetchBooks(refresh: true);
       }
@@ -639,6 +657,7 @@ class ExploreBookController extends GetxController {
   /// Centralized error handling
   void _handleError(String message, dynamic error) {
     final errorMessage = '$message: ${error.toString()}';
+    log(errorMessage,name: "BOOKSEXPLORER");
      _error.value = message; // User-friendly message
 
     // Optional: Show user-friendly snackbar
@@ -655,6 +674,12 @@ class ExploreBookController extends GetxController {
     } catch (e) {
       _handleError('Failed to toggle search mode', e);
     }
+  }
+
+  /// Set search text from UI (e.g., when chip is tapped)
+  void setSearchText(String text) {
+    searchTextController.text = text;
+    onSearchQueryChanged(text);
   }
 }
 

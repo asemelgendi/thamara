@@ -5,13 +5,12 @@ import 'package:get/get.dart';
 import '../controllers/home_controller.dart';
 import '../models/todo_model.dart';
 import '../utils/app_colors.dart';
-import '../utils/app_constants.dart';
-
 
 class TodoSectionWidget extends StatefulWidget {
   final HomeController controller;
 
-  const TodoSectionWidget({Key? key, required this.controller}) : super(key: key);
+  const TodoSectionWidget({Key? key, required this.controller})
+      : super(key: key);
 
   @override
   State<TodoSectionWidget> createState() => _TodoSectionWidgetState();
@@ -67,7 +66,8 @@ class TodoListWidget extends StatelessWidget {
             controller.selectedTodo.value = todo;
             showDialog(
               context: context,
-              builder: (_) => AddTodoLogDialog(controller: controller, todoId: todo.id ?? 0),
+              builder: (_) => AddTodoLogDialog(
+                  controller: controller, todoId: todo.id ?? 0),
             );
           },
         );
@@ -79,48 +79,69 @@ class TodoListWidget extends StatelessWidget {
 class TodoListItem extends StatelessWidget {
   final TodoModel todo;
   final VoidCallback onAddPressed;
+  final String? step;
 
   const TodoListItem({
     Key? key,
     required this.todo,
     required this.onAddPressed,
+    this.step,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.only(bottom: 8.h),
-      color: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-      elevation: 0,
-
-      child:
-      ListTile(minLeadingWidth: 0.w ,
-        leading: IconButton(
-          icon: Icon(Icons.add_circle_outline_rounded, color: Color(0xFF7D913A)),
-          onPressed: onAddPressed,
-        ),
-        title: Text(
-          todo.content ?? 'No title',
-          style: TextStyle(
-            fontSize: 16.sp,
-            color: AppColors.blackColorText,
-            fontWeight: FontWeight.w500,
+    return GestureDetector(
+      onTap: onAddPressed,
+      child: Card(
+        margin: EdgeInsets.only(bottom: 8.h),
+        color: Colors.transparent,
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+        elevation: 0,
+        child: ListTile(
+          contentPadding: const EdgeInsets.all(0),
+          minLeadingWidth: 0.w,
+          leading:
+              Icon(Icons.add_circle_outline_rounded, color: Color(0xFF7D913A)),
+          title: Row(
+            children: [
+              if (step != null)
+                Text(
+                  " خطوة $step :",
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: AppColors.blackColorText,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              SizedBox(
+                width: 5.w,
+              ),
+              Text(
+                todo.title ?? 'No title',
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  color: AppColors.blackColorText,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
+          subtitle: todo.content != null
+              ? Text(
+                  '${todo.content}',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: Colors.grey,
+                  ),
+                )
+              : null,
         ),
-        subtitle: todo.tags != null
-            ? Text(
-          'Tags: ${todo.tags}',
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: Colors.grey,
-          ),
-        )
-            : null,
-       ),
+      ),
     );
   }
 }
+
 class TodoEmptyState extends StatelessWidget {
   const TodoEmptyState({Key? key}) : super(key: key);
 
@@ -154,50 +175,51 @@ class AddTodoLogDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() => AlertDialog(
-      title: Text('أضف سجل المهام', textAlign: TextAlign.center),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (controller.selectedTodo.value != null) ...[
-              Text(
-                'المهمة: ${controller.selectedTodo.value!.content}',
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 16.h),
-            ],
-            _buildDateField(controller),
-            SizedBox(height: 16.h),
-            _buildReminderField(controller),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: controller.isLoadingAddTodo.value ? null : () => Get.back(),
-          child: Text('اغلاق'),
-        ),
-        Obx(() => ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryColor,
-            foregroundColor: Colors.white,
+          title: Text('أضف سجل المهام', textAlign: TextAlign.center),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (controller.selectedTodo.value != null) ...[
+                  Text(
+                    'المهمة: ${controller.selectedTodo.value!.content}',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+                ],
+                _buildDateField(controller),
+                SizedBox(height: 16.h),
+                _buildReminderField(controller),
+              ],
+            ),
           ),
-          onPressed: controller.isLoadingAddTodo.value
-              ? null
-              : () => controller.addTodoLog(todoId),
-          child: controller.isLoadingAddTodo.value
-              ? SizedBox(
-            width: 20.w,
-            height: 20.h,
-            child: CircularProgressIndicator(color: Colors.white),
-          )
-              : Text('اضافة'),
-        )),
-      ],
-    ));
+          actions: [
+            TextButton(
+              onPressed:
+                  controller.isLoadingAddTodo.value ? null : () => Get.back(),
+              child: Text('اغلاق'),
+            ),
+            Obx(() => ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryColor,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: controller.isLoadingAddTodo.value
+                      ? null
+                      : () => controller.addTodoLog(todoId),
+                  child: controller.isLoadingAddTodo.value
+                      ? SizedBox(
+                          width: 20.w,
+                          height: 20.h,
+                          child: CircularProgressIndicator(color: Colors.white),
+                        )
+                      : Text('اضافة'),
+                )),
+          ],
+        ));
   }
 
   Widget _buildDateField(HomeController controller) {
@@ -267,11 +289,14 @@ class AddTodoLogDialog extends StatelessWidget {
       ],
     );
   }
-}class YourMainWidget extends StatelessWidget {
+}
+
+class YourMainWidget extends StatelessWidget {
   final HomeController _homeController;
 
   const YourMainWidget({Key? key, required HomeController homeController})
-      : _homeController = homeController, super(key: key);
+      : _homeController = homeController,
+        super(key: key);
 
   @override
   Widget build(BuildContext context) {

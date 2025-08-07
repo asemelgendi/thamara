@@ -5,9 +5,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:thamra/controllers/user_controller.dart';
 import 'package:thamra/utils/app_colors.dart';
 import 'package:thamra/utils/app_images.dart';
+import 'package:thamra/views/onboarding/sign_in_screen.dart';
 import 'package:thamra/views/streak_screen.dart';
+import 'package:thamra/views/notification_screen.dart';
 
 import '../../controllers/language_controller.dart';
+import '../../services/local_storage_service.dart';
 
 class CustomSliverAppBar extends StatelessWidget {
   final bool showBothLeaves;
@@ -19,6 +22,7 @@ class CustomSliverAppBar extends StatelessWidget {
   final bool showBookImage;
   final bool showDivider;
   final bool showLeading;
+  final bool showNotification;
   final bool? iscome;
 
   final int? height;
@@ -34,6 +38,7 @@ class CustomSliverAppBar extends StatelessWidget {
     this.showLeading = false,
     this.showBookImage = true,
     this.showDivider = false,
+    this.showNotification = false,
     this.height = 150,
     this.iscome = false,
   });
@@ -63,7 +68,26 @@ class CustomSliverAppBar extends StatelessWidget {
                       mainAxisAlignment: showBookImage
                           ? MainAxisAlignment.spaceBetween
                           : MainAxisAlignment.center,
-                      children: [
+                      children: [            if (showNotification )
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: 40.h,
+                            left: 20.w,
+                            right: 21.w,
+                          ),
+                          child: GestureDetector(
+                            onTap: () {
+                              //   LocalStorageService.clearUserAndTokenFromPrefs();
+                              //    Get.to(() => SignInScreen());
+                             Get.to(() => NotificationScreen());
+                            },
+                            child: Icon(
+                              Icons.notifications,
+                              size: 28.r,
+                              color: AppColors.primaryColor,
+                            ),
+                          ),
+                        ),
                         Padding(
                           padding: EdgeInsets.only(
                             top: 40.h,
@@ -193,6 +217,7 @@ class CustomSliverAppBar extends StatelessWidget {
                                   )
                                 ],
                               )),
+
                       ],
                     ),
                     if (iscome == true && controller.user.value.isSubscribed)

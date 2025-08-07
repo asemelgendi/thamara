@@ -61,14 +61,17 @@ class CustomTextField extends StatelessWidget {
               keyboardType: keyboardType,
               obscureText: obscureText,
               onChanged: onChanged,
+              maxLines: 1,
               style: TextStyle(
                 fontSize: 16.sp,
                 color: textColor,
+                overflow: TextOverflow.ellipsis,
               ),
               decoration: InputDecoration(
                  filled: true,
                 fillColor: filledColor,
                 hintText: hintText,
+                isDense: true,
                 hintStyle: TextStyle(
                   fontSize: 14.sp,
                   color: textColor,

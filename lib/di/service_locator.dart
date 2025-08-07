@@ -20,6 +20,7 @@ final sl = GetIt.instance;
 
 void init() async {
  final token = await LocalStorageService.getTokenFromPrefs();
+
  sl.registerLazySingleton<Dio>(() => DioProvider.create(token));
  sl.registerLazySingleton<ApiClient>(() => ApiClient(sl<Dio>()));
 

@@ -40,90 +40,95 @@ class StreakScreen extends StatelessWidget {
         ),
         titleSpacing: 0,
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage(AppImages.streak_background),
-            fit: BoxFit.cover,
+      body: RefreshIndicator(
+        onRefresh:() async {
+          await streakController.fetchUserStreak();
+        },
+        child: Container(
+          decoration: const BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage(AppImages.streak_background),
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SizedBox(height: 10.h),
-                Center(
-                  child: Image.asset(
-                    AppImages.streaknewIcon,
-                    height: 158.r,
-                    width: 157.r,
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(height: 10.h),
+                  Center(
+                    child: Image.asset(
+                      AppImages.streaknewIcon,
+                      height: 158.r,
+                      width: 157.r,
+                    ),
                   ),
-                ),
-                SizedBox(height: 16.h),
-                Obx(() => Text(
-                      "${streakController.streakCount.value} أيام متتالية",
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.darkGreenColor,
+                  SizedBox(height: 16.h),
+                  Obx(() => Text(
+                        "${streakController.streakCount.value} أيام متتالية",
+                        style: TextStyle(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.darkGreenColor,
+                        ),
+                      )),
+                  SizedBox(height: 40.h),
+                  _buildWeekStreakRow(),
+                  SizedBox(height: 60.h),
+                  if (userController.user.value.isSubscribed == false)
+                    CustomButtonWidget(
+                      height: 50.h,
+                      width: 209.w,
+                      text: 'unlock_full_access'.tr,
+                      onPressed: () {
+                        Get.to(
+                          () => SubscriptionUnpaid(),
+                        );
+                      },
+                      backgroundColor: AppColors.splashBackgroundColor,
+                      child: Text(
+                        'unlock_full_access'.tr,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: AppColors.themeColor1,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    )),
-                SizedBox(height: 40.h),
-                _buildWeekStreakRow(),
-                SizedBox(height: 60.h),
-                if (userController.user.value.isSubscribed == false)
-                  CustomButtonWidget(
-                    height: 50.h,
-                    width: 209.w,
-                    text: 'unlock_full_access'.tr,
-                    onPressed: () {
-                      Get.to(
-                        () => SubscriptionUnpaid(),
-                      );
-                    },
-                    backgroundColor: AppColors.splashBackgroundColor,
-                    child: Text(
-                      'unlock_full_access'.tr,
+                    ),
+                  if (userController.user.value.isSubscribed)
+                    Text(
+                      "maintain_streak".tr,
                       style: TextStyle(
-                        fontSize: 14.sp,
-                        color: AppColors.themeColor1,
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.w600,
+                        color: AppColors.brownGrey,
                       ),
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-                if (userController.user.value.isSubscribed)
-                  Text(
-                    "maintain_streak".tr,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.brownGrey,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                if (userController.user.value.isSubscribed)
-                  SizedBox(height: 30.h),
-                if (userController.user.value.isSubscribed)
-                  Obx(() {
-                    String progressImage;
-                    if (streakController.streakCount.value < 15) {
-                      progressImage = AppImages.progress;
-                    } else if (streakController.streakCount.value < 30) {
-                      progressImage = AppImages.progress1;
-                    } else if (streakController.streakCount.value < 60) {
-                      progressImage = AppImages.progress2;
-                    } else {
-                      progressImage = AppImages.progress3;
-                    }
-                    return Image.asset(
-                      progressImage,
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    );
-                  }),
-              ],
+                  if (userController.user.value.isSubscribed)
+                    SizedBox(height: 30.h),
+                  if (userController.user.value.isSubscribed)
+                    Obx(() {
+                      String progressImage;
+                      if (streakController.streakCount.value < 15) {
+                        progressImage = AppImages.progress;
+                      } else if (streakController.streakCount.value < 30) {
+                        progressImage = AppImages.progress1;
+                      } else if (streakController.streakCount.value < 60) {
+                        progressImage = AppImages.progress2;
+                      } else {
+                        progressImage = AppImages.progress3;
+                      }
+                      return Image.asset(
+                        progressImage,
+                        width: double.infinity,
+                        fit: BoxFit.contain,
+                      );
+                    }),
+                ],
+              ),
             ),
           ),
         ),

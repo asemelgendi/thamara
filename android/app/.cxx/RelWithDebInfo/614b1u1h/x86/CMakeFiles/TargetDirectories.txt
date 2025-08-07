@@ -1,2 +1,0 @@
-D:/Projects/Thamra/android/app/.cxx/RelWithDebInfo/614b1u1h/x86/CMakeFiles/edit_cache.dir
-D:/Projects/Thamra/android/app/.cxx/RelWithDebInfo/614b1u1h/x86/CMakeFiles/rebuild_cache.dir

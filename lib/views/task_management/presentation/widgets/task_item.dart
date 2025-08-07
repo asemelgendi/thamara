@@ -9,15 +9,16 @@ class TaskItem extends StatelessWidget {
 
   final VoidCallback onEditPressed;
   final VoidCallback onDeletePressed;
+  final bool fromBookReadingPage;
   final Function(bool, String?)? onReminderChanged;
 
   const TaskItem({
     required Key key,
     required this.task,
-
     required this.onEditPressed,
     required this.onDeletePressed,
     this.onReminderChanged,
+    this.fromBookReadingPage = false,
   }) : super(key: key);
 
   @override
@@ -40,8 +41,8 @@ class TaskItem extends StatelessWidget {
         side: isOverdue && !isCompleted
             ? BorderSide(color: Colors.red.shade400, width: 2)
             : isCompleted
-            ? BorderSide(color: Colors.grey.shade300, width: 1)
-            : BorderSide(color: primaryColor.withOpacity(0.2), width: 1),
+                ? BorderSide(color: Colors.grey.shade300, width: 1)
+                : BorderSide(color: primaryColor.withOpacity(0.2), width: 1),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16.r),
@@ -52,8 +53,7 @@ class TaskItem extends StatelessWidget {
           child: Stack(
             children: [
               // Status badges
-              if (isCompleted)
-                _buildStatusBadge('مكتمل', primaryColor),
+              if (isCompleted) _buildStatusBadge('مكتمل', primaryColor),
               if (isOverdue && !isCompleted)
                 _buildStatusBadge('متأخر', Colors.red.shade600),
 
@@ -62,7 +62,7 @@ class TaskItem extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Enhanced Checkbox
-                  _buildEnhancedimg(isCompleted),
+                  if (!fromBookReadingPage) _buildEnhancedimg(isCompleted),
                   SizedBox(width: 12.w),
 
                   // Task content
@@ -88,8 +88,6 @@ class TaskItem extends StatelessWidget {
                   _buildEnhancedActionMenu(isCompleted, context),
                 ],
               ),
-
-
             ],
           ),
         ),
@@ -104,50 +102,56 @@ class TaskItem extends StatelessWidget {
       margin: EdgeInsets.only(top: 2.h),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow: isCompleted ? null : [
-          BoxShadow(
-            color: primaryColor.withOpacity(0.2),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: isCompleted
+            ? null
+            : [
+                BoxShadow(
+                  color: primaryColor.withOpacity(0.2),
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+              ],
       ),
-      child:    (task.icon!=null)?
-    Container(
-
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8.r),
-        boxShadow: isCompleted ? null : [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8.r),
-        child: Image.network(
-          AppConstants.baseUrl+task.icon.toString()??"",
-          width: 53.w,
-          height: 80.w,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(
-            width: 28.w,
-            height: 28.w,
-            decoration: BoxDecoration(
-              color: isCompleted ? Colors.grey[300] : primaryColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: Icon(
-              Icons.menu_book_rounded,
-              size: 18.w,
-              color: isCompleted ? Colors.grey[600] : primaryColor,
-            ),
-          ),
-        ),
-      ),
-    ):SizedBox.shrink(),
+      child: (task.icon != null)
+          ? Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8.r),
+                boxShadow: isCompleted
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8.r),
+                child: Image.network(
+                  AppConstants.baseUrl + task.icon.toString() ?? "",
+                  width: 53.w,
+                  height: 80.w,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: 28.w,
+                    height: 28.w,
+                    decoration: BoxDecoration(
+                      color: isCompleted
+                          ? Colors.grey[300]
+                          : primaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Icon(
+                      Icons.menu_book_rounded,
+                      size: 18.w,
+                      color: isCompleted ? Colors.grey[600] : primaryColor,
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : SizedBox.shrink(),
     );
   }
 
@@ -156,7 +160,6 @@ class TaskItem extends StatelessWidget {
 
     return Row(
       children: [
-
         Expanded(
           child: Text(
             task.bookTitle!,
@@ -198,32 +201,31 @@ class TaskItem extends StatelessWidget {
       spacing: 8.w,
       runSpacing: 6.h,
       children: [
-        if (task.tags!.isNotEmpty)
+        if (task.tags!.isNotEmpty && !fromBookReadingPage)
           ...task.tags!.split(',').map((tag) => Container(
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: isCompleted
-                  ? Colors.grey[200]
-                  : primaryColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: isCompleted
-                    ? Colors.grey[400]!
-                    : primaryColor.withOpacity(0.3),
-              ),
-            ),
-            child: Text(
-              tag.trim(),
-              style: GoogleFonts.cairo(
-                fontSize: 11.sp,
-                color: isCompleted ? Colors.grey[600] : primaryColor,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          )),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: isCompleted
+                      ? Colors.grey[200]
+                      : primaryColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(
+                    color: isCompleted
+                        ? Colors.grey[400]!
+                        : primaryColor.withOpacity(0.3),
+                  ),
+                ),
+                child: Text(
+                  tag.trim(),
+                  style: GoogleFonts.cairo(
+                    fontSize: 11.sp,
+                    color: isCompleted ? Colors.grey[600] : primaryColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              )),
         if (task.dueDate!.isNotEmpty)
           InkWell(
-
             borderRadius: BorderRadius.circular(16.r),
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
@@ -231,15 +233,15 @@ class TaskItem extends StatelessWidget {
                 color: isCompleted
                     ? Colors.grey[200]
                     : isOverdue
-                    ? Colors.red.shade50
-                    : primaryColor.withOpacity(0.1),
+                        ? Colors.red.shade50
+                        : primaryColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(16.r),
                 border: Border.all(
                   color: isCompleted
                       ? Colors.grey[400]!
                       : isOverdue
-                      ? Colors.red.shade300
-                      : primaryColor.withOpacity(0.4),
+                          ? Colors.red.shade300
+                          : primaryColor.withOpacity(0.4),
                 ),
               ),
               child: Row(
@@ -251,8 +253,8 @@ class TaskItem extends StatelessWidget {
                     color: isCompleted
                         ? Colors.grey[600]
                         : isOverdue
-                        ? Colors.red.shade600
-                        : primaryColor,
+                            ? Colors.red.shade600
+                            : primaryColor,
                   ),
                   SizedBox(width: 6.w),
                   Text(
@@ -263,8 +265,8 @@ class TaskItem extends StatelessWidget {
                       color: isCompleted
                           ? Colors.grey[600]
                           : isOverdue
-                          ? Colors.red.shade600
-                          : primaryColor,
+                              ? Colors.red.shade600
+                              : primaryColor,
                     ),
                   ),
                 ],
@@ -275,14 +277,10 @@ class TaskItem extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: isCompleted
-                  ? Colors.grey[200]
-                  : Colors.orange.shade50,
+              color: isCompleted ? Colors.grey[200] : Colors.orange.shade50,
               borderRadius: BorderRadius.circular(16.r),
               border: Border.all(
-                color: isCompleted
-                    ? Colors.grey[400]!
-                    : Colors.orange.shade300,
+                color: isCompleted ? Colors.grey[400]! : Colors.orange.shade300,
               ),
             ),
             child: Row(
@@ -291,9 +289,8 @@ class TaskItem extends StatelessWidget {
                 Icon(
                   Icons.alarm_rounded,
                   size: 16.w,
-                  color: isCompleted
-                      ? Colors.grey[600]
-                      : Colors.orange.shade600,
+                  color:
+                      isCompleted ? Colors.grey[600] : Colors.orange.shade600,
                 ),
                 SizedBox(width: 6.w),
                 Text(
@@ -301,9 +298,8 @@ class TaskItem extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w500,
-                    color: isCompleted
-                        ? Colors.grey[600]
-                        : Colors.orange.shade600,
+                    color:
+                        isCompleted ? Colors.grey[600] : Colors.orange.shade600,
                   ),
                 ),
               ],
@@ -317,16 +313,18 @@ class TaskItem extends StatelessWidget {
     const primaryColor = Color(0xFF7D913A);
 
     return SizedBox(
-      height:100.h,
+      height: 100.h,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.end ,
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15.r),
-              color: isCompleted ? Colors.grey[200] : primaryColor.withOpacity(0.05),
-
-            ),alignment: Alignment.bottomLeft ,
+              color: isCompleted
+                  ? Colors.grey[200]
+                  : primaryColor.withOpacity(0.05),
+            ),
+            alignment: Alignment.bottomLeft,
             child: PopupMenuButton<String>(
               icon: Icon(
                 Icons.more_vert_rounded,
@@ -334,7 +332,8 @@ class TaskItem extends StatelessWidget {
                 color: isCompleted ? Colors.grey[600] : primaryColor,
               ),
               onSelected: (value) => _handleMenuAction(context, value),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.r)),
               elevation: 8,
               itemBuilder: (context) => [
                 PopupMenuItem(
@@ -343,7 +342,8 @@ class TaskItem extends StatelessWidget {
                     children: [
                       Icon(Icons.edit_rounded, size: 18.w, color: primaryColor),
                       SizedBox(width: 12.w),
-                      Text('تعديل', style: GoogleFonts.cairo(color: Colors.black87)),
+                      Text('تعديل',
+                          style: GoogleFonts.cairo(color: Colors.black87)),
                     ],
                   ),
                 ),
@@ -351,9 +351,11 @@ class TaskItem extends StatelessWidget {
                   value: 'reminder',
                   child: Row(
                     children: [
-                      Icon(Icons.alarm_rounded, size: 18.w, color: Colors.orange.shade600),
+                      Icon(Icons.alarm_rounded,
+                          size: 18.w, color: Colors.orange.shade600),
                       SizedBox(width: 12.w),
-                      Text('تذكير', style: GoogleFonts.cairo(color: Colors.black87)),
+                      Text('تذكير',
+                          style: GoogleFonts.cairo(color: Colors.black87)),
                     ],
                   ),
                 ),
@@ -361,9 +363,11 @@ class TaskItem extends StatelessWidget {
                   value: 'delete',
                   child: Row(
                     children: [
-                      Icon(Icons.delete_rounded, size: 18.w, color: Colors.red.shade600),
+                      Icon(Icons.delete_rounded,
+                          size: 18.w, color: Colors.red.shade600),
                       SizedBox(width: 12.w),
-                      Text('حذف', style: GoogleFonts.cairo(color: Colors.red.shade600)),
+                      Text('حذف',
+                          style: GoogleFonts.cairo(color: Colors.red.shade600)),
                     ],
                   ),
                 ),
@@ -472,7 +476,8 @@ class TaskItem extends StatelessWidget {
             ),
             if (onReminderChanged != null)
               ListTile(
-                leading: Icon(Icons.alarm_rounded, color: Colors.orange.shade600),
+                leading:
+                    Icon(Icons.alarm_rounded, color: Colors.orange.shade600),
                 title: Text('تعديل التذكير', style: GoogleFonts.cairo()),
                 onTap: () {
                   Navigator.pop(context);
@@ -508,8 +513,10 @@ class TaskItem extends StatelessWidget {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
           backgroundColor: Color(0xFFFFFCF3),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-          title: Text('تعديل التذكير', style: GoogleFonts.cairo(color: Colors.black87)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+          title: Text('تعديل التذكير',
+              style: GoogleFonts.cairo(color: Colors.black87)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -543,17 +550,20 @@ class TaskItem extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('إلغاء', style: GoogleFonts.cairo(color: Colors.grey[600])),
+              child: Text('إلغاء',
+                  style: GoogleFonts.cairo(color: Colors.grey[600])),
             ),
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(context);
-                onReminderChanged!(hasReminder, hasReminder ? reminderTime : null);
+                onReminderChanged!(
+                    hasReminder, hasReminder ? reminderTime : null);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryColor,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.r)),
               ),
               child: Text('حفظ', style: GoogleFonts.cairo()),
             ),
@@ -568,8 +578,10 @@ class TaskItem extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Color(0xFFFFFCF3),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-        title: Text('تأكيد الحذف', style: GoogleFonts.cairo(color: Colors.black87)),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+        title: Text('تأكيد الحذف',
+            style: GoogleFonts.cairo(color: Colors.black87)),
         content: Text(
           'هل أنت متأكد من حذف هذه المهمة؟ لا يمكن التراجع عن هذا الإجراء.',
           style: GoogleFonts.cairo(color: Colors.grey[700]),
@@ -577,7 +589,8 @@ class TaskItem extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('إلغاء', style: GoogleFonts.cairo(color: Colors.grey[600])),
+            child: Text('إلغاء',
+                style: GoogleFonts.cairo(color: Colors.grey[600])),
           ),
           ElevatedButton(
             onPressed: () {
@@ -587,7 +600,8 @@ class TaskItem extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red.shade600,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r)),
             ),
             child: Text('حذف', style: GoogleFonts.cairo()),
           ),

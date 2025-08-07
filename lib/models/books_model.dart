@@ -8,7 +8,7 @@ class BooksModel {
   final String? duration;
   final String? pages;
   final int? id;
-  final String? content;
+  // final String? content;
   final int? categoryId;
   final bool? isPremium;
   final List<String>? keyPoints;
@@ -17,6 +17,7 @@ class BooksModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<HighlightOverview>? highlightOverviews;
+  final List<String>? contentParts;
 
   BooksModel({
     this.image,
@@ -28,7 +29,7 @@ class BooksModel {
     this.duration,
     this.pages,
     this.id,
-    this.content,
+    // this.content,
     this.categoryId,
     this.isPremium,
     this.keyPoints,
@@ -37,13 +38,14 @@ class BooksModel {
     this.createdAt,
     this.updatedAt,
     this.highlightOverviews,
+    this.contentParts,
   });
 
   factory BooksModel.fromJson(Map<String, dynamic> json) {
     return BooksModel(
       id: json['id'] as int?,
       title: json['title'] as String?,
-      content: json['content'] as String?,
+      // content: json['content'] as String?,
       image: json['cover'] as String?,
       categoryId: json['categoryId'] as int?,
       status: json['status'] as String?,
@@ -52,14 +54,30 @@ class BooksModel {
       author: json['author'] as String?,
       isPremium: json['isPremium'] as bool?,
       tags: (json['tags'] as List<dynamic>?)?.map((e) => e.toString()).toList(),
-      keyPoints: (json['keyPoints'] as List<dynamic>?)?.map((e) => e.toString()).toList(),
+      keyPoints: (json['keyPoints'] as List<dynamic>?)
+          ?.map((e) => e.toString())
+          .toList(),
       bookOverview: json['bookOverview'] as String?,
       aboutAuthor: json['aboutAuthor'] as String?,
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'] as String) : null,
-      updatedAt: json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'] as String) : null,
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'] as String)
+          : null,
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.tryParse(json['updatedAt'] as String)
+          : null,
       highlightOverviews: (json['highlightOverviews'] as List<dynamic>?)
           ?.map((e) => HighlightOverview.fromJson(e as Map<String, dynamic>))
           .toList(),
+      contentParts: json['contentParts'] == null
+          ? ["", ""]
+          : [
+              (json['contentParts'] as List<dynamic>).firstWhere(
+                  (element) => element['part'] == "before")['content'],
+              (json['contentParts'] as List).length > 1
+                  ? (json['contentParts'] as List<dynamic>).firstWhere(
+                      (element) => element['part'] == "after")['content']
+                  : "",
+            ],
     );
   }
 }

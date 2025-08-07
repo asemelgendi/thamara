@@ -1,2 +1,0 @@
-D:/FYP/Thamra/android/app/.cxx/RelWithDebInfo/1a2181d6/armeabi-v7a/CMakeFiles/edit_cache.dir
-D:/FYP/Thamra/android/app/.cxx/RelWithDebInfo/1a2181d6/armeabi-v7a/CMakeFiles/rebuild_cache.dir

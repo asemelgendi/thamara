@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -313,7 +315,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                             } else {}
                           } catch (e) {
-
+                            log("goooogle errrrrr");
+                            log(e.toString());
                             // OOPS - Show exception error
                             Get.snackbar(
                               'عذرًا',

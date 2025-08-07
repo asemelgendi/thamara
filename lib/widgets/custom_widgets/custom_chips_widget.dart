@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,7 +9,7 @@ import 'package:thamra/utils/app_colors.dart';
 class CustomChipsWidget extends StatelessWidget {
   final List<BookCategoryModel> genres;
   final String title;
-  final Function(int? categoryId)? onGenreTap;
+  final Function(int? categoryId, String categoryName)? onGenreTap;
 
   const CustomChipsWidget(
       {super.key,
@@ -47,58 +49,47 @@ class CustomChipsWidget extends StatelessWidget {
               )
             else
               ...genres.take(5).map((genre) =>
-                  _buildGenreChip(genre.categoryName ?? "", genre.id ?? 0)),
+                  _buildGenreChip(  genre)),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildGenreChip(String genre, int id) {
+  Widget _buildGenreChip(BookCategoryModel category) {
+    // Parse color from hex string, default to primaryColor if null or invalid
+    log("color: ${category.color}");
+    Color parseColor(String? hexColor) {
+      if (hexColor == null || hexColor.isEmpty) {
+        return AppColors.primaryColor;
+      }
 
+      try {
+        // Remove any # prefix
+        String hexCode = hexColor.startsWith('#') ? hexColor.substring(1) : hexColor;
 
+        // Pad with zeros if needed (for 3-digit or incomplete hex codes)
+        if (hexCode.length == 3) {
+          hexCode = hexCode.split('').map((c) => c + c).join();
+        } else if (hexCode.length < 6) {
+          hexCode = hexCode.padRight(6, '0');
+        }
 
-    Map<String, dynamic> _getGenreStyle(String name) {
-      switch (name.trim()) {
-        case 'ابن ثروتك':
-          return {
-            'color': const Color(0xFFD4A017),
-            'image': 'assets/categoryImgs/Build Your Wealth.png',
-          };
-        case 'طور نفسك':
-          return {
-            'color': const Color(0xFF2C5F2D),
-            'image': 'assets/categoryImgs/Self-Improvement.png',
-          };
-        case 'سيطر على حياتك':
-          return {
-            'color': const Color(0xFFC75C2C),
-            'image': 'assets/categoryImgs/Control Your Life.png',
-          };
-        case 'عزّز علاقاتك وتواصلك':
-          return {
-            'color': const Color(0xFFA6545D),
-            'image': 'assets/categoryImgs/Relationships and Parenting.png',
-          };
-        case 'طوّر مهاراتك المهنية':
-          return {
-            'color': const Color(0xFF486581),
-            'image': 'assets/categoryImgs/Career.png',
-          };
-        default:
-          return {
-            'color': AppColors.primaryColor,
-            'image': null,
-          };
+        // Ensure we only take valid hex characters
+        hexCode = hexCode.replaceAll(RegExp(r'[^0-9a-fA-F]'), '0');
+        hexCode = hexCode.padRight(6, '0').substring(0, 6);
+
+        return Color(int.parse('0xFF$hexCode'));
+      } catch (e) {
+        return AppColors.primaryColor;
       }
     }
-
-    final style = _getGenreStyle(genre);
 
     return GestureDetector(
       onTap: () {
         if (onGenreTap != null) {
-          onGenreTap!(id);
+
+          onGenreTap!(category.id, category.categoryName!);
         }
       },
       child: AnimatedContainer(
@@ -107,7 +98,7 @@ class CustomChipsWidget extends StatelessWidget {
         width: 100.w,
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
         decoration: BoxDecoration(
-          color: style['color'],
+          color: parseColor(category.color),
           borderRadius: BorderRadius.circular(16.r),
           boxShadow: [
             BoxShadow(
@@ -120,7 +111,7 @@ class CustomChipsWidget extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (style['image'] != null)
+            if (category.icon != null)
               Container(
                 width: 46.w,
                 height: 46.h,
@@ -129,14 +120,35 @@ class CustomChipsWidget extends StatelessWidget {
                   color: Colors.white.withOpacity(0.2),
                 ),
                 padding: EdgeInsets.all(1.w),
-                child: Image.asset(
-                  style['image'],
-                  fit: BoxFit.contain,
+                child: ClipOval(
+                  child: Image.network(
+                    category.icon!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Icon(
+                      Icons.category,
+                      color: Colors.white,
+                      size: 24.w,
+                    ),
+                  ),
+                ),
+              )
+            else
+              Container(
+                width: 46.w,
+                height: 46.h,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withOpacity(0.2),
+                ),
+                child: Icon(
+                  Icons.category,
+                  color: Colors.white,
+                  size: 24.w,
                 ),
               ),
             SizedBox(height: 8.h),
             Text(
-              genre,
+              category.categoryName ?? 'Category',
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -149,8 +161,6 @@ class CustomChipsWidget extends StatelessWidget {
           ],
         ),
       ),
-    )
-    ;
+    );
   }
-
 }

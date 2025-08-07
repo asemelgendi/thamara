@@ -129,7 +129,6 @@ class HomeController extends GetxController {
 
   // Get user's todo logs
 
-
   // Create a new todo log
   Future<bool> createTodoLog({
     required int todoId,
@@ -241,11 +240,11 @@ class HomeController extends GetxController {
 
       final response = await http.get(Uri.parse(
           '${AppConstants.baseUrl}/api/v2/books/category/specific/education-leadership-books?page=1'));
-
+      log("res status co: ${response.statusCode}");
       if (response.statusCode == 200) {
         var jsonResponse = jsonDecode(response.body);
         var data = jsonResponse['data'];
-
+        log("res: $data");
         if (data != null) {
           // Update cat1Books
           if (data['cat1Books'] != null) {
@@ -413,7 +412,6 @@ class HomeController extends GetxController {
     try {
       var response = await http.get(Uri.parse(
           '${AppConstants.baseUrl}/api/v2/books/item/search?page=$currentPageFreeSummaries&userId=${Get.find<UserController>().user.value.id}'));
-
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
         List<BooksModel> fetchedBooks =
@@ -429,6 +427,7 @@ class HomeController extends GetxController {
         }
       }
     } catch (e) {
+      log("fetch free book error ${e}");
     } finally {
       isLoadingFreeSummaries.value = false; // Reset loading state
     }
@@ -657,6 +656,7 @@ class HomeController extends GetxController {
               .map((todo) => TodoModel.fromJson(todo))
               .toList()
               .cast<TodoModel>();
+          todos.sort((a, b) => a.step?.compareTo(b.step ?? 0) ?? 0);
           bookTodos.assignAll(todos);
         } else {
           bookTodos.clear();
@@ -751,7 +751,6 @@ class HomeController extends GetxController {
     }
   }
 
-
   Rx<TodoModel?> selectedTodo = Rx<TodoModel?>(null);
 
   // Modified addTodoLog method
@@ -760,7 +759,7 @@ class HomeController extends GetxController {
 
     // Basic validation
     if (selectedDate.value.isEmpty) {
-      Get.snackbar('Error', 'Please select a date');
+      Get.snackbar('Error'.tr, 'Please select a date'.tr);
       return;
     }
 
@@ -793,7 +792,8 @@ class HomeController extends GetxController {
         if (responseBody.containsKey('error')) {
           final errorMessage = responseBody['error'];
 
-          if (errorMessage.contains('تم تسجيل هذا المهام مسبقًا في هذا التاريخ')) {
+          if (errorMessage
+              .contains('تم تسجيل هذا المهام مسبقًا في هذا التاريخ')) {
             Get.snackbar(
               'Error'.tr,
               'This task is already registered for the selected date'.tr,
@@ -849,11 +849,11 @@ class HomeController extends GetxController {
     }
   }
 
-  void _showSuccessAndReset( [ int? bookId]) async {
+  void _showSuccessAndReset([int? bookId]) async {
     Get.back(); // Close dialog
     Get.snackbar(
-      'Success',
-      'Todo log added successfully',
+      'Success'.tr,
+      'Todo log added successfully'.tr,
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: Colors.green,
       colorText: Colors.white,
@@ -885,7 +885,8 @@ class HomeController extends GetxController {
       },
     );
     if (picked != null) {
-      selectedDate.value = "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
+      selectedDate.value =
+          "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
     }
   }
 
@@ -905,9 +906,8 @@ class HomeController extends GetxController {
       },
     );
     if (picked != null) {
-      reminderTime.value = "${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}";
+      reminderTime.value =
+          "${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}";
     }
   }
-
-
 }

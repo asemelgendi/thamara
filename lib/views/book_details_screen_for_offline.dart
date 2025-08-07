@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -31,21 +32,26 @@ class BookDetailsScreenForOffline extends StatefulWidget {
 class _BookDetailsScreenForOfflineState
     extends State<BookDetailsScreenForOffline> {
   final TextEditingController textController = TextEditingController();
-  final RxList<String> pages = <String>[].obs;
+  final RxList<String> pagesBefore = <String>[].obs;
+  final RxList<String> pagesAfter = <String>[].obs;
 
   @override
   void initState() {
     super.initState();
+    pagesBefore.value = HelperFunctions.paginateText(
+      widget.booksModel.contentParts?[0] ?? 'No Content',
+      context,
+    );
+    pagesAfter.value = HelperFunctions.paginateText(
+      widget.booksModel.contentParts?[1] ?? 'No Content',
+      context,
+    );
+
+    log('cont ${widget.booksModel.contentParts?[0]}');
   }
 
   @override
   Widget build(BuildContext context) {
-    pages.value = HelperFunctions.paginateText(
-      widget.booksModel.content ?? 'No Content',
-      context,
-    );
-
-
     return Scaffold(
       backgroundColor: AppColors.screenBackgroundColor,
       body: SingleChildScrollView(
@@ -127,12 +133,12 @@ class _BookDetailsScreenForOfflineState
                             height: 45.h,
                             text: 'start_reading'.tr,
                             onPressed: () {
-
                               Get.to(
                                 () => ReadingScreen(
                                   book: widget.booksModel,
                                   // pages: pages.value,
-                                  pages: pages,
+                                  pagesBefore: pagesBefore,
+                                  pagesAfter: pagesAfter,
                                   bundleId: widget.bundleId ?? 0,
                                   isFromOffline: true,
                                   nextBookId: widget.nextBook?.id,
@@ -225,7 +231,8 @@ class _BookDetailsScreenForOfflineState
                                 SizedBox(width: 4.w),
                                 Obx(
                                   () => Text(
-                                    pages.length.toString(),
+                                    (pagesBefore.length + pagesAfter.length)
+                                        .toString(),
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       color: AppColors.bnvInactiveColor,

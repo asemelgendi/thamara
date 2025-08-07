@@ -4,7 +4,7 @@ import '../../domain/entities/routine.dart';
 import '../../domain/usecases/delete_task_usecase.dart';
 import '../../domain/usecases/get_tasks.dart';
 import '../../domain/usecases/update_task.dart';
- import '../../domain/usecases/get_routines.dart';
+import '../../domain/usecases/get_routines.dart';
 import '../../domain/usecases/complete_routine.dart';
 import 'task_state.dart';
 
@@ -19,12 +19,12 @@ class TaskCubit extends Cubit<TaskState> {
   List<Routine> _currentRoutines = [];
 
   TaskCubit(
-      this._getTasks,
-      this._updateTask,
-      this._deleteTask,
-      this._getRoutines,
-      this._completeRoutine,
-      ) : super(TaskInitial());
+    this._getTasks,
+    this._updateTask,
+    this._deleteTask,
+    this._getRoutines,
+    this._completeRoutine,
+  ) : super(TaskInitial());
 
   // Getters for current state
   List<Task> get currentTasks => List.unmodifiable(_currentTasks);
@@ -32,17 +32,12 @@ class TaskCubit extends Cubit<TaskState> {
   Future<void> updateTaskWithData(Task task, Map<String, dynamic> data) async {
     await _updateTaskWithData(task, data);
   }
+
   /// Load all tasks and routines
   Future<void> loadAll() async {
     emit(TaskLoading());
     try {
-      final results = await Future.wait([
-        _getTasks(),
-        _getRoutines(),
-      ]);
-
-      _currentTasks = List.from(results[0] as List<Task>);
-      _currentRoutines = List.from(results[1] as List<Routine>);
+      _currentTasks = await _getTasks();
 
       emit(TaskLoaded(tasks: _currentTasks, routines: _currentRoutines));
     } catch (e) {
@@ -53,13 +48,7 @@ class TaskCubit extends Cubit<TaskState> {
   /// Refresh data without showing loading state
   Future<void> refreshData() async {
     try {
-      final results = await Future.wait([
-        _getTasks(),
-        _getRoutines(),
-      ]);
-
-      _currentTasks = List.from(results[0] as List<Task>);
-      _currentRoutines = List.from(results[1] as List<Routine>);
+      _currentTasks = await _getTasks();
 
       emit(TaskLoaded(tasks: _currentTasks, routines: _currentRoutines));
     } catch (e) {
@@ -79,7 +68,8 @@ class TaskCubit extends Cubit<TaskState> {
   }
 
   /// Update task reminder
-  Future<void> updateTaskReminder(Task task, bool hasReminder, [String? reminderTime]) async {
+  Future<void> updateTaskReminder(Task task, bool hasReminder,
+      [String? reminderTime]) async {
     final data = <String, dynamic>{
       'reminder': hasReminder,
     };
@@ -107,7 +97,6 @@ class TaskCubit extends Cubit<TaskState> {
   /// Complete a routine
   Future<void> completeRoutineTask(Routine routine) async {
     try {
-      await _completeRoutine(routine.id);
       // Refresh data to get updated routine status
       await refreshData();
     } catch (e) {
@@ -126,7 +115,9 @@ class TaskCubit extends Cubit<TaskState> {
     final task = _currentTasks.removeAt(oldIndex);
     _currentTasks.insert(newIndex, task);
 
-    emit(TaskLoaded(tasks: List.from(_currentTasks), routines: List.from(_currentRoutines)));
+    emit(TaskLoaded(
+        tasks: List.from(_currentTasks),
+        routines: List.from(_currentRoutines)));
   }
 
   /// Reorder routines
@@ -140,7 +131,9 @@ class TaskCubit extends Cubit<TaskState> {
     final routine = _currentRoutines.removeAt(oldIndex);
     _currentRoutines.insert(newIndex, routine);
 
-    emit(TaskLoaded(tasks: List.from(_currentTasks), routines: List.from(_currentRoutines)));
+    emit(TaskLoaded(
+        tasks: List.from(_currentTasks),
+        routines: List.from(_currentRoutines)));
   }
 
   /// Filter tasks by status
@@ -165,7 +158,8 @@ class TaskCubit extends Cubit<TaskState> {
   /// Get tasks due today
   List<Task> getTasksDueToday() {
     final today = DateTime.now();
-    final todayString = '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+    final todayString =
+        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
 
     return _currentTasks.where((task) {
       if (task.dueDate!.isEmpty) return false;
@@ -214,7 +208,6 @@ class TaskCubit extends Cubit<TaskState> {
       // Only status, date, reminder, and reminderTime can be updated
 
       await _updateTask(task.id, apiData);
-
     } catch (e) {
       // Revert optimistic update on API failure
       await refreshData();

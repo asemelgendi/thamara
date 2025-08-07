@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:thamra/utils/app_constants.dart';
@@ -11,6 +12,7 @@ class SettingsController extends GetxController {
   var notificationsEnabled = true.obs;
 
   void toggleDarkMode(bool value) => isDarkMode.value = value;
+
   void toggleNotifications(bool value) async {
     if (value) {
       // Check permission before enabling
@@ -25,13 +27,16 @@ class SettingsController extends GetxController {
           return;
         }
       }
-
+      final t=await FirebaseMessaging.instance.getToken();
+      log(" here fcm ${t}");
       // Subscribe to FCM topic
-      await FirebaseMessagingService.instance().subscribeToTopic(AppConstants.notificationTopic);
+      await FirebaseMessagingService.instance().subscribeToTopic(
+          AppConstants.notificationTopic);
       log("Notifications enabled");
     } else {
       // Unsubscribe from FCM topic
-      await FirebaseMessagingService.instance().unsubscribeFromTopic(AppConstants.notificationTopic);
+      await FirebaseMessagingService.instance().unsubscribeFromTopic(
+          AppConstants.notificationTopic);
       log("Notifications disabled");
 
       // Optional: inform user how to disable from system settings

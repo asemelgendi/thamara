@@ -15,26 +15,25 @@ import '../views/Home/nav_bar_screen.dart';
 import 'navigation_controller.dart';
 
 class PaymentController extends GetxController {
-var isSwitched = false.obs;
-RxBool isOtpLoading = false.obs;
-RxInt remainingTime = 30.obs;
-Timer? _otpTimer;
+  var isSwitched = false.obs;
+  RxBool isOtpLoading = false.obs;
+  RxInt remainingTime = 30.obs;
+  Timer? _otpTimer;
 
   void toggleSwitch(bool value) {
     isSwitched.value = value;
   }
+
   var isPlaying = false.obs;
 
   void togglePlayPause() {
     isPlaying.toggle();
   }
 
-
-
   Rx<Map<String, dynamic>?> paymentIntent = Rx<Map<String, dynamic>?>(null);
   var isLoading = false.obs;
   Rx<Subscription?> subscription = Rx<Subscription?>(null);
-RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
+  RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
   final UserController userController = Get.find();
   Future<bool> makePayment(String amount) async {
     try {
@@ -56,7 +55,8 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
       String paymentIntentId = paymentIntent.value!['id'];
       var detailedPaymentData = await retrievePaymentData(paymentIntentId);
 
-      bool success = await createPaymentBackend(detailedPaymentData, paymentIntentId);
+      bool success =
+          await createPaymentBackend(detailedPaymentData, paymentIntentId);
       isLoading.value = false;
       Get.back();
       Get.snackbar(
@@ -68,7 +68,6 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
       );
       return success;
     } catch (err) {
-
       // OOPS: Payment was not successful
       Get.snackbar(
         'عذرًا',
@@ -90,11 +89,10 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
       await Stripe.instance.presentPaymentSheet();
       isLoading.value = false;
     } on StripeException catch (e) {
-
       isLoading.value = false;
       throw Exception('Payment failed: $e');
     } catch (e) {
-       isLoading.value = false;
+      isLoading.value = false;
       throw Exception('Payment failed: $e');
     } finally {
       isLoading.value = false;
@@ -135,7 +133,7 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
-     } finally {
+    } finally {
       isLoading.value = false;
     }
   }
@@ -160,10 +158,10 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
         body: body,
       );
 
-       isLoading.value = false;
+      isLoading.value = false;
       return json.decode(response.body);
     } catch (err) {
-       isLoading.value = false;
+      isLoading.value = false;
       throw Exception(err.toString());
     } finally {
       isLoading.value = false;
@@ -180,9 +178,9 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
           'Authorization': 'Bearer ${dotenv.env['STRIPE_SECRET_KEY']}',
         },
       );
-       return json.decode(response.body);
+      return json.decode(response.body);
     } catch (err) {
-       throw Exception('Failed to retrieve payment data: $err');
+      throw Exception('Failed to retrieve payment data: $err');
     } finally {
       isLoading.value = false;
     }
@@ -198,7 +196,6 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
         'paymentId': paymentIntentId,
       });
 
-
       const url = '${AppConstants.baseUrl}/api/v2/subscriptions/create';
       final response = await http.post(
         Uri.parse(url),
@@ -209,11 +206,8 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
         body: body,
       );
 
-
-
       if (response.statusCode == 201 || response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
-
 
         // Get.dialog(
         //   TransactionSuccessDialog(
@@ -251,266 +245,276 @@ RxList<Map<String, dynamic>> paymentHistory = <Map<String, dynamic>>[].obs;
       isLoading.value = false;
     }
   }
-Future<void> pauseSubscription() async {
-  try {
-    isLoading.value = true;
 
-    final response = await http.put(
-      Uri.parse('${AppConstants.baseUrl}/api/v2/userSubscription/status/pause'),
-      headers: {
-        'Authorization': 'Bearer ${userController.token}',
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'userId': userController.user.value.id,
-      }),
-    );
+  Future<void> pauseSubscription() async {
+    try {
+      isLoading.value = true;
 
-
-    final responseData = jsonDecode(response.body);
-
-    if (response.statusCode == 200 && responseData['status'] == true) {
-      // Success: Subscription paused successfully
-      Get.snackbar(
-        'نجاح',
-        'تم إيقاف الاشتراك مؤقتًا بنجاح.',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
+      final response = await http.put(
+        Uri.parse(
+            '${AppConstants.baseUrl}/api/v2/userSubscription/status/pause'),
+        headers: {
+          'Authorization': 'Bearer ${userController.token}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'userId': userController.user.value.id,
+        }),
       );
 
-      userController.user.update((val) {
-        val?.isSubscribed = false;
-      });
-      LocalStorageService.saveUserToPrefs(userController.user.value);
+      final responseData = jsonDecode(response.body);
 
-
-      Get.offAll(()=>BottomNavBarScreen());
-      /*Get.offAll(() {
-        final navController = Get.isRegistered<NavigationController>()
-            ? Get.find<NavigationController>()
-            : Get.put(NavigationController());
-
-        navController.setIndex(3);
-        return BottomNavBarScreen();
-      });*/
-
-    } else {
-      Get.snackbar(
-        'خطأ',
-        responseData['message'] ?? 'فشل إيقاف الاشتراك مؤقتًا.',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-
-    }
-  } catch (e) {
-// Error: An unexpected error occurred
-    Get.snackbar(
-      'خطأ',
-      'حدث خطأ غير متوقع.',
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-    );
-  } finally {
-    isLoading.value = false;
-  }
-}
-Future<void> resumeSubscription() async {
-  try {
-    isLoading.value = true;
-
-    final response = await http.put(
-      Uri.parse('${AppConstants.baseUrl}/api/v2/userSubscription/status/start'),
-      headers: {
-        'Authorization': 'Bearer ${userController.token}',
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'userId': userController.user.value.id,
-      }),
-    );
-
-     final responseData = jsonDecode(response.body);
-
-    if (response.statusCode == 200 && responseData['status'] == true) {
-      // Success: Subscription resumed successfully
-      Get.snackbar(
-        'نجاح',
-        'تم استئناف الاشتراك بنجاح.',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-      );
-
-      userController.user.update((val) {
-        val?.isSubscribed = true;
-      });
-      LocalStorageService.saveUserToPrefs(userController.user.value);
-      /*Get.offAll(() {
-        final navController = Get.isRegistered<NavigationController>()
-            ? Get.find<NavigationController>()
-            : Get.put(NavigationController());
-
-        navController.setIndex(3);
-        return BottomNavBarScreen();
-      });*/
-
-      Get.offAll(()=>BottomNavBarScreen());
-    } else {
-      // Error: responseData['message'] ?? 'Resume failed'
-      Get.snackbar(
-        'خطأ',
-        responseData['message'] ?? 'فشل في استئناف الاشتراك.',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-    }
-  } catch (e) {
-    // Error: An unexpected error occurred
-    Get.snackbar(
-      'خطأ',
-      'حدث خطأ غير متوقع.',
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-    );
-  } finally {
-    isLoading.value = false;
-  }
-}
-
-Future<void> stopSubscription() async {
-  try {
-    isLoading.value = true;
-
-    final response = await http.put(
-      Uri.parse('${AppConstants.baseUrl}/api/v2/userSubscription/status/stop'),
-      headers: {
-        'Authorization': 'Bearer ${userController.token}',
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'userId': userController.user.value.id,
-      }),
-    );
-
-     final responseData = jsonDecode(response.body);
-
-    if (response.statusCode == 200 && responseData['status'] == true) {
-      Get.snackbar(
-        'نجاح',
-        'تم إلغاء الاشتراك بنجاح.',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-      );
-
-      userController.user.update((val) {
-        val?.isSubscribed = false;
-      });
-      LocalStorageService.saveUserToPrefs(userController.user.value);
-
-      /*Get.offAll(() {
-        final navController = Get.isRegistered<NavigationController>()
-            ? Get.find<NavigationController>()
-            : Get.put(NavigationController());
-
-        navController.setIndex(3);
-        return BottomNavBarScreen();
-      });*/
-
-      Get.offAll(()=>BottomNavBarScreen());
-
-    } else {
-      // Error: responseData['message'] ?? 'Cancellation failed'
-      Get.snackbar(
-        'خطأ',
-        responseData['message'] ?? 'فشل في إلغاء الاشتراك.',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-    }
-  } catch (e) {
-    Get.snackbar(
-      'خطأ',
-      'حدث خطأ غير متوقع.',
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-    );
-  } finally {
-    isLoading.value = false;
-  }
-}
-
-Future<void> fetchPaymentHistory() async {
-  try {
-    isLoading.value = true;
-    final url = '${AppConstants.baseUrl}/api/v2/user/paymentHistory?userId=${userController.user.value.id}';
-
-  //  final url = '${AppConstants.baseUrl}/api/v2/user/paymentHistory?userId=1';
-    final response = await http.get(
-      Uri.parse(url),
-      headers: {
-        'Authorization': 'Bearer ${userController.token}',
-        'Content-Type': 'application/json',
-      },
-    );
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      paymentHistory.value = List<Map<String, dynamic>>.from(data['data']);
-    } else {
-      Get.snackbar(
-        'خطأ',
-        'فشل في جلب سجل الدفعات.',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-
-    }
-  } catch (e) {
-    // Error: e.toString()
-    Get.snackbar(
-      'خطأ',
-      e.toString(),
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-    );
-  } finally {
-    isLoading.value = false;
-  }
-}
-
-
-Future<bool> sendOtp(String email) async {
-  try {
-    isOtpLoading.value = true;
-    final response = await http.post(
-      Uri.parse('${AppConstants.baseUrl}/api/v2/otp/sendOtp'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email}),
-    );
-
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      final data = jsonDecode(response.body);
-      if (data['status'] == true) {
+      if (response.statusCode == 200 && responseData['status'] == true) {
+        // Success: Subscription paused successfully
         Get.snackbar(
           'نجاح',
-          'تم إرسال رمز التحقق إلى بريدك الإلكتروني.',
+          'تم إيقاف الاشتراك مؤقتًا بنجاح.',
           snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.green,
           colorText: Colors.white,
         );
-        return true;
+
+        userController.user.update((val) {
+          val?.isSubscribed = false;
+        });
+        LocalStorageService.saveUserToPrefs(userController.user.value);
+
+        Get.offAll(() => BottomNavBarScreen());
+        /*Get.offAll(() {
+        final navController = Get.isRegistered<NavigationController>()
+            ? Get.find<NavigationController>()
+            : Get.put(NavigationController());
+
+        navController.setIndex(3);
+        return BottomNavBarScreen();
+      });*/
       } else {
+        Get.snackbar(
+          'خطأ',
+          responseData['message'] ?? 'فشل إيقاف الاشتراك مؤقتًا.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+// Error: An unexpected error occurred
+      Get.snackbar(
+        'خطأ',
+        'حدث خطأ غير متوقع.',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> resumeSubscription() async {
+    try {
+      isLoading.value = true;
+
+      final response = await http.put(
+        Uri.parse(
+            '${AppConstants.baseUrl}/api/v2/userSubscription/status/start'),
+        headers: {
+          'Authorization': 'Bearer ${userController.token}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'userId': userController.user.value.id,
+        }),
+      );
+
+      final responseData = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && responseData['status'] == true) {
+        // Success: Subscription resumed successfully
+        Get.snackbar(
+          'نجاح',
+          'تم استئناف الاشتراك بنجاح.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+
+        userController.user.update((val) {
+          val?.isSubscribed = true;
+        });
+        LocalStorageService.saveUserToPrefs(userController.user.value);
+        /*Get.offAll(() {
+        final navController = Get.isRegistered<NavigationController>()
+            ? Get.find<NavigationController>()
+            : Get.put(NavigationController());
+
+        navController.setIndex(3);
+        return BottomNavBarScreen();
+      });*/
+
+        Get.offAll(() => BottomNavBarScreen());
+      } else {
+        // Error: responseData['message'] ?? 'Resume failed'
+        Get.snackbar(
+          'خطأ',
+          responseData['message'] ?? 'فشل في استئناف الاشتراك.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      // Error: An unexpected error occurred
+      Get.snackbar(
+        'خطأ',
+        'حدث خطأ غير متوقع.',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> stopSubscription() async {
+    try {
+      isLoading.value = true;
+
+      final response = await http.put(
+        Uri.parse(
+            '${AppConstants.baseUrl}/api/v2/userSubscription/status/stop'),
+        headers: {
+          'Authorization': 'Bearer ${userController.token}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'userId': userController.user.value.id,
+        }),
+      );
+
+      final responseData = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && responseData['status'] == true) {
+        Get.snackbar(
+          'نجاح',
+          'تم إلغاء الاشتراك بنجاح.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+
+        userController.user.update((val) {
+          val?.isSubscribed = false;
+        });
+        LocalStorageService.saveUserToPrefs(userController.user.value);
+
+        /*Get.offAll(() {
+        final navController = Get.isRegistered<NavigationController>()
+            ? Get.find<NavigationController>()
+            : Get.put(NavigationController());
+
+        navController.setIndex(3);
+        return BottomNavBarScreen();
+      });*/
+
+        Get.offAll(() => BottomNavBarScreen());
+      } else {
+        // Error: responseData['message'] ?? 'Cancellation failed'
+        Get.snackbar(
+          'خطأ',
+          responseData['message'] ?? 'فشل في إلغاء الاشتراك.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'خطأ',
+        'حدث خطأ غير متوقع.',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> fetchPaymentHistory() async {
+    try {
+      isLoading.value = true;
+      final url =
+          '${AppConstants.baseUrl}/api/v2/user/paymentHistory?userId=${userController.user.value.id}';
+
+      //  final url = '${AppConstants.baseUrl}/api/v2/user/paymentHistory?userId=1';
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {
+          'Authorization': 'Bearer ${userController.token}',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        paymentHistory.value = List<Map<String, dynamic>>.from(data['data']);
+      } else {
+        Get.snackbar(
+          'خطأ',
+          'فشل في جلب سجل الدفعات.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      // Error: e.toString()
+      Get.snackbar(
+        'خطأ',
+        e.toString(),
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<bool> sendOtp(String email) async {
+    try {
+      isOtpLoading.value = true;
+      final response = await http.post(
+        Uri.parse('${AppConstants.baseUrl}/api/v2/otp/sendOtp'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email}),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = jsonDecode(response.body);
+        if (data['status'] == true) {
+          Get.snackbar(
+            'نجاح',
+            'تم إرسال رمز التحقق إلى بريدك الإلكتروني.',
+            snackPosition: SnackPosition.TOP,
+            backgroundColor: Colors.green,
+            colorText: Colors.white,
+          );
+          return true;
+        } else {
+          Get.snackbar(
+            'خطأ',
+            data['message'] ?? 'فشل في إرسال رمز التحقق.',
+            snackPosition: SnackPosition.TOP,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+          return false;
+        }
+      } else {
+        final data = jsonDecode(response.body);
         Get.snackbar(
           'خطأ',
           data['message'] ?? 'فشل في إرسال رمز التحقق.',
@@ -520,53 +524,52 @@ Future<bool> sendOtp(String email) async {
         );
         return false;
       }
-    } else {
-      final data = jsonDecode(response.body);
+    } catch (e) {
       Get.snackbar(
         'خطأ',
-        data['message'] ?? 'فشل في إرسال رمز التحقق.',
+        'حدث خطأ. الرجاء المحاولة مرة أخرى.',
         snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
       return false;
+    } finally {
+      isOtpLoading.value = false;
     }
-  } catch (e) {
-    Get.snackbar(
-      'خطأ',
-      'حدث خطأ. الرجاء المحاولة مرة أخرى.',
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-    );
-    return false;
-  } finally {
-    isOtpLoading.value = false;
   }
-}
 
-Future<bool> verifyOtp(String email, String otp) async {
-  try {
-    isOtpLoading.value = true;
-    final response = await http.post(
-      Uri.parse('${AppConstants.baseUrl}/api/v2/otp/verifyOtp'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'otp': otp}),
-    );
+  Future<bool> verifyOtp(String email, String otp) async {
+    try {
+      isOtpLoading.value = true;
+      final response = await http.post(
+        Uri.parse('${AppConstants.baseUrl}/api/v2/otp/verifyOtp'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email, 'otp': otp}),
+      );
 
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      if (data['status'] == true) {
-        Get.snackbar(
-          'نجاح',
-          'تم التحقق من رمز التحقق بنجاح.',
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
-        );
-        return true;
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['status'] == true) {
+          Get.snackbar(
+            'نجاح',
+            'تم التحقق من رمز التحقق بنجاح.',
+            snackPosition: SnackPosition.TOP,
+            backgroundColor: Colors.green,
+            colorText: Colors.white,
+          );
+          return true;
+        } else {
+          Get.snackbar(
+            'خطأ',
+            data['message'] ?? 'فشل في التحقق من رمز التحقق.',
+            snackPosition: SnackPosition.TOP,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+          return false;
+        }
       } else {
+        final data = jsonDecode(response.body);
         Get.snackbar(
           'خطأ',
           data['message'] ?? 'فشل في التحقق من رمز التحقق.',
@@ -576,50 +579,37 @@ Future<bool> verifyOtp(String email, String otp) async {
         );
         return false;
       }
-    } else {
-      final data = jsonDecode(response.body);
+    } catch (e) {
       Get.snackbar(
         'خطأ',
-        data['message'] ?? 'فشل في التحقق من رمز التحقق.',
+        'حدث خطأ: $e',
         snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
       return false;
+    } finally {
+      isOtpLoading.value = false;
     }
-  } catch (e) {
-    Get.snackbar(
-      'خطأ',
-      'حدث خطأ: $e',
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-    );
-    return false;
-  } finally {
-    isOtpLoading.value = false;
   }
-}
 
-void startOtpTimer() {
-  _otpTimer?.cancel();
-  remainingTime.value = 30;
-  _otpTimer = Timer.periodic(Duration(seconds: 1), (timer) {
-    if (remainingTime.value > 0) {
-      remainingTime.value--;
-    } else {
-      timer.cancel();
-    }
-  });
-}
-
-Future<void> resendOtp(String email) async {
-  final res = await sendOtp(email);
-  if (res) {
+  void startOtpTimer() {
+    _otpTimer?.cancel();
     remainingTime.value = 30;
-    startOtpTimer();
+    _otpTimer = Timer.periodic(Duration(seconds: 1), (timer) {
+      if (remainingTime.value > 0) {
+        remainingTime.value--;
+      } else {
+        timer.cancel();
+      }
+    });
   }
- }
 
-
+  Future<void> resendOtp(String email) async {
+    final res = await sendOtp(email);
+    if (res) {
+      remainingTime.value = 30;
+      startOtpTimer();
+    }
+  }
 }

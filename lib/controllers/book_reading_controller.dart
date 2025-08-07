@@ -22,7 +22,8 @@ class BookReadingController extends GetxController {
   var currentPage = 1.obs;
   var textSize = 16.0.obs;
   var bookTitle = "".obs;
-  var pages = <String>[].obs;
+  var pagesBefore = <String>[].obs;
+  var pagesAfter = <String>[].obs;
   RxBool isDarkMode = false.obs;
 
   RxBool highlightText = false.obs;
@@ -57,13 +58,15 @@ class BookReadingController extends GetxController {
 
   BookReadingController({
     required String title,
-    required List<String> content,
+    required List<String> contentBefore,
+    required List<String> contentAfter,
     required int pageNumber,
     required this.bookId,
   }) {
     bookTitle.value = title;
     currentPage.value = pageNumber;
-    pages.assignAll(content);
+    pagesBefore.assignAll(contentBefore);
+    pagesAfter.assignAll(contentAfter);
 
     // Load cached highlights for this book if they exist.
     // if (_localHighlightsCache.containsKey(bookId)) {
@@ -85,8 +88,6 @@ class BookReadingController extends GetxController {
   // }
   bool checkIfHighlighted(int start, int end) {
     return localIntervals.any((v) => v.start == start && v.end == end);
-
-
   }
 
   bool isHighlighted(int start, int end) {
@@ -105,8 +106,6 @@ class BookReadingController extends GetxController {
     _localHighlightsCache.clear();
     _localIntervalsCache.clear();
     _loadedHighlights.clear();
-
-
   }
 
   // Check if highlights have been loaded for a specific book
@@ -129,7 +128,6 @@ class BookReadingController extends GetxController {
     try {
       final userId = Get.find<UserController>().user.value.id;
 
-
       // Create a temporary highlight.
       final newHighlight = HighlightOverview(
         id: DateTime.now().millisecondsSinceEpoch, // Temporary id.
@@ -147,9 +145,7 @@ class BookReadingController extends GetxController {
 
       // Add to the local list.
       localHighlights.add(newHighlight);
-      for (int i = 0; i < localHighlights.length; i++) {
-
-      }
+      for (int i = 0; i < localHighlights.length; i++) {}
 
       // Also update the static cache.
       if (_localHighlightsCache.containsKey(bookId)) {
@@ -157,8 +153,6 @@ class BookReadingController extends GetxController {
       } else {
         _localHighlightsCache[bookId] = [newHighlight];
       }
-
-
 
       localIntervals.add(Interval(startIndex, endIndex));
       _localIntervalsCache[bookId]!.add(Interval(startIndex, endIndex));
@@ -177,17 +171,11 @@ class BookReadingController extends GetxController {
         }),
       );
 
-
-
       if (response.statusCode == 200 || response.statusCode == 201) {
-
-
         final data = jsonDecode(response.body);
         // Optionally update the highlight with API info.
       }
-    } catch (e) {
-
-    }
+    } catch (e) {}
   }
 
   Future<void> deleteHighlightOverview({
@@ -197,8 +185,6 @@ class BookReadingController extends GetxController {
     required int startIndex,
     required int endIndex,
   }) async {
-
-
     try {
       final userId = Get.find<UserController>().user.value.id;
       final deleteHighlight = HighlightOverview(
@@ -213,7 +199,6 @@ class BookReadingController extends GetxController {
 
       // _updateTime = DateTime.now().millisecondsSinceEpoch;
 
-
       localHighlights.removeWhere((value) {
         return (value.bookId == deleteHighlight.bookId &&
             value.startIndex == deleteHighlight.startIndex &&
@@ -223,9 +208,7 @@ class BookReadingController extends GetxController {
             value.summary == deleteHighlight.summary);
       });
 
-
       localIntervals.removeWhere((value) {
-
         return (value.start == deleteHighlight.startIndex &&
             value.end == deleteHighlight.endIndex);
       });
@@ -242,12 +225,10 @@ class BookReadingController extends GetxController {
         });
       }
 
-
       if (_localIntervalsCache.containsKey(bookId)
           // && interval.length == 1
           ) {
         _localIntervalsCache[bookId]!.removeWhere((value) {
-
           return (value.start == startIndex && value.end == endIndex);
         });
       }
@@ -256,9 +237,6 @@ class BookReadingController extends GetxController {
       //     return (value.start == startIndex && value.end == endIndex);
       //   });
       // }
-
-
-
 
       final response = await http.delete(
         Uri.parse('${AppConstants.baseUrl}/api/v2/highlightedOverviews'),
@@ -273,18 +251,11 @@ class BookReadingController extends GetxController {
         }),
       );
 
-
       if (response.statusCode == 200 || response.statusCode == 201) {
-
-
         // final data = jsonDecode(response.body);
         // Optionally update the highlight with API info.
       }
-    } catch (e) {
-
-    }
-
-
+    } catch (e) {}
   }
 
   /// Loads the theme mode from SharedPreferences.
@@ -299,7 +270,6 @@ class BookReadingController extends GetxController {
     isDarkMode.value = !isDarkMode.value;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool("isDarkMode", isDarkMode.value);
-
   }
 
   Future<void> updateReadingStatus(
@@ -308,10 +278,10 @@ class BookReadingController extends GetxController {
     bool? isCompleted,
     required int pageNumber,
   }) async {
-
     try {
       final userId = Get.find<UserController>().user.value.id;
-      String status = isCompleted ?? (currentPage.value == pages.length)
+      String status = isCompleted ??
+              (currentPage.value == pagesBefore.length + pagesAfter.length + 1)
           ? "completed"
           : "in-progress";
       if (bundleId != 0) {
@@ -320,7 +290,6 @@ class BookReadingController extends GetxController {
           bundleId: bundleId,
         );
       }
-
 
       final response = await http.post(
         Uri.parse(
@@ -335,17 +304,10 @@ class BookReadingController extends GetxController {
         ),
       );
 
-
-
       if (response.statusCode == 200) {
-
         Get.find<HomeController>().fetchContinueReading();
-      } else {
-
-      }
-    } catch (e) {
-
-    }
+      } else {}
+    } catch (e) {}
   }
 
   Future<void> sendReadingTime({
@@ -366,27 +328,23 @@ class BookReadingController extends GetxController {
         }),
       );
 
-
       if (response.statusCode == 200) {
         // Request was successful.
-
       } else {
         // Handle error response.
-
       }
     } catch (e) {
       // Handle connection or other errors.
-
     }
   }
 
   Future<void> updateBookProgress(
       {required int bookId, required int bundleId}) async {
-    bool status = currentPage.value == pages.length;
+    bool status =
+        currentPage.value == pagesBefore.length + pagesAfter.length + 1;
     if (status) {
       try {
         final userId = Get.find<UserController>().user.value.id;
-        bool status = currentPage.value == pages.length;
 
         final response = await http.put(
           Uri.parse(
@@ -397,13 +355,8 @@ class BookReadingController extends GetxController {
         );
 
         if (response.statusCode == 200) {
-
-        } else {
-
-        }
-      } catch (e) {
-
-      }
+        } else {}
+      } catch (e) {}
     }
   }
 }

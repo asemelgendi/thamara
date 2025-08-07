@@ -18,6 +18,7 @@ import 'package:thamra/views/onboarding/start_screen.dart';
 import 'controllers/theme_controller.dart';
 import 'di/service_locator.dart';
 import 'firebase_options.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 Future<void> main() async {
   Get.put(UserController());
@@ -66,10 +67,11 @@ class MyApp extends StatelessWidget {
             fallbackLocale: LocalizationService.fallbackLocale,
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(    seedColor: const Color(0xFF7D913A),
-                background: const Color(0xFFFFFCF3),),
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF7D913A),
+                background: const Color(0xFFFFFCF3),
+              ),
               useMaterial3: false,
-
               scaffoldBackgroundColor: Colors.white,
               textTheme: GoogleFonts.cairoTextTheme(),
             ),
@@ -84,6 +86,11 @@ class MyApp extends StatelessWidget {
             // home:  ContactUs(),
             home: const StartScreen(),
             // home: const SubscriptionPaidScreen(),
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
           ),
         );
       }),

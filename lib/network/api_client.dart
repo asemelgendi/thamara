@@ -1,6 +1,10 @@
+import 'dart:developer';
+
 import 'dart:developer' as developer;
 
 import 'package:dio/dio.dart';
+import 'package:get/get.dart';
+import '../controllers/user_controller.dart';
 import '../views/task_management/data/dtos/routine_dto.dart';
 import '../views/task_management/data/dtos/task_dto.dart';
 
@@ -8,14 +12,17 @@ class ApiClient {
   final Dio dio;
 
   ApiClient(this.dio);
-
+  final UserController userController = Get.find();
   Future<List<TaskDto>> getTasks() async {
     try {
       final response = await dio.get(
         '/api/v2/todos/user/todo-logs',
         options: Options(
           validateStatus: (status) => status != null && status < 500,
-        ),
+          headers: {
+            'Authorization': 'Bearer ${userController.token}',
+            'Content-Type': 'application/json',
+          },),
       );
 
       if (response.statusCode == 200) {
@@ -145,8 +152,8 @@ class ApiClient {
         data: requestBody,
         options: Options(
           headers: {
+            'Authorization': 'Bearer ${userController.token}',
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer ${dio.options.headers['Authorization']?.split(' ').last ?? 'null'}',
           },
           validateStatus: (status) => status != null && status < 500,
         ),
@@ -197,7 +204,10 @@ class ApiClient {
       final response = await dio.delete(
         '/api/v2/todos/user/todo-logs/$id',
         options: Options(
-          validateStatus: (status) => status != null && status < 500,
+          validateStatus: (status) => status != null && status < 500,  headers: {
+          'Authorization': 'Bearer ${userController.token}',
+          'Content-Type': 'application/json',
+        },
         ),
       );
 
@@ -223,7 +233,10 @@ class ApiClient {
       final response = await dio.post(
         '/routines/$id/complete',
         options: Options(
-          validateStatus: (status) => status != null && status < 500,
+          validateStatus: (status) => status != null && status < 500,  headers: {
+          'Authorization': 'Bearer ${userController.token}',
+          'Content-Type': 'application/json',
+        },
         ),
       );
 

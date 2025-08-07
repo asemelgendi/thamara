@@ -209,4 +209,18 @@ const Map<String, String> ar = {
   'dd_mm_yyyy': 'DD/MM/YYYY',
   'apply_filters': 'تطبيق الفلاتر',
   'settings': 'الإعدادات',
+  "This task is already registered for the selected date":
+      "هذه المهمة مسجلة بالفعل للتاريخ المحدد",
+  "Please check your internet connection":
+      "يرجى التحقق من اتصالك بالانترنت",
+  "Connection Error": "خطأ في الاتصال",
+  "Error": "خطأ",
+  "Failed to connect to server": "فشل الاتصال بالخادم",
+  "Data Error": "خطأ في البيانات",
+  "Invalid server response": "استجابة خادم غير صحيحة",
+  "Error adding todo log:": "خطأ في اضافة تقرير المهمة:",
+  "Success": "نجاح",
+  'Todo log added successfully': 'تم اضافة تقرير المهمة بنجاح',
+  "Please select a date": "يرجى تحديد تاريخ",
+  "Notifications": "الاشعارات"
 };

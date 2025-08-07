@@ -1,6 +1,13 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:thamra/controllers/routine_controller.dart';
+import 'package:thamra/views/task_management/presentation/pages/all_routine_page.dart';
 
 import '../../../../helpers/custom_snackbar.dart';
 import '../../domain/entities/routine.dart';
@@ -11,33 +18,43 @@ import '../widgets/empty_state_widget.dart';
 import '../widgets/loading_widget.dart';
 // Import your language cubit
 
-
-
-class RoutineTab extends StatelessWidget {
+class RoutineTab extends StatefulWidget {
   const RoutineTab({super.key});
 
   @override
+  State<RoutineTab> createState() => _RoutineTabState();
+}
+
+class _RoutineTabState extends State<RoutineTab> {
+  late RoutineController routineController;
+
+  @override
+  void initState() {
+    super.initState();
+    log('RoutineTab initialized with TabController');
+    routineController = Get.isRegistered<RoutineController>()
+        ? Get.find<RoutineController>()
+        : Get.put(RoutineController());
+    routineController.fetchMyRoutines();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TaskCubit, TaskState>(
-      builder: (context, state) {
-        return switch (state) {
-          TaskLoading() => LoadingWidget(message:  'جاري تحميل الروتين...'),
-          TaskLoaded() => _buildRoutineList(context, state.routines),
-          TaskError() => _buildErrorState(context, state.message),
-          _ => const SizedBox.shrink(),
-        };
-      },
-    );
+    return Obx(() {
+      final routines = routineController.myRoutines;
+      // Build your UI based on routines
+      return _buildRoutineList(context, routines);
+    });
   }
 
   Widget _buildRoutineList(BuildContext context, List<Routine> routines) {
     if (routines.isEmpty) {
       return EmptyStateWidget(
-        message:   'لا يوجد روتين حالياً\nابدأ بإضافة روتين جديد',
+        message: 'لا يوجد روتين حالياً\nابدأ بإضافة روتين جديد',
         icon: Icons.schedule,
       );
     }
-  final textDirection = Directionality.of(context);
+    final textDirection = Directionality.of(context);
     DateTime? lastScrollTime;
 
     return NotificationListener<UserScrollNotification>(
@@ -63,11 +80,47 @@ class RoutineTab extends StatelessWidget {
             return DraggableRoutineItem(
               key: ValueKey(routine.id),
               routine: routine,
-              onToggle:  (){},
+              onToggle: () {
+                // show confirmation dialog
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return AlertDialog(
+                      title: Text('تأكيد اكمال الروتين'),
+                      content: Text(
+                        'هل أنت متأكد من اتممت الروتين؟',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Get.back(),
+                          child: Text('إلغاء'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            if (routine.completion == 1) {
+                              Get.snackbar(
+                                'خطأ',
+                                'هذا الروتين مكتمل بالفعل.',
+                                snackPosition: SnackPosition.TOP,
+                                backgroundColor: Colors.red,
+                                colorText: Colors.white,
+                              );
+                              return;
+                            }
+                            routineController.completeRoutineAction(routine.id);
+                            Get.back();
+                          },
+                          child: Text('تأكيد'),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
             );
           },
           onReorder: (oldIndex, newIndex) {
-            context.read<TaskCubit>().reorderRoutines(oldIndex, newIndex);
+            routineController.reorderRoutines(oldIndex, newIndex);
             lastScrollTime = null;
           },
         ),
@@ -87,7 +140,7 @@ class RoutineTab extends StatelessWidget {
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () => context.read<TaskCubit>().loadAll(),
-            child: Text(  'إعادة المحاولة'),
+            child: Text('إعادة المحاولة'),
           ),
         ],
       ),

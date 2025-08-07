@@ -2,8 +2,6 @@ import 'package:get/get.dart';
 
 import '../utils/app_images.dart';
 
-///dummy model for now
-
 class UserModel {
   final String name;
   final String contact;

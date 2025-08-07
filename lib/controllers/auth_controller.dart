@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -169,26 +170,38 @@ class AuthController extends GetxController {
     }
   }
 
-  Future<bool> signInWithGoogle(
-      String email, String? profilePic, String name) async {
-    isLoading.value = true; // Set loading state to true
+  Future<bool> signInWithGoogle(String email, String? profilePic, String name) async {
+    isLoading.value = true;
+
     const url = '${AppConstants.baseUrl}/api/v2/user/signInwithGoogle';
+    log("🔗 [signInWithGoogle] URL: $url");
+
+    final body = {
+      "email": email,
+      "profilePic": profilePic,
+      "name": name,
+    };
+    log("📤 [signInWithGoogle] Request Body: ${jsonEncode(body)}");
 
     try {
       final response = await http.post(
         Uri.parse(url),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          "email": email,
-          "profilePic": profilePic,
-          "name": name,
-        }),
+        body: jsonEncode(body),
       );
 
-      final data = jsonDecode(response.body);
+      log("📥 [signInWithGoogle] Response Status Code: ${response.statusCode}");
+      log("📥 [signInWithGoogle] Raw Response Body: ${response.body}");
 
-      if ((response.statusCode == 200 || response.statusCode == 201) &&
-          data['status'] == true) {
+      final data = jsonDecode(response.body);
+      log("📄 [signInWithGoogle] Decoded Response: $data");
+
+      if ((response.statusCode == 200 || response.statusCode == 201) && data['status'] == true) {
+        final token = data['token'];
+        final userJson = data['user'];
+        log("✅ [signInWithGoogle] Token: $token");
+        log("👤 [signInWithGoogle] User JSON: $userJson");
+
         Get.snackbar(
           'نجاح',
           'تم تسجيل الدخول باستخدام Google بنجاح!',
@@ -196,16 +209,21 @@ class AuthController extends GetxController {
           backgroundColor: Colors.green,
           colorText: Colors.white,
         );
+
         final UserController userController = Get.isRegistered<UserController>()
             ? Get.find<UserController>()
             : Get.put(UserController(), permanent: true);
-         final userModel = UserModel.fromJson(data['user']);
-        userController.updateUser(userModel, data['token'] ?? '');
+
+        final userModel = UserModel.fromJson(userJson);
+
+        userController.updateUser(userModel, token ?? '');
 
         await LocalStorageService.saveUserToPrefs(userController.user.value);
         await LocalStorageService.saveTokenToPrefs(userController.token);
+
         return true;
       } else {
+        log("❌ [signInWithGoogle] Login failed. Message: ${data['message']}");
         Get.snackbar(
           'خطأ',
           data['message'] ?? 'فشل تسجيل الدخول.',
@@ -215,7 +233,10 @@ class AuthController extends GetxController {
         );
         return false;
       }
-    } catch (error) {
+    } catch (error, stacktrace) {
+      log("💥 [signInWithGoogle] Exception occurred: $error");
+      log("🧱 [signInWithGoogle] Stacktrace: $stacktrace");
+
       Get.snackbar(
         'خطأ',
         'حدث خطأ. الرجاء المحاولة مرة أخرى.',
@@ -223,7 +244,6 @@ class AuthController extends GetxController {
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
-
       return false;
     } finally {
       isLoading.value = false;

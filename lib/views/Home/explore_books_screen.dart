@@ -23,6 +23,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _filterIconKey = GlobalKey();
   ExploreBookController? _controller;
+  final TextEditingController _searchController = TextEditingController();
 
   // Keep alive to prevent unnecessary rebuilds when switching tabs
   @override
@@ -111,11 +112,13 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
   }
 
   /// Safe category filtering
-  void _handleCategoryFilter(int? categoryId) {
+  void _handleCategoryFilter(int? categoryId, String categoryName) {
     try {
+      _searchController.text = categoryName;
+
       _controller?.filterByCategory(categoryId);
     } catch (e) {
-     }
+    }
   }
 
   @override
@@ -151,7 +154,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
                     SizedBox(height: 8.h),
                     _buildSubtitle(),
                     SizedBox(height: 8.h),
-                    _buildSearchField(  _controller),
+                    _buildSearchField(_controller, _searchController),
                     SizedBox(height: 16.h),
                     _buildCategoriesSection(),
                     SizedBox(height: 16.h),
@@ -462,26 +465,37 @@ Widget _buildSubtitle() {
 }
 
 /// Build search field with error handling
-Widget _buildSearchField ( ExploreBookController? _controller) {
+Widget _buildSearchField(ExploreBookController? _controller, TextEditingController searchController) {
   return CustomTextField(
+    controller: searchController,
     hintText: 'type_text'.tr,
     onChanged: (query) {
       try {
         _controller?.onSearchQueryChanged(query);
       } catch (e) {
-       }
+      }
     },
     prefixIcon: Image.asset(
       AppImages.searchIcon,
       color: AppColors.primaryColor,
       height: 20.r,
       width: 20.r,
-      errorBuilder: (context, error, stackTrace) {
-        return Icon(
-          Icons.search,
-          color: AppColors.primaryColor,
-          size: 20.r,
-        );
+    ),
+    suffixIcon: ValueListenableBuilder<TextEditingValue>(
+      valueListenable: searchController,
+      builder: (context, value, child) {
+        return value.text.isNotEmpty
+            ? GestureDetector(
+                onTap: () {
+                  searchController.clear();
+                  _controller?.clearFilter();
+                  _controller?.onSearchQueryChanged('');
+                  FocusScope.of(context).unfocus();
+                },
+                child: Icon(Icons.clear, color: AppColors.primaryColor, size: 20.r),
+              )
+            : SizedBox.shrink();
       },
-    ), );
+    ),
+  );
 }

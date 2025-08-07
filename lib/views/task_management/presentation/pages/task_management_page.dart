@@ -1,6 +1,10 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
- import '../../../../di/service_locator.dart';
+import 'package:get/get.dart';
+import 'package:thamra/controllers/routine_controller.dart';
+import '../../../../di/service_locator.dart';
 
 import '../cubit/task_cubit.dart';
 import 'todo_list_tab.dart';
@@ -37,14 +41,14 @@ class _TaskManagementPageState extends State<TaskManagementPage>
         textDirection: TextDirection.rtl,
         child: Scaffold(
           appBar: AppBar(
-            title:   Text( "مهامي"),
+            title: Text("مهامي"),
             bottom: TabBar(
               controller: _tabController,
               tabs: [
-                Tab(text:"قائمة المهام"),
+                Tab(text: "قائمة المهام"),
                 Tab(text: "روتيني اليومي"),
               ],
-            ),
+            ),leading: SizedBox.shrink(),centerTitle: true,
           ),
           body: TabBarView(
             controller: _tabController,
