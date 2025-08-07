@@ -1,0 +1,2 @@
+E:/geel-tech/thamara-mobile/android/app/.cxx/RelWithDebInfo/32285t3p/x86/CMakeFiles/edit_cache.dir
+E:/geel-tech/thamara-mobile/android/app/.cxx/RelWithDebInfo/32285t3p/x86/CMakeFiles/rebuild_cache.dir

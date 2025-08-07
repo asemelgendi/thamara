@@ -1,0 +1,2 @@
+C:/Users/Zarafa/flutter_projects/thamara-mobile/android/app/.cxx/Debug/5z6g1a3d/armeabi-v7a/CMakeFiles/edit_cache.dir
+C:/Users/Zarafa/flutter_projects/thamara-mobile/android/app/.cxx/Debug/5z6g1a3d/armeabi-v7a/CMakeFiles/rebuild_cache.dir
