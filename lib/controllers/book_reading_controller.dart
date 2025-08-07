@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thamra/controllers/home_controller.dart';
 import 'package:thamra/controllers/user_controller.dart';
-import 'package:thamra/views/book_reading_screen.dart' show Interval;
+import 'package:thamra/views/book_reading_screen.dart' show Interval, splitPagesOnDivider;
 import '../models/books_model.dart';
 import '../utils/app_constants.dart';
 
@@ -65,8 +65,8 @@ class BookReadingController extends GetxController {
   }) {
     bookTitle.value = title;
     currentPage.value = pageNumber;
-    pagesBefore.assignAll(contentBefore);
-    pagesAfter.assignAll(contentAfter);
+    pagesBefore.assignAll(splitPagesOnDivider(contentBefore));
+    pagesAfter.assignAll(splitPagesOnDivider(contentAfter));
 
     // Load cached highlights for this book if they exist.
     // if (_localHighlightsCache.containsKey(bookId)) {

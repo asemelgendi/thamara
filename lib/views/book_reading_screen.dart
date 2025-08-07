@@ -81,11 +81,29 @@ extension on List {
 //         } else {
 //           merged.add(interval);
 //         }
-//       }
 //     }
 //     return merged;
 //   }
 // }
+
+// Helper to split pages on '---'
+List<String> splitPagesOnDivider(List<String> originalPages) {
+  List<String> result = [];
+  for (var page in originalPages) {
+    if (page.contains('---')) {
+      final parts = page.split('---');
+      // Add the part before '---'
+      result.add(parts[0]);
+      // If there's content after '---', add it as a new page
+      if (parts.length > 1 && parts.sublist(1).join('---').trim().isNotEmpty) {
+        result.add(parts.sublist(1).join('---'));
+      }
+    } else {
+      result.add(page);
+    }
+  }
+  return result;
+}
 
 class ReadingScreen extends StatefulWidget {
   final BooksModel book;
@@ -492,6 +510,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                               final pageText = index < pagesBefore.length
                                   ? pagesBefore[index]
                                   : pagesAfter[index - pagesBefore.length - 1];
+                              log("pageText: $pageText");
                               return Column(
                                 children: [
                                   Html(
