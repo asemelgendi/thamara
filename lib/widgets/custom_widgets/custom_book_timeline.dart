@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -37,6 +38,7 @@ class _CustomBookTimelineState extends State<CustomBookTimeline> {
       children: widget.books.asMap().entries.map((entry) {
         final index = entry.key;
         final book = entry.value;
+        log("here tjr "+book.toJson().toString());
 
         return 
         Column(

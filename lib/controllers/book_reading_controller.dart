@@ -49,6 +49,18 @@ class BookReadingController extends GetxController {
   // The ID of the current book.
   final int bookId;
 
+  // Getter to calculate total pages including conditional routine page
+  int get totalPages {
+    // We need to check if routines exist, but we don't have direct access to routineController here
+    // So we'll use a reactive approach - this will be updated when routines are loaded
+    return pagesBefore.length + pagesAfter.length;
+  }
+
+  // Method to get total pages with routines (to be called from UI)
+  int getTotalPagesWithRoutines(bool hasRoutines) {
+    return pagesBefore.length + (hasRoutines ? 1 : 0) + pagesAfter.length;
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -277,17 +289,19 @@ class BookReadingController extends GetxController {
     int bookId, {
     bool? isCompleted,
     required int pageNumber,
+    bool hasRoutines = false,
   }) async {
     try {
       final userId = Get.find<UserController>().user.value.id;
       String status = isCompleted ??
-              (currentPage.value == pagesBefore.length + pagesAfter.length + 1)
+              (currentPage.value == getTotalPagesWithRoutines(hasRoutines))
           ? "completed"
           : "in-progress";
       if (bundleId != 0) {
         updateBookProgress(
           bookId: bookId,
           bundleId: bundleId,
+          hasRoutines: hasRoutines,
         );
       }
 
@@ -339,9 +353,9 @@ class BookReadingController extends GetxController {
   }
 
   Future<void> updateBookProgress(
-      {required int bookId, required int bundleId}) async {
+      {required int bookId, required int bundleId, bool hasRoutines = false}) async {
     bool status =
-        currentPage.value == pagesBefore.length + pagesAfter.length + 1;
+        currentPage.value == getTotalPagesWithRoutines(hasRoutines);
     if (status) {
       try {
         final userId = Get.find<UserController>().user.value.id;

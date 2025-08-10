@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 import '../models/notification_model.dart';
@@ -23,6 +25,7 @@ class NotificationController extends GetxController {
         ),
       );
       if (response.statusCode == 200 && response.data['success'] == true) {
+        log('Notifications fetched successfull y : ${response.data['data']}');
         notifications.value = (response.data['data'] as List)
             .map((e) => NotificationModel.fromJson(e))
             .toList();

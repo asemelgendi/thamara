@@ -80,6 +80,32 @@ class BooksModel {
             ],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'image': image,
+      'categoryId': categoryId,
+      'status': status,
+      'duration': duration,
+      'pages': pages,
+      'author': author,
+      'isPremium': isPremium,
+      'tags': tags,
+      'keyPoints': keyPoints,
+      'bookOverview': bookOverview,
+      'aboutAuthor': aboutAuthor,
+      'createdAt': createdAt?.toIso8601String(),
+      'updatedAt': updatedAt?.toIso8601String(),
+      'highlightOverviews': highlightOverviews
+          ?.map((e) => e.toJson())
+          .toList(),
+      'contentParts': contentParts
+          ?.map((content) => {'content': content})
+          .toList(),
+    };
+  }
 }
 
 class HighlightOverview {
@@ -121,5 +147,19 @@ class HighlightOverview {
           ? DateTime.tryParse(json['updatedAt'] as String)
           : null,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'bookId': bookId,
+      'userId': userId,
+      'summary': summary,
+      'pageNo': pageNo,
+      'startIndex': startIndex,
+      'endIndex': endIndex,
+      'createdAt': createdAt?.toIso8601String(),
+      'updatedAt': updatedAt?.toIso8601String(),
+    };
   }
 }

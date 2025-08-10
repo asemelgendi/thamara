@@ -65,27 +65,6 @@ extension on List {
   }
 }
 
-// extension _IntervalMerge on List<_Interval> {
-//   List<_Interval> mergeOverlapping() {
-//     if (isEmpty) return this;
-//     sort((a, b) => a.start.compareTo(b.start));
-//     final merged = <_Interval>[];
-//     for (final interval in this) {
-//       if (merged.isEmpty) {
-//         merged.add(interval);
-//       } else {
-//         final last = merged.last;
-//         if (interval.start <= last.end + 1) {
-//           // Overlapping intervals: merge them.
-//           last.end = interval.end > last.end ? interval.end : last.end;
-//         } else {
-//           merged.add(interval);
-//         }
-//     }
-//     return merged;
-//   }
-// }
-
 // Helper to split pages on '---'
 List<String> splitPagesOnDivider(List<String> originalPages) {
   List<String> result = [];
@@ -115,13 +94,13 @@ class ReadingScreen extends StatefulWidget {
   final int? currentPage;
   const ReadingScreen(
       {super.key,
-      required this.book,
-      required this.pagesBefore,
-      required this.pagesAfter,
-      required this.bundleId,
-      this.isFromOffline = false,
-      this.nextBookId,
-      this.currentPage});
+        required this.book,
+        required this.pagesBefore,
+        required this.pagesAfter,
+        required this.bundleId,
+        this.isFromOffline = false,
+        this.nextBookId,
+        this.currentPage});
 
   @override
   State<ReadingScreen> createState() => _ReadingScreenState();
@@ -136,23 +115,22 @@ class _ReadingScreenState extends State<ReadingScreen> {
   final SavedController savedController = Get.isRegistered()
       ? Get.find()
       : Get.put(
-          SavedController(),
-        );
+    SavedController(),
+  );
 
   final SettingsController settingsController =
-      Get.isRegistered() ? Get.find() : Get.put(SettingsController());
+  Get.isRegistered() ? Get.find() : Get.put(SettingsController());
   Timer? _timer;
   int _counter = 0;
   late RoutineController routineController;
   final homeController = Get.find<HomeController>();
+
+  // Store filtered pages to avoid recalculating
+  late List<String> filteredPages;
+  late int routinePageIndex;
+
   List<Interval> _getMergedHighlightsForPage(int pageNo, String text) {
     List<Interval> intervals = [];
-    // intervals.clear();
-    // var intervals = <Interval>[];
-
-    // final intervals = <Interval>[];
-
-    // Get API highlights if available.
 
     if (bookReadingController.localIntervals.isEmpty) {
       if (!BookReadingController.hasLoadedHighlights(widget.book.id!)) {
@@ -162,9 +140,9 @@ class _ReadingScreenState extends State<ReadingScreen> {
           intervals.addAll(
             widget.book.highlightOverviews!
                 .where((h) =>
-                    h.pageNo == pageNo &&
-                    h.startIndex != null &&
-                    h.endIndex != null)
+            h.pageNo == pageNo &&
+                h.startIndex != null &&
+                h.endIndex != null)
                 .map((h) => Interval(h.startIndex!, h.endIndex!))
                 .toList(),
           );
@@ -181,67 +159,15 @@ class _ReadingScreenState extends State<ReadingScreen> {
       );
     }
 
-    // Get local (unsynced) highlights.
-    // intervals.addAll(
-    //   bookReadingController.localHighlights
-    //       .where((h) =>
-    //           h.pageNo == pageNo && h.startIndex != null && h.endIndex != null)
-    //       .map((h) => Interval(h.startIndex!, h.endIndex!))
-    //       .toList(),
-    // );
-
     return intervals.mergeOverlapping();
   }
-
-  /*TextSpan _buildHighlightedTextSpan(String text, List<Interval> intervals) {
-    // Define the base style using GoogleFonts.cairo
-    final baseStyle = GoogleFonts.cairo(
-      fontSize: bookReadingController.textSize.value.sp,
-      height: 1.5,
-      color:
-          bookReadingController.isDarkMode.value ? Colors.white : Colors.black,
-    );
-
-    final spans = <TextSpan>[];
-    int currentIndex = 0;
-
-    for (final interval in intervals) {
-      // Add non-highlighted text before the interval.
-      if (interval.start > currentIndex) {
-        spans.add(TextSpan(
-          text: text.substring(currentIndex, interval.start),
-          style: baseStyle,
-        ));
-      }
-      // Add highlighted text, merging baseStyle with the highlight background.
-      spans.add(TextSpan(
-        text: text.substring(interval.start, interval.end + 1),
-        style: baseStyle.merge(
-          TextStyle(backgroundColor: Colors.yellow.withOpacity(0.5)),
-        ),
-      ));
-      currentIndex = interval.end + 1;
-    }
-    // Add any remaining text.
-    if (currentIndex < text.length) {
-      spans.add(TextSpan(
-        text: text.substring(currentIndex),
-        style: baseStyle,
-      ));
-    }
-
-    return TextSpan(
-      children: spans,
-      style: baseStyle,
-    );
-  }*/
 
   TextSpan _buildHighlightedTextSpan(String text, List<Interval> intervals) {
     final baseStyle = GoogleFonts.cairo(
       fontSize: bookReadingController.textSize.value.sp,
       height: 1.5,
       color:
-          bookReadingController.isDarkMode.value ? Colors.white : Colors.black,
+      bookReadingController.isDarkMode.value ? Colors.white : Colors.black,
     );
 
     final spans = <TextSpan>[];
@@ -254,10 +180,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
       // Clamp the interval's end to the maximum text index.
       final safeStart = interval.start;
       var safeEnd =
-          interval.end >= text.length ? text.length - 1 : interval.end;
-
-      // Debug print for clamping.
-      if (interval.end >= text.length) {}
+      interval.end >= text.length ? text.length - 1 : interval.end;
 
       // Add non-highlighted text before the interval.
       if (safeStart > currentIndex) {
@@ -289,39 +212,127 @@ class _ReadingScreenState extends State<ReadingScreen> {
     );
   }
 
+  // Enhanced method to check if page is empty
+  bool _isPageEmpty(String page) {
+    if (page.trim().isEmpty) return true;
+
+    // Remove HTML tags and check if content is empty
+    String cleanedPage = page
+        .trim()
+        .replaceAll(RegExp(r'<[^>]*>'), '') // Remove HTML tags
+        .replaceAll(RegExp(r'&[a-zA-Z0-9#]+;'), '') // Remove HTML entities
+        .replaceAll(RegExp(r'\s+'), ' ') // Replace multiple whitespaces with single space
+        .trim();
+
+    // Check if the cleaned content is empty or contains only meaningless characters
+    return cleanedPage.isEmpty ||
+        cleanedPage == ' ' ||
+        RegExp(r'^[\s\n\r\t]*$').hasMatch(cleanedPage);
+  }
+
+  // Updated method to get filtered pages
+  List<String> _getFilteredPages() {
+    List<String> allPages = [];
+
+    // Add non-empty pages from pagesBefore
+    for (String page in bookReadingController.pagesBefore) {
+      if (!_isPageEmpty(page)) {
+        allPages.add(page);
+      }
+    }
+
+    // Add non-empty pages from pagesAfter
+    for (String page in bookReadingController.pagesAfter) {
+      if (!_isPageEmpty(page)) {
+        allPages.add(page);
+      }
+    }
+
+    log("Original pages before: ${bookReadingController.pagesBefore.length}");
+    log("Original pages after: ${bookReadingController.pagesAfter.length}");
+    log("Filtered pages total: ${allPages.length}");
+
+    return allPages;
+  }
+
+  // Calculate where routine page should appear in filtered list
+  void _calculateRoutinePageIndex() {
+    int beforePagesCount = 0;
+    for (String page in bookReadingController.pagesBefore) {
+      if (!_isPageEmpty(page)) {
+        beforePagesCount++;
+      }
+    }
+    routinePageIndex = beforePagesCount;
+  }
+
+  // Get total count including routine page
+  int _getTotalPageCount() {
+    bool hasRoutines = routineController.allRoutines.isNotEmpty;
+    return filteredPages.length + (hasRoutines ? 1 : 0);
+  }
+
+  // Get page content by filtered index
+  String _getPageContentByFilteredIndex(int index) {
+    bool hasRoutines = routineController.allRoutines.isNotEmpty;
+
+    if (hasRoutines && index == routinePageIndex) {
+      return "ROUTINE_PAGE"; // Special marker for routine page
+    }
+
+    // Adjust index for pages after routine
+    int adjustedIndex = index;
+    if (hasRoutines && index > routinePageIndex) {
+      adjustedIndex = index - 1;
+    }
+
+    if (adjustedIndex >= 0 && adjustedIndex < filteredPages.length) {
+      return filteredPages[adjustedIndex];
+    }
+
+    return "Content not available";
+  }
+
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _counter++;
     });
+
     routineController = Get.isRegistered<RoutineController>()
         ? Get.find<RoutineController>()
         : Get.put(RoutineController());
+
     bookReadingController = Get.isRegistered<BookReadingController>()
         ? Get.find<BookReadingController>()
         : Get.put(BookReadingController(
-            title: widget.book.title ?? '',
-            contentBefore: widget.pagesBefore,
-            contentAfter: widget.pagesAfter,
-            pageNumber:
-                widget.currentPage ?? 1, // changed the value from 1 to 0 here
-            bookId: widget.book.id ?? 0,
-          ));
+      title: widget.book.title ?? '',
+      contentBefore: widget.pagesBefore,
+      contentAfter: widget.pagesAfter,
+      pageNumber: widget.currentPage ?? 1,
+      bookId: widget.book.id ?? 0,
+    ));
+
+    // Initialize filtered pages
+    filteredPages = _getFilteredPages();
+    _calculateRoutinePageIndex();
 
     pageController = PageController(
         initialPage: bookReadingController.currentPage.value - 1);
+
     final StreakController streakController =
-        Get.isRegistered() ? Get.find() : Get.put(StreakController());
+    Get.isRegistered() ? Get.find() : Get.put(StreakController());
 
     streakController.start3MinApiCall(bookId: widget.book.id!);
+
     Future.delayed(Duration.zero, () async {
       bool saved =
-          await bookStorageService.isSoloBookSaved(widget.book.id ?? 0);
+      await bookStorageService.isSoloBookSaved(widget.book.id ?? 0);
       isSaved.value = saved;
+
       if (widget.isFromOffline) {
-        if (widget.pagesBefore.length == 1) {
+        if (filteredPages.length == 1) { // Updated condition
           final res = await bookStorageService.updateBundleBookStatus(
               bundleId: widget.bundleId ?? 0,
               bookId: widget.book.id ?? 0,
@@ -329,12 +340,15 @@ class _ReadingScreenState extends State<ReadingScreen> {
               newStatus: 'completed');
           if (res == 1) {
             savedController.fetchSavedBundles();
-          } else {}
+          }
         }
       }
 
       await routineController.fetchAllRoutines(widget.book.id ?? 0);
       await homeController.fetchTodosForBook(widget.book.id ?? 0);
+
+      // Recalculate after routines are loaded
+      _calculateRoutinePageIndex();
     });
   }
 
@@ -359,7 +373,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
         return !EasyLoading.isShow;
       },
       child: Obx(
-        () => Scaffold(
+            () => Scaffold(
           backgroundColor: bookReadingController.isDarkMode.value
               ? const Color(0xFF525E30)
               : const Color(0xFFFFFCF3),
@@ -374,10 +388,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                   right: 0,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: List.generate(
-                        bookReadingController.pagesBefore.length +
-                            bookReadingController.pagesAfter.length +
-                            1, (index) {
+                    children: List.generate(_getTotalPageCount(), (index) {
                       return Obx(() {
                         bool isSelected =
                             bookReadingController.currentPage.value ==
@@ -399,11 +410,11 @@ class _ReadingScreenState extends State<ReadingScreen> {
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? (bookReadingController.isDarkMode.value
-                                        ? const Color(0xFFB0A79C)
-                                        : const Color(0xFF9E8C76))
+                                    ? const Color(0xFFB0A79C)
+                                    : const Color(0xFF9E8C76))
                                     : (bookReadingController.isDarkMode.value
-                                        ? const Color(0xFF1E1E1E)
-                                        : const Color(0xFFE0D0BC)),
+                                    ? const Color(0xFF1E1E1E)
+                                    : const Color(0xFFE0D0BC)),
                                 borderRadius: BorderRadius.circular(4.r),
                               ),
                             ),
@@ -422,155 +433,117 @@ class _ReadingScreenState extends State<ReadingScreen> {
                   bottom: 0,
                   child: PageView.builder(
                     controller: pageController,
-                    itemCount: bookReadingController.pagesBefore.length +
-                        1 +
-                        bookReadingController.pagesAfter.length,
+                    itemCount: _getTotalPageCount(),
                     onPageChanged: (index) async {
                       bookReadingController.currentPage.value = index + 1;
+
                       if (widget.isFromOffline) {
-                        if (bookReadingController.currentPage.value ==
-                            (bookReadingController.pagesBefore.length +
-                                1 +
-                                bookReadingController.pagesAfter.length)) {
-                          final res =
-                              await bookStorageService.updateBundleBookStatus(
-                                  bundleId: widget.bundleId ?? 0,
-                                  bookId: widget.book.id ?? 0,
-                                  nextBookId: widget.nextBookId,
-                                  newStatus: 'completed');
+                        if (bookReadingController.currentPage.value == _getTotalPageCount()) {
+                          final res = await bookStorageService.updateBundleBookStatus(
+                              bundleId: widget.bundleId ?? 0,
+                              bookId: widget.book.id ?? 0,
+                              nextBookId: widget.nextBookId,
+                              newStatus: 'completed'
+                          );
                           if (res == 1) {
                             savedController
                                 .myBundles[savedController.myBundles.indexWhere(
-                                    (bundle) =>
-                                        bundle.id ==
-                                        savedController
-                                            .selectedOfflineBundle.value!.id)]
+                                    (bundle) => bundle.id == savedController.selectedOfflineBundle.value!.id)]
                                 .booksList!
                                 .firstWhere((book) => book.id == widget.book.id)
                                 .status = 'completed';
-                          } else {}
+                          }
                         }
                       } else {
                         bookReadingController.updateReadingStatus(
-                            widget.bundleId ?? 0, widget.book.id ?? 0,
-                            pageNumber:
-                                bookReadingController.currentPage.value);
+                            widget.bundleId ?? 0,
+                            widget.book.id ?? 0,
+                            pageNumber: bookReadingController.currentPage.value,
+                            hasRoutines: routineController.allRoutines.isNotEmpty
+                        );
                       }
                     },
                     itemBuilder: (context, index) {
                       return SingleChildScrollView(
                         padding: EdgeInsets.all(16.w),
                         child: Container(
-                          child: Obx(
-                            () {
-                              final pagesAfter =
-                                  bookReadingController.pagesAfter;
-                              final pagesBefore =
-                                  bookReadingController.pagesBefore;
+                          child: Obx(() {
+                            String pageContent = _getPageContentByFilteredIndex(index);
 
-                              if (index == pagesBefore.length) {
-                                return Column(
-                                  children: [
-                                    Align(
-                                      alignment: Alignment.centerRight,
-                                      child: Text(
-                                        "خطة العمل",
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 24.sp,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      height: 20.h,
-                                    ),
-                                    Obx(() {
-                                      final routines =
-                                          routineController.allRoutines;
-                                      if (routineController.isLoading.value) {
-                                        return const LoadingWidget();
-                                      }
-                                      if (routines.isEmpty) {
-                                        return const EmptyStateWidget(
-                                          message: 'لا يوجد روتين ',
-                                          icon: Icons.schedule,
-                                        );
-                                      }
-                                      // Build your UI based on routines
-                                      return _buildRoutineList(
-                                        context,
-                                        routines,
-                                        homeController.bookTodos,
-                                      );
-                                    }),
-                                  ],
-                                );
-                              }
-
-                              final pageText = index < pagesBefore.length
-                                  ? pagesBefore[index]
-                                  : pagesAfter[index - pagesBefore.length - 1];
-                              log("pageText: $pageText");
+                            // Handle routine page
+                            if (pageContent == "ROUTINE_PAGE") {
                               return Column(
                                 children: [
-                                  Html(
-                                    data: '<body>$pageText</body>',
-                                    style: {
-                                      "h1": Style(
-                                          color: bookReadingController
-                                                  .isDarkMode.value
-                                              ? Colors.white
-                                              : Colors.black,
-                                          fontSize: FontSize(
-                                              bookReadingController
-                                                  .textSize.value.sp)),
-                                      "body": Style(
-                                          // textAlign: TextAlign.right,
-                                          // display: Display.block,
-                                          color: bookReadingController
-                                                  .isDarkMode.value
-                                              ? Colors.white
-                                              : Colors.black,
-                                          fontSize: FontSize(
-                                              bookReadingController
-                                                  .textSize.value.sp)),
-                                      // ),
-                                      "p": Style(
-                                          textAlign: TextAlign.right,
-                                          display: Display.inlineBlock,
-                                          color: bookReadingController
-                                                  .isDarkMode.value
-                                              ? Colors.white
-                                              : Colors.black,
-                                          fontSize: FontSize(
-                                              bookReadingController
-                                                  .textSize.value.sp)),
-                                      "li": Style(
-                                          textAlign: TextAlign.right,
-                                          color: bookReadingController
-                                                  .isDarkMode.value
-                                              ? Colors.white
-                                              : Colors.black,
-                                          fontSize: FontSize(
-                                              bookReadingController
-                                                  .textSize.value.sp)),
-                                      "ul": Style(
-                                          textAlign: TextAlign.right,
-                                          color: bookReadingController
-                                                  .isDarkMode.value
-                                              ? Colors.white
-                                              : Colors.black,
-                                          fontSize: FontSize(
-                                              bookReadingController
-                                                  .textSize.value.sp)),
-                                    },
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Text(
+                                      "خطة العمل",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 24.sp,
+                                      ),
+                                    ),
                                   ),
+                                  SizedBox(height: 20.h),
+                                  Obx(() {
+                                    final routines = routineController.allRoutines;
+                                    if (routineController.isLoading.value) {
+                                      return const LoadingWidget();
+                                    }
+                                    if (routines.isEmpty) {
+                                      return const EmptyStateWidget(
+                                        message: 'لا يوجد روتين ',
+                                        icon: Icons.schedule,
+                                      );
+                                    }
+                                    return _buildRoutineList(
+                                      context,
+                                      routines,
+                                      homeController.bookTodos,
+                                    );
+                                  }),
                                 ],
                               );
-                            },
-                          ),
+                            }
+
+                            // Handle regular text pages
+                            log("pageText: $pageContent");
+
+                            return Column(
+                              children: [
+                                Html(
+                                  data: '<body>$pageContent</body>',
+                                  style: {
+                                    "h1": Style(
+                                        color: bookReadingController.isDarkMode.value ? Colors.white : Colors.black,
+                                        fontSize: FontSize(bookReadingController.textSize.value.sp)
+                                    ),
+                                    "body": Style(
+                                        color: bookReadingController.isDarkMode.value ? Colors.white : Colors.black,
+                                        fontSize: FontSize(bookReadingController.textSize.value.sp)
+                                    ),
+                                    "p": Style(
+                                        textAlign: TextAlign.right,
+                                        display: Display.inlineBlock,
+                                        color: bookReadingController.isDarkMode.value ? Colors.white : Colors.black,
+                                        fontSize: FontSize(bookReadingController.textSize.value.sp)
+                                    ),
+                                    "li": Style(
+                                        textAlign: TextAlign.right,
+                                        color: bookReadingController.isDarkMode.value ? Colors.white : Colors.black,
+                                        fontSize: FontSize(bookReadingController.textSize.value.sp)
+                                    ),
+                                    "ul": Style(
+                                        textAlign: TextAlign.right,
+                                        color: bookReadingController.isDarkMode.value ? Colors.white : Colors.black,
+                                        fontSize: FontSize(bookReadingController.textSize.value.sp)
+                                    ),
+                                  },
+                                ),
+                              ],
+                            );
+                          }),
                         ),
-                        // ),
                       );
                     },
                   ),
@@ -581,7 +554,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                   top: 55.h,
                   right: 10.w,
                   child: Obx(
-                    () => CustomBackButton(
+                        () => CustomBackButton(
                       iconColor: bookReadingController.isDarkMode.value
                           ? Colors.white
                           : AppColors.lightBrownColor,
@@ -600,16 +573,16 @@ class _ReadingScreenState extends State<ReadingScreen> {
                   child: Column(
                     children: [
                       Obx(() => Text(
-                            bookReadingController.bookTitle.value,
-                            style: TextStyle(
-                              color: bookReadingController.isDarkMode.value
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            maxLines: 5,
-                          )),
+                        bookReadingController.bookTitle.value,
+                        style: TextStyle(
+                          color: bookReadingController.isDarkMode.value
+                              ? Colors.white
+                              : Colors.black,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        maxLines: 5,
+                      )),
                       SizedBox(height: 8.h),
                     ],
                   ),
@@ -630,7 +603,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                               color: Colors.transparent,
                               child: Container(
                                 margin:
-                                    EdgeInsets.only(top: 120.h, right: 16.w),
+                                EdgeInsets.only(top: 120.h, right: 16.w),
                                 padding: EdgeInsets.all(16.w),
                                 width: 250.w,
                                 decoration: BoxDecoration(
@@ -650,10 +623,6 @@ class _ReadingScreenState extends State<ReadingScreen> {
                                   children: [
                                     GestureDetector(
                                       onTap: () {
-                                        /*  final themeController = Get.find<ThemeController>();
-                                        themeController.toggleTheme();*/
-                                        /*  final readingTheme = Get.find<ThemeController>(tag: "reading");
-                                        readingTheme.toggleTheme();*/
                                         bookReadingController.toggleTheme();
                                       },
                                       child: Row(
@@ -661,22 +630,21 @@ class _ReadingScreenState extends State<ReadingScreen> {
                                           Icon(
                                             Icons.sunny,
                                             color: bookReadingController
-                                                    .isDarkMode.value
+                                                .isDarkMode.value
                                                 ? Color(0xFFA5B083)
                                                 : Color(0xFF73815E),
                                           ),
                                           SizedBox(width: 8.w),
                                           Obx(() {
                                             return Text(
-                                              //isDark
                                               bookReadingController
-                                                      .isDarkMode.value
-                                                  ? "التبديل إلى الوضع الفاتح" // When dark, tap to switch to light.
+                                                  .isDarkMode.value
+                                                  ? "التبديل إلى الوضع الفاتح"
                                                   : "التبديل إلى الوضع الداكن",
                                               style: TextStyle(
                                                 fontSize: 16.sp,
                                                 color: bookReadingController
-                                                        .isDarkMode.value
+                                                    .isDarkMode.value
                                                     ? Colors.black
                                                     : Colors.black,
                                                 fontWeight: FontWeight.w500,
@@ -692,31 +660,17 @@ class _ReadingScreenState extends State<ReadingScreen> {
                                       thickness: 0.8.h,
                                       height: 24.h,
                                     ),
-                                    // Row(
-                                    //   children: [
-                                    //     Icon(Icons.text_fields,
-                                    //         color: AppColors.secondaryColor),
-                                    //     SizedBox(width: 8.w),
-                                    //     Text(
-                                    //       "Text Size",
-                                    //       style: TextStyle(
-                                    //         fontSize: 16.sp,
-                                    //         color: Colors.black,
-                                    //         fontWeight: FontWeight.w500,
-                                    //       ),
-                                    //     ),
-                                    //   ],
-                                    // ),
+
                                     SizedBox(height: 16.h),
                                     Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text("صغير",
                                             style: TextStyle(
                                               fontSize: 12.sp,
                                               color: bookReadingController
-                                                      .isDarkMode.value
+                                                  .isDarkMode.value
                                                   ? Colors.black
                                                   : Colors.black,
                                             )),
@@ -724,7 +678,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                                             style: TextStyle(
                                               fontSize: 12.sp,
                                               color: bookReadingController
-                                                      .isDarkMode.value
+                                                  .isDarkMode.value
                                                   ? Colors.black
                                                   : Colors.black,
                                             )),
@@ -732,7 +686,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                                             style: TextStyle(
                                               fontSize: 12.sp,
                                               color: bookReadingController
-                                                      .isDarkMode.value
+                                                  .isDarkMode.value
                                                   ? Colors.black
                                                   : Colors.black,
                                             )),
@@ -740,31 +694,31 @@ class _ReadingScreenState extends State<ReadingScreen> {
                                             style: TextStyle(
                                               fontSize: 12.sp,
                                               color: bookReadingController
-                                                      .isDarkMode.value
+                                                  .isDarkMode.value
                                                   ? Colors.black
                                                   : Colors.black,
                                             )),
                                       ],
                                     ),
                                     Obx(() => Slider(
-                                          value: bookReadingController
-                                              .textSize.value,
-                                          min: 12.0,
-                                          max: 24.0,
-                                          divisions: 3,
-                                          activeColor: bookReadingController
-                                                  .isDarkMode.value
-                                              ? Color(0xFFA5B083)
-                                              : Color(0xFF73815E),
-                                          inactiveColor: bookReadingController
-                                                  .isDarkMode.value
-                                              ? Color(0xFFB0A79C)
-                                              : Color(0xFF9E8C76),
-                                          onChanged: (value) {
-                                            bookReadingController
-                                                .textSize.value = value;
-                                          },
-                                        )),
+                                      value: bookReadingController
+                                          .textSize.value,
+                                      min: 12.0,
+                                      max: 24.0,
+                                      divisions: 3,
+                                      activeColor: bookReadingController
+                                          .isDarkMode.value
+                                          ? Color(0xFFA5B083)
+                                          : Color(0xFF73815E),
+                                      inactiveColor: bookReadingController
+                                          .isDarkMode.value
+                                          ? Color(0xFFB0A79C)
+                                          : Color(0xFF9E8C76),
+                                      onChanged: (value) {
+                                        bookReadingController
+                                            .textSize.value = value;
+                                      },
+                                    )),
                                     Divider(
                                       color: Colors.grey,
                                       thickness: 0.8.h,
@@ -777,62 +731,60 @@ class _ReadingScreenState extends State<ReadingScreen> {
                                               .unsaveSoloBook(widget.book.id!);
                                           isSaved.value = false;
                                           Navigator.pop(context);
-                                          // Removed Book - This book has been removed from the Saved List
                                           Get.snackbar(
                                             "تمت الإزالة",
                                             "تمت إزالة هذا الكتاب من قائمة الكتب المحفوظة",
                                             snackPosition: SnackPosition.TOP,
                                             backgroundColor:
-                                                bookReadingController
-                                                        .isDarkMode.value
-                                                    ? Color(0xFFA5B083)
-                                                    : Color(0xFF73815E),
+                                            bookReadingController
+                                                .isDarkMode.value
+                                                ? Color(0xFFA5B083)
+                                                : Color(0xFF73815E),
                                             colorText: Colors.white,
                                           );
                                           Get.find<SavedController>()
-                                                  .savedBooks
-                                                  .value =
-                                              await bookStorageService
-                                                  .getSoloSavedBooks();
+                                              .savedBooks
+                                              .value =
+                                          await bookStorageService
+                                              .getSoloSavedBooks();
                                           return;
                                         }
                                         final int res = await bookStorageService
                                             .saveSoloBook(widget.book);
                                         isSaved.value = true;
                                         Navigator.pop(context);
-                                        // Saved - Book saved to read offline!
                                         Get.snackbar(
                                           "تم الحفظ",
                                           "تم حفظ الكتاب للقراءة دون اتصال",
                                           snackPosition: SnackPosition.TOP,
                                           backgroundColor: bookReadingController
-                                                  .isDarkMode.value
+                                              .isDarkMode.value
                                               ? Color(0xFFA5B083)
                                               : Color(0xFF73815E),
                                           colorText: Colors.white,
                                         );
                                         Get.find<SavedController>()
-                                                .savedBooks
-                                                .value =
-                                            await bookStorageService
-                                                .getSoloSavedBooks();
+                                            .savedBooks
+                                            .value =
+                                        await bookStorageService
+                                            .getSoloSavedBooks();
                                       },
                                       child: Row(
                                         children: [
                                           Obx(
-                                            () => Icon(
+                                                () => Icon(
                                               isSaved.value
                                                   ? Icons.bookmark_added
                                                   : Icons.bookmark_border,
                                               color: bookReadingController
-                                                      .isDarkMode.value
+                                                  .isDarkMode.value
                                                   ? Color(0xFFA5B083)
                                                   : Color(0xFF73815E),
                                             ),
                                           ),
                                           SizedBox(width: 8.w),
                                           Obx(
-                                            () => Text(
+                                                () => Text(
                                               isSaved.value
                                                   ? "محفوظ بالفعل"
                                                   : "حفظ للقراءة دون اتصال",
@@ -867,15 +819,15 @@ class _ReadingScreenState extends State<ReadingScreen> {
                   top: 120.h,
                   right: 16.w,
                   child: Obx(() => Text(
-                        "Page ${bookReadingController.currentPage.value}",
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          color: bookReadingController.isDarkMode.value
-                              ? Colors.white
-                              : Colors.black,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      )),
+                    "Page ${bookReadingController.currentPage.value}",
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      color: bookReadingController.isDarkMode.value
+                          ? Colors.white
+                          : Colors.black,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  )),
                 ),
               ],
             ),
@@ -897,7 +849,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
         children: [
           ListView.builder(
             shrinkWrap: true,
-            padding: EdgeInsets.zero, // remove any internal padding
+            padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: routines.length,
             itemBuilder: (context, index) {
@@ -914,11 +866,11 @@ class _ReadingScreenState extends State<ReadingScreen> {
           ),
           ListView.builder(
             shrinkWrap: true,
-            padding: EdgeInsets.zero, // remove any internal padding
+            padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: tasks.length,
             itemBuilder: (context, index) {
-              final task = tasks[index]; // fixed: was routines[index]
+              final task = tasks[index];
               if (task.id == null) {
                 return const SizedBox.shrink();
               }

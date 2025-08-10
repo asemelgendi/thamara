@@ -30,6 +30,7 @@ class LocalStorageService {
 
   static Future<void> clearUserAndTokenFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
+    prefs.clear();
     await prefs.remove('user');
     await prefs.remove('token');
   }

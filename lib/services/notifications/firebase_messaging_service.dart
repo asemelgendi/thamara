@@ -1,22 +1,27 @@
 import 'dart:developer';
-
-
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../utils/navigation_utils.dart';
+import '../../views/notification_screen.dart';
 import 'local_notifications_service.dart';
 
 class FirebaseMessagingService {
   FirebaseMessagingService._internal();
 
   static final FirebaseMessagingService _instance =
-      FirebaseMessagingService._internal();
+  FirebaseMessagingService._internal();
 
   factory FirebaseMessagingService.instance() => _instance;
 
   LocalNotificationsService? _localNotificationsService;
+
+  // Store the initial message to handle after app is fully loaded
+  RemoteMessage? _pendingMessage;
+  bool _isAppReady = false;
 
   Future<void> init(
       {required LocalNotificationsService localNotificationsService}) async {
@@ -48,8 +53,33 @@ class FirebaseMessagingService {
     // Check for initial message that opened the app
     final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
     if (initialMessage != null) {
-      _onMessageOpenedApp(initialMessage);
+      log('App opened from killed state via notification: ${initialMessage.data}');
+      _pendingMessage = initialMessage;
+      // Don't navigate immediately, wait for app to be ready
+      _handlePendingMessageWhenReady();
     }
+  }
+
+  /// Mark the app as ready and handle pending message
+  void markAppAsReady() {
+    _isAppReady = true;
+    if (_pendingMessage != null) {
+      log('App is now ready, handling pending message');
+      _handleNotificationNavigation(_pendingMessage!);
+      _pendingMessage = null;
+    }
+  }
+
+  /// Handle pending message with delays to ensure app is ready
+  void _handlePendingMessageWhenReady() {
+    // Wait for the app to fully load, then handle the message
+    Future.delayed(const Duration(milliseconds: 2000), () {
+      if (_pendingMessage != null) {
+        log('Handling pending message after delay');
+        _handleNotificationNavigation(_pendingMessage!);
+        _pendingMessage = null;
+      }
+    });
   }
 
   /// ----------- functions to handle Push Notifications token -----------
@@ -63,10 +93,11 @@ class FirebaseMessagingService {
     if (taken != null && taken != "-") {
       return taken;
     }
-    
+
     try {
       final token = await FirebaseMessaging.instance.getToken();
       taken = token ?? "-";
+      log('FCM Token: $token');
       return token;
     } catch (e) {
       log('Error getting FCM token: $e');
@@ -136,8 +167,8 @@ class FirebaseMessagingService {
   Future<void> _requestPermission() async {
     if (defaultTargetPlatform == TargetPlatform.android) {
       if (await DeviceInfoPlugin()
-              .androidInfo
-              .then((info) => info.version.sdkInt) >=
+          .androidInfo
+          .then((info) => info.version.sdkInt) >=
           33) {
         final status = await Permission.notification.request();
         log('Android notification permission status: $status');
@@ -162,13 +193,27 @@ class FirebaseMessagingService {
         notificationData.title,
         notificationData.body,
         message.data.toString(),
+            () {
+          _handleNotificationNavigation(message);
+        },
       );
     }
   }
 
   void _onMessageOpenedApp(RemoteMessage message) {
-    log('Notification caused the app to open: ${message.data}');
-    // TODO: Handle navigation based on message data
+    log('Notification caused the app to open from background: ${message.data}');
+    _handleNotificationNavigation(message);
+  }
+
+  /// Centralized notification navigation handling
+  void _handleNotificationNavigation(RemoteMessage message) {
+    log('Handling notification navigation: ${message.data}');
+
+    // Use the safer navigation utility
+    NavigationUtils.navigateWhenReady(
+      NotificationScreen(),
+      maxWaitTime: const Duration(seconds: 10),
+    );
   }
 }
 

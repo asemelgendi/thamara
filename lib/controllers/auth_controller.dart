@@ -43,20 +43,23 @@ class AuthController extends GetxController {
     try {
       // Get FCM token
       final fcmToken = await FirebaseMessagingService.instance().getFcmToken();
-      
+      log("login with mail token $fcmToken");
+      var body = {
+        "email": email,
+        "password": password ,
+        "fcmToken": fcmToken ?? '',
+      } ;
+
+      log("📤 [loginUser] Request Body: ${jsonEncode(body)}");
       final response = await http.post(
         Uri.parse('${AppConstants.baseUrl}/api/v2/user/signin'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email,
-          'password': password,
-          'fcmToken': fcmToken ?? '',
-        }),
+        body: jsonEncode(body),
       );
 
       if (response.statusCode == 200) {
         print("$fcmToken");
-        final data = jsonDecode(response.body);
+        final data = jsonDecode(response.body);log("response of login:$data");
         if (data['status'] == true) {
           final UserController userController =
               Get.isRegistered<UserController>()
@@ -66,7 +69,16 @@ class AuthController extends GetxController {
           userController.updateUser(userModel, data['token']);
           await LocalStorageService.saveUserToPrefs(userController.user.value);
           await LocalStorageService.saveTokenToPrefs(userController.token);
-
+          http.put(
+            Uri.parse('${AppConstants.baseUrl}/api/v2/user/updateFcmToken'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ${data['token']}',
+            },
+            body: jsonEncode({
+              'fcmToken': fcmToken,
+            }),
+          ) ;
 
           Get.snackbar(
             'نجاح',
@@ -117,17 +129,17 @@ class AuthController extends GetxController {
     try {
       // Get FCM token
       final fcmToken = await FirebaseMessagingService.instance().getFcmToken();
-      
+      log("login with  register token $fcmToken");
       final response = await http.post(
         Uri.parse('${AppConstants.baseUrl}/api/v2/user/signup'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'name': name,
           'email': email,
-          'password': password,
+          'password': password,   'fcmToken': fcmToken ?? '',
          // 'myGoals': selectedGoals.join(','),
           'myGoals': 'static_goal1,static_goal2',
-          'fcmToken': fcmToken ?? '',
+
         }),
       );
 
@@ -196,7 +208,7 @@ class AuthController extends GetxController {
     try {
       // Get FCM token
       final fcmToken = await FirebaseMessagingService.instance().getFcmToken();
-      
+      log("📥 [signInWithGoogle] FCM Token: $fcmToken");
       final response = await http.post(
         Uri.parse(url),
         headers: {'Content-Type': 'application/json'},
@@ -240,7 +252,16 @@ class AuthController extends GetxController {
 
         await LocalStorageService.saveUserToPrefs(userController.user.value);
         await LocalStorageService.saveTokenToPrefs(userController.token);
-
+        http.put(
+          Uri.parse('${AppConstants.baseUrl}/api/v2/user/updateFcmToken'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ${data['token']}',
+          },
+          body: jsonEncode({
+            'fcmToken': fcmToken,
+          }),
+        ) ;
         return true;
       } else {
         log("❌ [signInWithGoogle] Login failed. Message: ${data['message']}");

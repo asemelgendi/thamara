@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
@@ -33,6 +34,7 @@ class StreakController extends GetxController {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         if (data['status'] == true) {
+          log("here the full mapping ${data}");
           streakCount.value = data['userStreaks']['streakCount'];
           final streakMap = data['userStreaks']['weeklyStreak'] as Map;
           weeklyStreak.value = streakMap.map(

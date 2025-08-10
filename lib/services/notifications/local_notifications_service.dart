@@ -1,6 +1,11 @@
+import 'dart:convert';
 import 'dart:developer';
+import 'dart:ui';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get/get.dart';
+
+import '../../views/notification_screen.dart';
 
 class LocalNotificationsService {
   LocalNotificationsService._internal();
@@ -43,6 +48,7 @@ class LocalNotificationsService {
       initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         log('Foreground notification tapped: ${response.payload}');
+        Get.to(NotificationScreen());
       },
     );
 
@@ -53,11 +59,17 @@ class LocalNotificationsService {
     _isFlutterLocalNotificationInitialized = true;
   }
 
+
+
   Future<void> showNotification(
       String? title,
       String? body,
-      String? payload,
+      String? payload,  VoidCallback? onTap,
       ) async {
+    if (onTap != null) {
+       onTap;
+    }
+
     AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
       _androidChannel.id,
       _androidChannel.name,

@@ -35,6 +35,21 @@ class BookCategoryModel {
       books: (json[x] as List?)?.map((e) => BooksModel.fromJson(e)).toList(),
     );
   }
+
+  Map<String, dynamic> toJson({bool smallBooks = false}) {
+    String x = smallBooks ? 'books' : 'Books';
+
+    return {
+      'id': id,
+      'categoryName': categoryName,
+      'categoryDescription': categoryDescription,
+      'color': color,
+      'icon': icon,
+      'createdAt': createdAt?.toIso8601String(),
+      'updatedAt': updatedAt?.toIso8601String(),
+      x: books?.map((book) => book.toJson()).toList(),
+    };
+  }
 }
 
 class Pagination {

@@ -14,6 +14,7 @@ class ApiClient {
   ApiClient(this.dio);
   final UserController userController = Get.find();
   Future<List<TaskDto>> getTasks() async {
+    log("here tokenauth ${userController.token}");
     try {
       final response = await dio.get(
         '/api/v2/todos/user/todo-logs',

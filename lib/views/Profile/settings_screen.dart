@@ -20,7 +20,7 @@ import '../onboarding/sign_in_screen.dart';
 import '../subscription/subscription_paid_screen.dart';
 import '../subscription/subscription_unpaid.dart';
 import 'contact_us_screen.dart';
-import '../debug/api_test_screen.dart';
+
 
 class SettingsScreen extends StatefulWidget {
   SettingsScreen({super.key});
@@ -344,9 +344,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 infoBtn("تواصل معنا", () {
                   Get.to(() => ContactUs);
                 }), // "Contact Us"
-                infoBtn("اختبار API", () {
-                  Get.to(() => const ApiTestScreen());
-                }), // "API Test"
+
               ]),
             ],
           ),

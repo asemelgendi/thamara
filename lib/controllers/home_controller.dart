@@ -322,6 +322,7 @@ class HomeController extends GetxController {
         Uri.parse(
             '${AppConstants.baseUrl}/api/v2/bundles/batch?page=${currentBundlePage.value}&userId=${Get.find<UserController>().user.value.id}'),
       );
+      log("url: ${AppConstants.baseUrl}/api/v2/bundles/batch?page=${currentBundlePage.value}&userId=${Get.find<UserController>().user.value.id}");
 
       final Map<String, dynamic> jsonResponse = json.decode(response.body);
 
@@ -330,6 +331,7 @@ class HomeController extends GetxController {
           final List<dynamic> bundlesJson = jsonResponse['data']['bundles'];
           final List<BundleModel> fetchedBundles =
               bundlesJson.map((e) => BundleModel.fromJson(e)).toList();
+          log("here the bundle list: ${fetchedBundles[0].toJson().toString()}");
 
           // If no bundles returned, mark as last page
           if (fetchedBundles.isEmpty) {
@@ -412,12 +414,14 @@ class HomeController extends GetxController {
     try {
       var response = await http.get(Uri.parse(
           '${AppConstants.baseUrl}/api/v2/books/item/search?page=$currentPageFreeSummaries&userId=${Get.find<UserController>().user.value.id}'));
+     log("url free books: ${AppConstants.baseUrl}/api/v2/books/item/search?page=$currentPageFreeSummaries&userId=${Get.find<UserController>().user.value.id}");
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
         List<BooksModel> fetchedBooks =
             (data['books'] as List).map((e) => BooksModel.fromJson(e)).toList();
 
         if (fetchedBooks.isNotEmpty) {
+
           // Add the newly fetched books to the freeBooks list
           freeBooks.addAll(fetchedBooks);
           currentPageFreeSummaries++; // Move to the next page for subsequent fetches

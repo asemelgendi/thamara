@@ -122,13 +122,17 @@ class _CreateRoutinesPageState extends State<CreateRoutinesPage> {
                               DropdownMenuItem(
                                 value: "daily",
                                 child: Text("يومي",
-                                    style: TextStyle(fontSize: 12.sp)),
+                                  style: Theme.of(context).brightness == Brightness.light
+                                      ? TextStyle(fontSize: 12.sp, color: Colors.black)
+                                      : TextStyle(fontSize: 12.sp, color: Colors.white),),
                               ),
                               DropdownMenuItem(
                                 value: "weekly",
                                 child: Text(
                                   "أسبوعي",
-                                  style: TextStyle(fontSize: 12.sp),
+                                  style: Theme.of(context).brightness == Brightness.light
+                                      ? TextStyle(fontSize: 12.sp, color: Colors.black)
+                                      : TextStyle(fontSize: 12.sp, color: Colors.white),
                                 ),
                               ),
                             ],
@@ -139,7 +143,11 @@ class _CreateRoutinesPageState extends State<CreateRoutinesPage> {
                         ),
                         TextFormField(
                           controller: timesPerPeriodController,
-                          decoration: InputDecoration(labelText: 'عدد المرات التذكير'),
+                          decoration: InputDecoration(labelText: 'عدد المرات التذكير',hintStyle: Theme.of(context).brightness == Brightness.light
+                              ? TextStyle(fontSize: 12.sp, color: Colors.black)
+                              : TextStyle(fontSize: 12.sp, color: Colors.white),),style: Theme.of(context).brightness == Brightness.light
+                            ? TextStyle(fontSize: 12.sp, color: Colors.black)
+                            : TextStyle(fontSize: 12.sp, color: Colors.white),
                           keyboardType: TextInputType.number,
                           validator: (v) {
                             if (v == null || v.isEmpty) return 'مطلوب';
@@ -156,7 +164,14 @@ class _CreateRoutinesPageState extends State<CreateRoutinesPage> {
                                 (context as Element).markNeedsBuild();
                               },
                             ),
-                            Text('تفعيل التذكير'),
+
+
+                            Text('تفعيل التذكير',
+                              style: Theme.of(context).brightness == Brightness.light
+                                  ? TextStyle(fontSize: 12.sp, color: Colors.black)
+                                  : TextStyle(fontSize: 12.sp, color: Colors.white),
+                            ),
+
                           ],
                         ),
                         if (reminder)
@@ -183,6 +198,10 @@ class _CreateRoutinesPageState extends State<CreateRoutinesPage> {
                                                 child: TextFormField(
                                                   controller: controller,
                                                   decoration: InputDecoration(
+
+                                                    hintStyle: Theme.of(context).brightness == Brightness.light
+                                                        ? TextStyle(fontSize: 12.sp, color: Colors.black)
+                                                        : TextStyle(fontSize: 12.sp, color: Colors.white),
                                                       labelText: 'وقت التذكير'),
                                                   validator: (v) =>
                                                       v == null || v.isEmpty
@@ -227,7 +246,11 @@ class _CreateRoutinesPageState extends State<CreateRoutinesPage> {
                             child: TextFormField(
                               controller: startDateController,
                               decoration:
-                                  InputDecoration(labelText: 'تاريخ البدء'),
+                                  InputDecoration(labelText: 'تاريخ البدء',hintStyle: Theme.of(context).brightness == Brightness.light
+                                      ? TextStyle(fontSize: 12.sp, color: Colors.black)
+                                      : TextStyle(fontSize: 12.sp, color: Colors.white)),style: Theme.of(context).brightness == Brightness.light
+                                ? TextStyle(fontSize: 12.sp, color: Colors.black)
+                                : TextStyle(fontSize: 12.sp, color: Colors.white),
                               validator: (v) =>
                                   v == null || v.isEmpty ? 'مطلوب' : null,
                             ),
@@ -235,13 +258,18 @@ class _CreateRoutinesPageState extends State<CreateRoutinesPage> {
                         ),
                         TextFormField(
                           controller: daysCountController,
-                          decoration: InputDecoration(labelText: 'عدد الأيام'),
+                          decoration: InputDecoration(labelText: 'عدد الأيام',hintStyle:Theme.of(context).brightness == Brightness.light
+                              ? TextStyle(fontSize: 12.sp, color: Colors.black)
+                              : TextStyle(fontSize: 12.sp, color: Colors.white)),style: Theme.of(context).brightness == Brightness.light
+                            ? TextStyle(fontSize: 12.sp, color: Colors.black)
+                            : TextStyle(fontSize: 12.sp, color: Colors.white),
                           keyboardType: TextInputType.number,
                           validator: (v) {
                             if (v == null || v.isEmpty) return 'مطلوب';
                             if (int.tryParse(v) == null) return 'رقم غير صالح';
                             return null;
                           },
+
                         ),
                       ],
                     ),

@@ -53,23 +53,11 @@ class RoutineController extends GetxController {
             .map((data) => Routine.fromJson(data))
             .toList();
       } else {
-        Get.snackbar(
-          'خطأ',
-          'فشل في جلب الروتين.',
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
+
       }
     } catch (e) {
       // Error: e.toString()
-      Get.snackbar(
-        'خطأ',
-        e.toString(),
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+
     } finally {
       isLoading.value = false;
     }
@@ -98,25 +86,13 @@ class RoutineController extends GetxController {
         log('Fetched all routines: ${allRoutines.length} routines');
         update();
       } else {
-        Get.snackbar(
-          'خطأ',
-          'فشل في جلب الروتين.',
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
+
         isLoading.value = false;
         update();
       }
     } catch (e) {
       // Error: e.toString()
-      Get.snackbar(
-        'خطأ',
-        e.toString(),
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+
       isLoading.value = false;
       update();
     } finally {
@@ -164,13 +140,7 @@ class RoutineController extends GetxController {
       update();
     } catch (e) {
       log('Error completing routine: $e');
-      Get.snackbar(
-        'خطأ',
-        e.toString(),
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+
       isLoading.value = false;
       update();
     } finally {
@@ -263,13 +233,7 @@ class RoutineController extends GetxController {
       isLoading.value = false;
       update();
     } catch (e) {
-      Get.snackbar(
-        'خطأ',
-        e.toString(),
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+
       isLoading.value = false;
       update();
     } finally {
@@ -331,13 +295,7 @@ class RoutineController extends GetxController {
       isLoading.value = false;
       update();
     } catch (e) {
-      Get.snackbar(
-        'خطأ',
-        e.toString(),
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+
       isLoading.value = false;
       update();
     } finally {
@@ -382,13 +340,13 @@ class RoutineController extends GetxController {
       }
     } catch (e) {
       log('Error deleting routine: $e');
-      Get.snackbar(
-        'خطأ',
-        e.toString(),
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      // Get.snackbar(
+      //   'خطأ',
+      //   e.toString(),
+      //   snackPosition: SnackPosition.TOP,
+      //   backgroundColor: Colors.red,
+      //   colorText: Colors.white,
+      // );
     } finally {
       isLoading.value = false;
       update();

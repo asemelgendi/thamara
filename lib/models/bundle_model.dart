@@ -39,4 +39,18 @@ class BundleModel {
           json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : null,
     );
   }
+
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': name,
+      'cover': image,
+      'description': description,
+      'booksList': booksList?.map((e) => e.toJson()).toList(),
+      'badge': badge?.toJson(),
+      'createdAt': createdAt?.toIso8601String(),
+      'updatedAt': updatedAt?.toIso8601String(),
+    };
+  }
 }

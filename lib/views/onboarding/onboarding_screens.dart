@@ -148,11 +148,14 @@ class OnBoardingScreen extends StatelessWidget {
                         }
                       }),
                   SizedBox(
-                    height: 10.h,
+                    height: 30.h,
                   ),
                 ],
               ),
             ),
+          ),
+          SizedBox(
+            height: 40.h,
           ),
         ],
       ),

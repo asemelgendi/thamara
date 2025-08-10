@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../network/dio_provider.dart';
 import '../network/api_client.dart';
 import '../services/local_storage_service.dart';
+import '../services/book_cache_service.dart';
 import '../views/task_management/data/datasources/task_local_datasource.dart';
 import '../views/task_management/data/datasources/task_remote_datasource.dart';
 import '../views/task_management/data/repositories/task_repository_impl.dart';
@@ -20,9 +21,13 @@ final sl = GetIt.instance;
 
 void init() async {
  final token = await LocalStorageService.getTokenFromPrefs();
-
+ // LocalStorageService.clearUserAndTokenFromPrefs();
+ // Core services
  sl.registerLazySingleton<Dio>(() => DioProvider.create(token));
  sl.registerLazySingleton<ApiClient>(() => ApiClient(sl<Dio>()));
+ 
+ // Cache services
+ sl.registerLazySingleton<BookCacheService>(() => BookCacheService());
 
  sl.registerLazySingleton<TaskRemoteDataSource>(
       () => TaskRemoteDataSourceImpl(sl<ApiClient>()),
@@ -49,4 +54,21 @@ void init() async {
   sl<GetRoutines>(),
   sl<CompleteRoutine>(),
  ));
+ 
+ // Initialize cache service
+ await _initializeCacheService();
+}
+
+/// Initialize cache service on app startup
+Future<void> _initializeCacheService() async {
+ try {
+   final cacheService = sl<BookCacheService>();
+   await cacheService.initialize();
+   
+   // Clear expired cache entries
+   await cacheService.clearExpiredCache();
+ } catch (e) {
+   // Log error but don't block app initialization
+   print('Failed to initialize cache service: $e');
+ }
 }
