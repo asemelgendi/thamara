@@ -118,51 +118,25 @@ class HomeController extends GetxController {
     // startLoadingTimers();
   }
 
+  /// Refresh all home screen data (for offline sync)
   Future<void> refreshHomeData() async {
-    // Reset loading states if needed
-    isLoadingFreeSummaries.value = true;
-    isLoadingBundles.value = true;
-    isLoadingContinueReading.value = true;
-    isLoading.value = true;
+    try {
+      log('[HomeController] Refreshing all home data', name: 'HomeController');
 
-    // Clear old data before refetching
-    freeBooks.clear();
-    bundles.clear();
-    continueReadingBooks.clear();
-    cat1Books.clear();
-    cat2Books.clear();
+      final userId = userController.user.value.id;
 
-    // Check connectivity first
-    final isConnected = ConnectivityHelper.isConnected;
-    log('[HomeController] Refreshing home data - Connected: $isConnected',
-        name: 'HomeController');
-
-    if (!isConnected) {
-      // Offline mode: load cached data
-      log('[HomeController] Offline mode: loading cached data',
-          name: 'HomeController');
+      // Refresh all home data in parallel
       await Future.wait([
-        _loadCachedFreeBooks(),
-        _loadCachedCategories(),
-        _loadCachedBundles(),
-        _loadCachedContinueReading(),
-        _loadCachedOverallStats(),
-        _loadCachedBooksEducation(),
-        _loadCachedVisibleCategories(),
-      ]);
-    } else {
-      // Online mode: re-fetch all initial APIs
-      log('[HomeController] Online mode: fetching from API',
-          name: 'HomeController');
-      await Future.wait([
-        fetchFreeBooks(isRefresh: true),
-        fetchCategories(userController.user.value.id),
+        fetchCategories(userId),
         fetchBundles(isRefresh: true),
-        fetchContinueReading(),
-        fetchOverallStats2(),
-        fetchBooksEducation(),
-        fetchVisibleCategories(),
+        fetchFreeBooks(isRefresh: true),
       ]);
+
+      log('[HomeController] Home data refresh completed',
+          name: 'HomeController');
+    } catch (e) {
+      log('[HomeController] Failed to refresh home data: $e',
+          name: 'HomeController');
     }
   }
 
@@ -192,9 +166,17 @@ class HomeController extends GetxController {
   Future<void> _loadCachedBundles() async {
     try {
       log('[HomeController] Loading cached bundles', name: 'HomeController');
-      // Note: Bundle caching would need to be implemented in the cache service
-      // For now, we'll just clear the bundles list
-      bundles.clear();
+      final cachedBundles = await _cacheService.getCachedBundles();
+
+      if (cachedBundles.isNotEmpty) {
+        log('[HomeController] Found ${cachedBundles.length} cached bundles',
+            name: 'HomeController');
+        bundles.assignAll(cachedBundles);
+      } else {
+        log('[HomeController] No cached bundles available',
+            name: 'HomeController');
+        bundles.clear();
+      }
     } catch (e) {
       log('[HomeController] Failed to load cached bundles: $e',
           name: 'HomeController');
@@ -461,6 +443,22 @@ class HomeController extends GetxController {
     isLoadingBundles.value = true;
 
     try {
+      // Check connectivity first
+      final isConnected = ConnectivityHelper.isConnected;
+      log('[HomeController] Fetching bundles - Connected: $isConnected',
+          name: 'HomeController');
+
+      if (!isConnected) {
+        // Offline mode: try to get cached bundles
+        log('[HomeController] Offline mode: attempting to load cached bundles',
+            name: 'HomeController');
+        await _loadCachedBundles();
+        return;
+      }
+
+      // Online mode: fetch from API
+      log('[HomeController] Online mode: fetching from API',
+          name: 'HomeController');
       final response = await http.get(
         Uri.parse(
             '${AppConstants.baseUrl}/api/v2/bundles/batch?page=${currentBundlePage.value}&userId=${Get.find<UserController>().user.value.id}'),
@@ -483,25 +481,33 @@ class HomeController extends GetxController {
             bundles.addAll(fetchedBundles); // Append only new bundles
             currentBundlePage.value++;
           }
+
+          // Cache the bundles for offline use
+          try {
+            await _cacheService.cacheBundles(fetchedBundles);
+            log('[HomeController] Successfully cached ${fetchedBundles.length} bundles',
+                name: 'HomeController');
+          } catch (cacheError) {
+            log('[HomeController] Failed to cache bundles: $cacheError',
+                name: 'HomeController');
+          }
         } else {
-          Get.snackbar(
-            'خطأ',
-            jsonResponse['message'] ?? 'فشل في جلب الحزم.',
-            snackPosition: SnackPosition.TOP,
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
-          );
+          log('[HomeController] API failed with status ${response.statusCode}, trying cached bundles',
+              name: 'HomeController');
+          // API failed, try cached bundles as fallback
+          await _loadCachedBundles();
         }
       } else {
-        Get.snackbar(
-          'خطأ',
-          'خطأ في الخادم: ${response.statusCode}',
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
+        log('[HomeController] API failed with status ${response.statusCode}, trying cached bundles',
+            name: 'HomeController');
+        // API failed, try cached bundles as fallback
+        await _loadCachedBundles();
       }
     } catch (e) {
+      log('[HomeController] Error fetching bundles: $e',
+          name: 'HomeController');
+      // Try cached bundles as fallback
+      await _loadCachedBundles();
     } finally {
       isLoadingBundles.value = false;
     }

@@ -12,16 +12,34 @@ This implementation provides a comprehensive book caching system for the Thamara
 - **Search Optimization**: Advanced search with fuzzy matching and relevance scoring
 - **Memory Management**: Configurable cache limits to prevent excessive storage usage
 - **Search History**: Maintains user search history with smart suggestions
+- **Bundle Caching**: Comprehensive bundle caching with associated books and badges
 
 **Key Capabilities:**
 - Cache books with metadata (category, search query, timestamp)
+- Cache bundles with complete book lists and badge information
 - Advanced search with multiple criteria (title, author, tags, overview)
 - Category filtering and combined search/filter operations
+- Bundle browsing and management offline
 - Search history management with automatic pruning
 - Cache validation and expiration handling
 - Detailed cache information and statistics
 
-### 2. **Enhanced Explore Book Controller** (`lib/controllers/explore_book_controller.dart`)
+### 2. **Enhanced Home Controller** (`lib/controllers/home_controller.dart`)
+- **Connectivity Awareness**: Automatically switches between online/offline modes
+- **Intelligent Data Loading**: Falls back to cache when API fails
+- **Bundle Caching**: Integrates bundle caching for offline access
+- **Real-time Updates**: Listens to connectivity changes and adapts accordingly
+- **Error Handling**: Comprehensive error handling with user-friendly messages
+
+**New Features:**
+- Offline mode detection and handling
+- Bundle cache-first strategy
+- Automatic fallback mechanisms
+- Enhanced error messages for offline scenarios
+- Cache health monitoring
+- Preload functionality for offline preparation
+
+### 3. **Enhanced Explore Book Controller** (`lib/controllers/explore_book_controller.dart`)
 - **Connectivity Awareness**: Automatically switches between online/offline modes
 - **Intelligent Data Loading**: Falls back to cache when API fails
 - **Advanced Search**: Integrates with cache service for fast local search
@@ -38,273 +56,153 @@ This implementation provides a comprehensive book caching system for the Thamara
 - Cache health monitoring
 - Preload functionality for offline preparation
 
-### 3. **Cache Testing Utilities** (`lib/utils/cache_test_utils.dart`)
-- **Comprehensive Testing**: Tests all cache functionality
-- **Integration Testing**: Verifies controller-cache integration
-- **Performance Testing**: Monitors cache performance and health
-- **Debug Tools**: Provides detailed logging for troubleshooting
+## 📊 Cache Configuration
 
-## 🔧 How It Works
+### Cache Limits
+- **Books**: Maximum 1000 cached books
+- **Bundles**: Maximum 100 cached bundles
+- **Categories**: No specific limit (based on API response)
+- **Search History**: Maximum 20 entries
+- **Cache Age**: 24 hours (configurable)
 
-### Online Mode
-1. **Data Fetching**: Controller fetches fresh data from API
-2. **Automatic Caching**: All fetched data is automatically cached
-3. **Real-time Updates**: Users see live data with offline backup
-4. **Cache Management**: Automatic cache validation and cleanup
+### Storage Keys
+- `cached_books`: Book data with metadata
+- `cached_categories`: Category data with associated books
+- `cached_bundles`: Bundle data with complete book lists
+- `search_history`: User search queries
+- `all_cached_books`: Comprehensive book collection for search
 
-### Offline Mode
-1. **Automatic Detection**: Controller detects connectivity loss
-2. **Cache Fallback**: Seamlessly switches to cached data
-3. **Search Functionality**: Full search and filtering from cache
-4. **User Experience**: No interruption in app functionality
+## 🔄 Offline Functionality
 
-### Cache Strategy
-1. **Smart Caching**: Data cached with metadata for context
-2. **Efficient Storage**: Duplicate prevention and size management
-3. **Search Optimization**: Indexed search for fast results
-4. **Automatic Cleanup**: Expired data removal and maintenance
+### Available Offline
+✅ **Books**: Browse, search, filter, and read cached books
+✅ **Categories**: View and filter books by categories
+✅ **Bundles**: Browse bundles with complete book lists
+✅ **Search**: Advanced search with fuzzy matching
+✅ **Streaks**: Track reading progress and streaks
+✅ **Reading Sessions**: Record offline reading activity
 
-## 🛠️ Usage Examples
+### Not Available Offline
+❌ **User Profiles**: Account information and settings
+❌ **Subscriptions**: Payment and subscription data
+❌ **Payment History**: Transaction records
+❌ **Continue Reading**: Reading progress/bookmarks
+❌ **Overall Stats**: User statistics and achievements
 
-### Basic Controller Usage
+## 🛠 Implementation Details
+
+### Bundle Caching
 ```dart
-// Get controller instance
-final controller = Get.find<ExploreBookController>();
+// Cache bundles
+await cacheService.cacheBundles(bundles);
 
-// Check cache status
-final cacheStatus = controller.getCacheStatusSummary();
-print(cacheStatus); // "Online Mode - 150 Books, 12 Categories Cached"
+// Retrieve cached bundles
+final cachedBundles = await cacheService.getCachedBundles();
 
-// Get cache health
-final health = await controller.getCacheHealthStatus();
-print('Cache healthy: ${health['isHealthy']}');
-
-// Preload cache for offline use
-final success = await controller.preloadCache();
-if (success) {
-  print('Cache ready for offline use');
-}
+// Clear bundle cache
+await cacheService.clearBundlesCache();
 ```
 
-### Cache Service Usage
+### Cache Information
 ```dart
-// Get cache service
-final cacheService = sl<BookCacheService>();
-
-// Search cached books
-final results = await cacheService.searchCachedBooks(
-  query: 'self improvement',
-  categoryId: 1,
-);
-
-// Get cache statistics
-final stats = await cacheService.getCacheInfo();
-print('Total books: ${stats['totalBooks']}');
+// Get comprehensive cache status
+final cacheInfo = await cacheService.getCacheInfo();
+// Returns: {
+//   'totalBooks': 150,
+//   'totalCategories': 8,
+//   'totalBundles': 12,
+//   'searchHistoryCount': 5,
+//   'lastUpdate': '2024-01-15 10:30:00',
+//   'cacheSize': '2.5MB',
+//   'canWorkOffline': true
+// }
 ```
 
-### Testing Cache Functionality
-```dart
-// Run all cache tests
-await CacheTestUtils.runAllTests();
+## 🚀 Performance Optimizations
 
-// Test specific functionality
-await CacheTestUtils.testOfflineFunctionality();
-await CacheTestUtils.testControllerIntegration();
-```
+### Smart Caching Strategy
+- **Cache-First**: Uses cached data when available
+- **Background Refresh**: Updates cache in background when online
+- **Selective Caching**: Only caches necessary data
+- **Memory Management**: Configurable limits prevent excessive storage
+
+### Search Optimization
+- **Fuzzy Matching**: Tolerant search with relevance scoring
+- **Indexed Search**: Fast local search across all cached books
+- **Category Filtering**: Efficient category-based filtering
+- **Search History**: Smart suggestions based on user history
 
 ## 🔧 Configuration
 
 ### Cache Settings
 ```dart
-// In BookCacheService
+// Cache configuration constants
 static const int maxCacheAge = 24 * 60 * 60 * 1000; // 24 hours
-static const int maxSearchHistory = 20; // Max search history entries
-static const int maxCachedBooks = 1000; // Max books in cache
+static const int maxCachedBooks = 1000;
+static const int maxCachedBundles = 100;
+static const int maxSearchHistory = 20;
 ```
 
-### Controller Settings
-```dart
-// In ExploreBookController  
-static const int itemsPerPage = 10; // API pagination
-static const Duration requestTimeout = Duration(seconds: 30); // API timeout
-```
+### Connectivity Handling
+- **Automatic Detection**: Monitors connectivity status
+- **Graceful Degradation**: Falls back to cache when offline
+- **Background Sync**: Syncs data when connection restored
+- **User Feedback**: Clear status indicators for offline mode
 
-## 🛠️ Installation & Setup
+## 📱 User Experience
 
-1. **Dependencies**: No additional dependencies required (uses existing shared_preferences)
-2. **Initialization**: Service locator automatically initializes cache service
-3. **Configuration**: Adjust cache settings in BookCacheService if needed
-4. **Testing**: Use CacheTestUtils to verify functionality
+### Seamless Transitions
+- **No Data Loss**: All user actions preserved offline
+- **Instant Access**: Cached data loads immediately
+- **Background Updates**: Data refreshes automatically when online
+- **Status Indicators**: Clear feedback about connectivity and sync status
 
-## 🔮 Future Enhancements
+### Offline Indicators
+- **Visual Feedback**: Color-coded status indicators
+- **Sync Status**: Shows pending updates and sync progress
+- **Cache Health**: Displays cache size and data freshness
+- **Manual Sync**: "Sync Now" button for immediate updates
 
-### Potential Improvements
-1. **Compression**: Implement data compression for larger cache
-2. **Sync Strategy**: Smart sync between local cache and server
-3. **Analytics**: Track cache hit rates and search patterns
-4. **Background Sync**: Periodic background cache updates
-5. **Selective Caching**: User-controlled caching preferences
-6. **Cache Sharing**: Share cache between app instances
+## 🔄 Synchronization
 
-### Performance Optimizations
-1. **Index Building**: Create search indices for faster queries
-2. **Lazy Loading**: Implement lazy loading for large datasets
-3. **Memory Pooling**: Optimize memory usage for search operations
-4. **Batch Operations**: Batch cache operations for better performance
+### Automatic Sync
+- **Connectivity Restoration**: Syncs when back online
+- **Periodic Sync**: Every 30 minutes when online
+- **App Launch**: Syncs on startup if needed
+- **Background Sync**: Continues syncing in background
 
-## 📊 Benefits
-
-### For Users
-- **Seamless Experience**: Works offline without interruption
-- **Fast Search**: Instant search results from cache
-- **Data Savings**: Reduces data usage through caching
-- **Reliability**: App works even with poor connectivity
-
-### For Developers
-- **Easy Integration**: Simple service locator pattern
-- **Comprehensive Testing**: Built-in test utilities
-- **Debug Support**: Detailed logging and monitoring
-- **Maintainable Code**: Clean separation of concerns
-
-### For App Performance
-- **Reduced API Calls**: Minimizes network requests
-- **Faster Response Times**: Local data access
-- **Better User Experience**: No loading delays
-- **Offline Capability**: Full functionality without internet
+### Manual Sync
+- **User Triggered**: Manual sync button
+- **Force Refresh**: Override cache with fresh data
+- **Selective Sync**: Sync specific data types
+- **Sync Status**: Real-time sync progress updates
 
 ## 🧪 Testing
 
-### Running Tests
-```dart
-// Test all functionality
-await CacheTestUtils.runAllTests();
+### Cache Validation
+- **Data Integrity**: Verifies cached data structure
+- **Expiration Check**: Validates cache age
+- **Size Monitoring**: Tracks cache size and performance
+- **Error Recovery**: Handles corrupted cache gracefully
 
-// Test specific areas
-await CacheTestUtils.testBasicCaching();
-await CacheTestUtils.testOfflineFunctionality();
-await CacheTestUtils.testCacheManagement();
-await CacheTestUtils.testControllerIntegration();
-```
+### Offline Testing
+- **Connectivity Simulation**: Test offline scenarios
+- **Cache Population**: Verify data caching
+- **Sync Testing**: Validate synchronization
+- **Performance Testing**: Measure cache performance
 
-### Test Coverage
-- ✅ Basic caching operations
-- ✅ Offline functionality
-- ✅ Cache management
-- ✅ Controller integration
-- ✅ Error handling
-- ✅ Performance monitoring
+## 📈 Monitoring
 
-## 📱 Integration Points
+### Cache Metrics
+- **Hit Rate**: Cache usage statistics
+- **Size Tracking**: Monitor cache growth
+- **Performance**: Response time measurements
+- **Error Rates**: Cache failure tracking
 
-### UI Components
-- **Explore Books Screen**: Main integration point
-- **Search Functionality**: Enhanced with cache
-- **Category Filtering**: Works offline
-- **Book Display**: Seamless online/offline switching
+### Health Checks
+- **Data Freshness**: Monitor cache age
+- **Storage Usage**: Track memory consumption
+- **Sync Status**: Monitor synchronization health
+- **Error Logging**: Comprehensive error tracking
 
-### Services
-- **Book Cache Service**: Core caching functionality
-- **Connectivity Controller**: Network state management
-- **Service Locator**: Dependency injection
-
-### Models
-- **Books Model**: Cached book data
-- **Category Model**: Cached category data
-- **Search History**: User search patterns
-
-## 🚨 Error Handling
-
-### Network Failures
-- Automatic fallback to cache
-- User-friendly error messages
-- Graceful degradation
-
-### Cache Failures
-- Fallback to API when possible
-- Automatic cache repair
-- User notification of issues
-
-### Data Corruption
-- Cache validation on startup
-- Automatic cleanup of corrupted data
-- Fallback mechanisms
-
-## 📈 Monitoring & Analytics
-
-### Cache Health Metrics
-- Total cached items
-- Cache age and validity
-- Storage usage
-- Performance metrics
-
-### User Experience Metrics
-- Offline usage patterns
-- Cache hit rates
-- Search performance
-- Error rates
-
-## 🔒 Security Considerations
-
-### Data Privacy
-- Local storage only
-- No external data transmission
-- User data isolation
-
-### Cache Security
-- No sensitive data caching
-- Automatic cleanup of old data
-- Size limits to prevent abuse
-
-## 📚 API Reference
-
-### ExploreBookController Methods
-- `fetchBooks()`: Fetch books with caching
-- `fetchCategories()`: Fetch categories with caching
-- `searchCache()`: Search cached data
-- `getCacheStats()`: Get cache statistics
-- `preloadCache()`: Prepare cache for offline use
-- `validateCache()`: Check cache integrity
-
-### BookCacheService Methods
-- `cacheBooks()`: Cache book data
-- `searchCachedBooks()`: Search cached books
-- `getCacheInfo()`: Get cache statistics
-- `clearExpiredCache()`: Clean up old data
-- `getSearchHistory()`: Get user search history
-
-## 🎯 Best Practices
-
-### Development
-1. **Always check connectivity** before making API calls
-2. **Cache data immediately** after successful API responses
-3. **Provide fallback mechanisms** for all network operations
-4. **Monitor cache health** regularly
-5. **Test offline scenarios** thoroughly
-
-### User Experience
-1. **Show clear status indicators** for online/offline mode
-2. **Provide helpful error messages** when cache is empty
-3. **Offer cache management options** to users
-4. **Maintain consistent UI** between online and offline modes
-
-## 🚀 Getting Started
-
-1. **Verify Dependencies**: Ensure shared_preferences is available
-2. **Check Service Locator**: Verify BookCacheService is registered
-3. **Test Basic Functionality**: Run CacheTestUtils.runAllTests()
-4. **Integrate in UI**: Use ExploreBookController in your screens
-5. **Monitor Performance**: Check cache health and performance metrics
-
-## 📞 Support
-
-For issues or questions about the caching implementation:
-1. Check the logs for detailed error information
-2. Run the test utilities to verify functionality
-3. Review the cache health status
-4. Check connectivity and service registration
-
----
-
-**Status**: ✅ **COMPLETED** - Full caching implementation with enhanced controller integration
-**Last Updated**: Current implementation
-**Version**: 2.0 - Enhanced with comprehensive offline functionality
+This implementation provides a robust, scalable caching solution that enhances the user experience by enabling offline functionality while maintaining data freshness and performance.

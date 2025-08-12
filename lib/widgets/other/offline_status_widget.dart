@@ -250,3 +250,4 @@ class _OfflineStatusWidgetState extends State<OfflineStatusWidget> {
     return 'All synced';
   }
 }
+
