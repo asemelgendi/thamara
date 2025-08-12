@@ -63,9 +63,7 @@ class OtpScreen extends StatelessWidget {
           children: [
             Flexible(
               child: CustomBackButton(
-                onPressed: () {
-                  Get.back();
-                },
+                context: context ,
               ),
             ),
           ],

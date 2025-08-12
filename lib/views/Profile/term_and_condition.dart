@@ -42,7 +42,7 @@ class TermsAndCondition extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             SizedBox(width: 12.5.w),
-            const CustomBackButton(),
+              CustomBackButton(    context: context ,),
           ],
         ),
         centerTitle: true,

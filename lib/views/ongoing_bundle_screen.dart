@@ -95,9 +95,7 @@ class _OngoingBundleScreenState extends State<OngoingBundleScreen> {
                 children: [
                   if (!allBooksCompleted)
                     CustomBackButton(
-                      onPressed: () {
-                        Get.back();
-                      },
+                      context: context ,
                     ),
                   if (!allBooksCompleted)
                     Text(

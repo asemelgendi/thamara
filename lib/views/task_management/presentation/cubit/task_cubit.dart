@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
+import '../../../../controllers/streak_controller.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/routine.dart';
 import '../../domain/usecases/delete_task_usecase.dart';
@@ -191,6 +193,8 @@ class TaskCubit extends Cubit<TaskState> {
       // Map internal field names to API field names
       if (data.containsKey('status')) {
         apiData['status'] = data['status'];
+        final streakController = Get.find<StreakController>();
+        await streakController.updateStreakCount();
       }
       if (data.containsKey('due_date')) {
         apiData['date'] = data['due_date'];

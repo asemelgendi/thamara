@@ -34,9 +34,7 @@ class ChooseGoalsScreen extends StatelessWidget {
             // alignment: Alignment.center,
             children: [
               CustomBackButton(
-                onPressed: () {
-                  Get.back();
-                },
+                context: context ,
               ),
               SizedBox(
                 height: ScreenUtil().screenHeight,

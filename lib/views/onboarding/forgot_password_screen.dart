@@ -33,9 +33,7 @@ class ForgotPasswordScreen extends StatelessWidget {
             // ),
             Flexible(
               child: CustomBackButton(
-                onPressed: () {
-                  Get.back();
-                },
+                context: context ,
               ),
             ),
           ],

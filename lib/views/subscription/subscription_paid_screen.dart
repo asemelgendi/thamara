@@ -63,7 +63,7 @@ class _SubscriptionPaidScreen2State extends State<SubscriptionPaidScreen2> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    CustomBackButton(),
+                    CustomBackButton(    context: context ,),
                     SizedBox(
                         width: 48
                             .w), // Placeholder to balance the back button width on the right

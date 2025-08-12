@@ -67,7 +67,7 @@ class TodoListWidget extends StatelessWidget {
             showDialog(
               context: context,
               builder: (_) => AddTodoLogDialog(
-                  controller: controller, todoId: todo.id ?? 0),
+                  controller: controller, todoId: todo.id ?? 0,context1: context ,),
             );
           },
         );
@@ -165,15 +165,17 @@ class TodoEmptyState extends StatelessWidget {
 class AddTodoLogDialog extends StatelessWidget {
   final HomeController controller;
   final int todoId;
+  final BuildContext context1;
 
   const AddTodoLogDialog({
     Key? key,
     required this.controller,
     required this.todoId,
+    required this.context1,
   }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(context1) {
     return Obx(() => AlertDialog(
           title: Text('أضف سجل المهام', textAlign: TextAlign.center),
           content: SingleChildScrollView(
@@ -199,7 +201,7 @@ class AddTodoLogDialog extends StatelessWidget {
           actions: [
             TextButton(
               onPressed:
-                  controller.isLoadingAddTodo.value ? null : () => Get.back(),
+                  controller.isLoadingAddTodo.value ? null : () => Navigator.pop(context1),
               child: Text('اغلاق'),
             ),
             Obx(() => ElevatedButton(

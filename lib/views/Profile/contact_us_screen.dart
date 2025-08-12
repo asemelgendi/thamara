@@ -22,7 +22,7 @@ class ContactUs extends StatelessWidget {
             ),
             Row(
               children: [
-                CustomBackButton(),
+                CustomBackButton(    context: context ,),
                 Expanded(
                     child: Center(
                         child: Text(

@@ -20,7 +20,7 @@ class DeleteAccountScreen extends StatelessWidget {
             SizedBox(height: 40.h),
             Row(
               children: [
-                CustomBackButton(),
+                CustomBackButton(    context: context ,),
                 Expanded(
                   child: Center(
                     child: Text(

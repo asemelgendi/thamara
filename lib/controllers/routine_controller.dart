@@ -7,6 +7,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+import 'package:thamra/controllers/streak_controller.dart';
 import 'package:thamra/controllers/user_controller.dart';
 import 'package:thamra/di/service_locator.dart';
 import 'package:thamra/services/local_storage_service.dart';
@@ -118,6 +119,8 @@ class RoutineController extends GetxController {
       log('Response status: ${response.statusCode}');
       if (response.statusCode == 200) {
         log('Routine completed successfully');
+        final streakController = Get.find<StreakController>();
+        await streakController.updateStreakCount();
         Get.snackbar(
           'نجاح',
           'تم اكمال الروتين بنجاح',

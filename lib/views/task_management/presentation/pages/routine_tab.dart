@@ -115,7 +115,7 @@ class _RoutineTabState extends State<RoutineTab> {
                       ),
                       actions: [
                         TextButton(
-                          onPressed: () => Get.back(),
+                          onPressed: () =>  Navigator.pop(context),
                           child: Text('إلغاء'),
                         ),
                         TextButton(
@@ -131,7 +131,7 @@ class _RoutineTabState extends State<RoutineTab> {
                               return;
                             }
                             routineController.completeRoutineAction(routine.id);
-                            Get.back();
+                            Navigator.pop(context);
                           },
                           child: Text('تأكيد'),
                         ),

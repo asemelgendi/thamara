@@ -55,7 +55,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             SizedBox(width: 12.5.w),
-            const CustomBackButton(),
+              CustomBackButton(    context: context ,),
           ],
         ),
         centerTitle: true,

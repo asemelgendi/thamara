@@ -59,7 +59,7 @@ class _VerifyOtpCancelSubscriptionScreenState extends State<VerifyOtpCancelSubsc
         backgroundColor: AppColors.screenBackgroundColor,
         elevation: 0,
         leading: CustomBackButton(
-          onPressed: () => Get.back(),
+          context: context ,
         ),
       ),
       body: SafeArea(

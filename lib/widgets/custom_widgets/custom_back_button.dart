@@ -6,12 +6,14 @@ class CustomBackButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Color? iconColor;
   final bool? isLeft;
+  final BuildContext context;
 
   const CustomBackButton({
     super.key,
     this.onPressed,
     this.iconColor,
     this.isLeft,
+    required this.context,
   });
 
   @override

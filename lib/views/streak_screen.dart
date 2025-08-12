@@ -34,9 +34,7 @@ class StreakScreen extends StatelessWidget {
         elevation: 0,
         automaticallyImplyLeading: false,
         leading: CustomBackButton(
-          onPressed: () {
-            Get.back();
-          },
+          context: context ,
         ),
         titleSpacing: 0,
       ),
@@ -138,19 +136,52 @@ class StreakScreen extends StatelessWidget {
 
   Widget _buildWeekStreakRow() {
     final List<String> weekDays = [
-      'السبت',
-      'الجمعة',
-      'الخميس',
-      'الأربعاء',
-      'الثلاثاء',
+      'الأحد',
       'الإثنين',
-      'الأحد'
+      'الثلاثاء',
+      'الأربعاء',
+      'الخميس',
+      'الجمعة',
+      'السبت',
     ];
     return Obx(() {
       return Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: List.generate(weekDays.length, (index) {
-          bool isToday = streakController.currentDayIndex.value == index;
+          // Calculate the correct current day index
+          // DateTime.now().weekday returns 1-7 (Monday=1, Tuesday=2, etc.)
+          // We need to map this to our new array where Sunday is at index 0
+          int currentWeekday = DateTime.now().weekday;
+          int correctCurrentDayIndex;
+          
+          // Map DateTime weekday to our new week array
+          switch (currentWeekday) {
+            case 1: // Monday
+              correctCurrentDayIndex = 1; // الإثنين
+              break;
+            case 2: // Tuesday
+              correctCurrentDayIndex = 2; // الثلاثاء
+              break;
+            case 3: // Wednesday
+              correctCurrentDayIndex = 3; // الأربعاء
+              break;
+            case 4: // Thursday
+              correctCurrentDayIndex = 4; // الخميس
+              break;
+            case 5: // Friday
+              correctCurrentDayIndex = 5; // الجمعة
+              break;
+            case 6: // Saturday
+              correctCurrentDayIndex = 6; // السبت
+              break;
+            case 7: // Sunday
+              correctCurrentDayIndex = 0; // الأحد
+              break;
+            default:
+              correctCurrentDayIndex = 0;
+          }
+          
+          bool isToday = correctCurrentDayIndex == index;
           bool hasStreak = streakController.weeklyStreak[index] ?? false;
 
           return Column(

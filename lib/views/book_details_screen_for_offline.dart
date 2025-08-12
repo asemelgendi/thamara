@@ -79,9 +79,7 @@ class _BookDetailsScreenForOfflineState
                   top: 40.h,
                   right: 10.w,
                   child: CustomBackButton(
-                    onPressed: () {
-                      Get.back();
-                    },
+                    context: context ,
                   ),
                 ),
                 Positioned(

@@ -579,9 +579,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                       iconColor: bookReadingController.isDarkMode.value
                           ? Colors.white
                           : AppColors.lightBrownColor,
-                      onPressed: () {
-                        Get.back();
-                      },
+                          context: context ,
                     ),
                   ),
                 ),
@@ -912,7 +910,9 @@ class _ReadingScreenState extends State<ReadingScreen> {
                     builder: (_) => AddTodoLogDialog(
                       controller: homeController,
                       todoId: task.id ?? 0,
+                      context1: context,
                     ),
+
                   );
                 },
                 step: (index + routines.length + 1).toString(),

@@ -85,10 +85,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                     right: 10.w,
                     child: CustomBackButton(
                       iconColor: AppColors.themeColor1,
-                      onPressed: () {
-                        widget._homeController.fetchBooks(widget.bundleId ?? 0);
-                        Get.back();
-                      },
+                      context: context ,
                     ),
                   ),
                   Positioned(
@@ -149,13 +146,16 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                                   onPressed: isLocked
                                       ? null
                                       : () {
-                                          Get.to(
-                                            () => ReadingScreen(
-                                              book: widget.booksModel,
-                                              pagesAfter: pagesAfter,
-                                              pagesBefore: pagesBefore,
-                                              bundleId: widget.bundleId ?? 0,
-                                              currentPage: widget.pageNo ?? 0,
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) => ReadingScreen(
+                                                book: widget.booksModel,
+                                                pagesAfter: pagesAfter,
+                                                pagesBefore: pagesBefore,
+                                                bundleId: widget.bundleId ?? 0,
+                                                currentPage: widget.pageNo ?? 0,
+                                              ),
                                             ),
                                           );
                                         },

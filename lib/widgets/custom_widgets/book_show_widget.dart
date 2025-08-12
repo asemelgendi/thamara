@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:thamra/models/books_model.dart';
@@ -8,6 +10,7 @@ class BookShowWidget extends StatelessWidget {
   final double? width;
   final double? height;
   final bool? showName;
+
   const BookShowWidget({
     super.key,
     // required this.booksImage,
@@ -23,6 +26,7 @@ class BookShowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // log("here is boo ${book.toJson().toString()}");
      return GestureDetector(
       onTap: onTap,
       child: Column(

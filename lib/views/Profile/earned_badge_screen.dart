@@ -40,9 +40,7 @@ class _EarnedBadgesScreenState extends State<EarnedBadgesScreen> {
             height: 30.h,
             width: 30.w,
             child: CustomBackButton(
-              onPressed: () {
-                Get.back();
-              },
+              context: context ,
             ),
           ),
         ),

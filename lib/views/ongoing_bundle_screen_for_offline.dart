@@ -86,9 +86,7 @@ class _OngoingBundleScreenForOfflineState
               children: [
                 SizedBox(width: 16.w),
                 CustomBackButton(
-                  onPressed: () {
-                    Get.back();
-                  },
+                  context: context ,
                 ),
                 SizedBox(width: 16.w),
                 Text(

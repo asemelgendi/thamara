@@ -91,9 +91,7 @@ class _BundleDetailScreenState extends State<BundleDetailScreen> {
               children: [
                 SizedBox(width: 16.w),
                 CustomBackButton(
-                  onPressed: () {
-                    Get.back();
-                  },
+                   context: context ,
                 ),
                 SizedBox(width: 65.w),
               ],

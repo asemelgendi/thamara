@@ -95,11 +95,11 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
   }
 
   /// Safe navigation to book details
-  void _navigateToBookDetails(dynamic book) {
+  void _navigateToBookDetails(dynamic book,BuildContext context) {
     try {
       if (book != null) {
-        Get.to(() => BookDetailsScreen(booksModel: book));
-      }
+ Navigator.push(context, MaterialPageRoute(builder: (context) => BookDetailsScreen( booksModel: book,)));
+       }
     } catch (e) {
        if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -384,7 +384,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
               final book = books[index];
               return BookShowWidget(
                 book: book,
-                onTap: () => _navigateToBookDetails(book),
+                onTap: () => _navigateToBookDetails(book,context),
                 showName: true,
               );
             } catch (e) {
