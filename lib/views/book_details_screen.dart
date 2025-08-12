@@ -73,19 +73,35 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 children: [
                   Image.network(
                     (widget.booksModel.image != null &&
-                            widget.booksModel.image!.isNotEmpty)
+                        widget.booksModel.image!.isNotEmpty)
                         ? widget.booksModel.image!
                         : 'https://plus.unsplash.com/premium_photo-1669652639337-c513cc42ead6?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
                     width: double.infinity,
                     height: 300.h,
                     fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        width: double.infinity,
+                        height: 300.h,
+                        color: Colors.grey[300],
+                        alignment: Alignment.center,
+                        child: Text(
+                          "Can't load image",
+                          style: GoogleFonts.cairo(
+                            fontSize: 16.sp,
+                            color: Colors.black54,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   Positioned(
                     top: 50.h,
                     right: 10.w,
                     child: CustomBackButton(
                       iconColor: AppColors.themeColor1,
-                      context: context ,
+                      context: context,
                     ),
                   ),
                   Positioned(
@@ -96,43 +112,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       padding: EdgeInsets.symmetric(horizontal: 20.w),
                       child: Row(
                         children: [
-                          // AUDIO FEATURE REMOVED - Listen button removed
-                          // Expanded(
-                          //   child: CustomButtonWidget(
-                          //       borderRadius: 30,
-                          //       height: 40.h,
-                          //       text: 'start_listening'.tr,
-                          //       textColor: AppColors.whiteColor,
-                          //       onPressed: () {
-
-                          //         Get.to(() => VoiceSelectionScreen(
-                          //               book: widget.booksModel,
-                          //             ));
-                          //       },
-                          //       backgroundColor: AppColors.primaryColor,
-                          //       child: Row(
-                          //         mainAxisAlignment: MainAxisAlignment.center,
-                          //         children: [
-                          //           Image.asset(
-                          //             AppImages.listeningIcon,
-                          //             height: 18.r,
-                          //             width: 18.r,
-                          //             color: AppColors.whiteColor,
-                          //           ),
-                          //           SizedBox(width: 8.w),
-                          //           Text(
-                          //            "ابدأ الاستماع",
-                          //            style: GoogleFonts.cairo(
-                          //             fontSize: 16.sp,
-                          //              color: AppColors.whiteColor,
-                          //              fontWeight: FontWeight.w700,
-                          //            ),
-                          //          ),
-                          //        ],
-                          //      ),
-                          //    ),
-                          //  ),
-                          //  SizedBox(width: 12.w),
                           Expanded(
                             child: Builder(
                               builder: (_) {
@@ -146,19 +125,19 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                                   onPressed: isLocked
                                       ? null
                                       : () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (context) => ReadingScreen(
-                                                book: widget.booksModel,
-                                                pagesAfter: pagesAfter,
-                                                pagesBefore: pagesBefore,
-                                                bundleId: widget.bundleId ?? 0,
-                                                currentPage: widget.pageNo ?? 0,
-                                              ),
-                                            ),
-                                          );
-                                        },
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => ReadingScreen(
+                                          book: widget.booksModel,
+                                          pagesAfter: pagesAfter,
+                                          pagesBefore: pagesBefore,
+                                          bundleId: widget.bundleId ?? 0,
+                                          currentPage: widget.pageNo ?? 0,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                   backgroundColor: isLocked
                                       ? AppColors.primaryColor.withOpacity(0.4)
                                       : AppColors.primaryColor,
@@ -191,7 +170,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                     ),
                   ),
                 ],
-              ),
+              )
+,
 
               SizedBox(height: 50.h),
               Padding(
