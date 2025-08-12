@@ -49,7 +49,7 @@ class CustomChipsWidget extends StatelessWidget {
                 ),
               )
             else
-              ...genres.take(5).map((genre) =>
+              ...genres.take(genres.length).map((genre) =>
                   _buildGenreChip(  genre)),
           ],
         ),

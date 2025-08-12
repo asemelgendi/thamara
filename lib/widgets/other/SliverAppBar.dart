@@ -10,6 +10,7 @@ import 'package:thamra/views/streak_screen.dart';
 import 'package:thamra/views/notification_screen.dart';
 
 import '../../controllers/language_controller.dart';
+import '../../controllers/streak_controller.dart';
 import '../../services/local_storage_service.dart';
 
 class CustomSliverAppBar extends StatelessWidget {
@@ -48,7 +49,9 @@ class CustomSliverAppBar extends StatelessWidget {
     final LanguageController languageController = Get.put(LanguageController());
     final UserController controller =
         Get.isRegistered() ? Get.find() : Get.put(UserController());
-
+    StreakController streakController = Get.isRegistered()
+        ? Get.find<StreakController>()
+        : Get.put(StreakController());
     return Obx(() => SliverAppBar(
           automaticallyImplyLeading: false,
           backgroundColor: AppColors.screenBackgroundColor,
@@ -208,7 +211,7 @@ class CustomSliverAppBar extends StatelessWidget {
                                     bottom: 0.w,
                                     right: 20.w,
                                     child: Text(
-                                      '${controller.user.value.streakCount}',
+                                      '${streakController.streakCount.value}',
                                       style: GoogleFonts.cairo(
                                           fontWeight: FontWeight.w800,
                                           fontSize: 16.sp,

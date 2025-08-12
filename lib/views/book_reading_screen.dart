@@ -16,6 +16,7 @@ import 'package:thamra/controllers/saved_controller.dart';
 import 'package:thamra/controllers/settings_controller.dart';
 //import 'package:thamra/controllers/settings_controller.dart';
 import 'package:thamra/controllers/user_controller.dart';
+import 'package:thamra/controllers/connectivity_controller.dart';
 import 'package:thamra/di/service_locator.dart';
 import 'package:thamra/models/books_model.dart';
 import 'package:thamra/models/todo_model.dart';
@@ -344,11 +345,30 @@ class _ReadingScreenState extends State<ReadingScreen> {
         }
       }
 
+      // --- Fix: preserve logical content page index before routines load ---
+      int logicalPage = bookReadingController.currentPage.value;
       await routineController.fetchAllRoutines(widget.book.id ?? 0);
       await homeController.fetchTodosForBook(widget.book.id ?? 0);
-
       // Recalculate after routines are loaded
       _calculateRoutinePageIndex();
+      // If the routine page is inserted before the current page, shift the pageController
+      bool hasRoutines = routineController.allRoutines.isNotEmpty;
+      int newPageIndex = logicalPage - 1;
+      if (hasRoutines && newPageIndex >= routinePageIndex) {
+        newPageIndex += 1;
+      }
+      // Only jump if the pageController is attached
+      if (pageController.hasClients) {
+        pageController.jumpToPage(newPageIndex);
+      } else {
+        // If not attached yet, schedule after build
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (pageController.hasClients) {
+            pageController.jumpToPage(newPageIndex);
+          }
+        });
+      }
+      // --- End fix ---
     });
   }
 
@@ -540,6 +560,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
                                     ),
                                   },
                                 ),
+                                SizedBox(height: 20.h),
                               ],
                             );
                           }),
@@ -877,6 +898,14 @@ class _ReadingScreenState extends State<ReadingScreen> {
               return TodoListItem(
                 todo: task,
                 onAddPressed: () {
+                  final connectivityController = Get.find<ConnectivityController>();
+                  if (!connectivityController.isConnected) {
+                    connectivityController.showConnectivityMessage(
+                      title: 'لا يوجد اتصال بالإنترنت',
+                      message: 'يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.',
+                    );
+                    return;
+                  }
                   homeController.selectedTodo.value = task;
                   showDialog(
                     context: context,

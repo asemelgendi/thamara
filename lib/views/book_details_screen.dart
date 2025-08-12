@@ -9,6 +9,7 @@ import 'package:thamra/helpers/helper_functions.dart';
 import 'package:thamra/utils/app_colors.dart';
 import 'package:thamra/utils/app_images.dart';
 import 'package:thamra/widgets/todo_section_widget.dart';
+import '../controllers/user_controller.dart';
 
 import '../models/books_model.dart';
 import '../models/todo_model.dart';
@@ -136,42 +137,53 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                           //  ),
                           //  SizedBox(width: 12.w),
                           Expanded(
-                            child: CustomButtonWidget(
-                              borderRadius: 30,
-                              height: 40.h,
-                              text: 'start_reading'.tr,
-                              onPressed: () {
-                                Get.to(
-                                  () => ReadingScreen(
-                                    book: widget.booksModel,
-                                    pagesAfter: pagesAfter,
-                                    pagesBefore: pagesBefore,
-                                    bundleId: widget.bundleId ?? 0,
-                                    currentPage: widget.pageNo ?? 0,
+                            child: Builder(
+                              builder: (_) {
+                                final bool isPremiumBook = widget.booksModel.isPremium == true;
+                                final bool isUserSubscribed = Get.find<UserController>().isSubscribed;
+                                final bool isLocked = isPremiumBook && !isUserSubscribed;
+                                return CustomButtonWidget(
+                                  borderRadius: 30,
+                                  height: 40.h,
+                                  text: 'start_reading'.tr,
+                                  onPressed: isLocked
+                                      ? null
+                                      : () {
+                                          Get.to(
+                                            () => ReadingScreen(
+                                              book: widget.booksModel,
+                                              pagesAfter: pagesAfter,
+                                              pagesBefore: pagesBefore,
+                                              bundleId: widget.bundleId ?? 0,
+                                              currentPage: widget.pageNo ?? 0,
+                                            ),
+                                          );
+                                        },
+                                  backgroundColor: isLocked
+                                      ? AppColors.primaryColor.withOpacity(0.4)
+                                      : AppColors.primaryColor,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        AppImages.readingIcon,
+                                        height: 18.r,
+                                        width: 18.r,
+                                        color: AppColors.whiteColor,
+                                      ),
+                                      SizedBox(width: 8.w),
+                                      Text(
+                                        "ابدأ القراءة",
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 16.sp,
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 );
                               },
-                              backgroundColor: AppColors.primaryColor,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    AppImages.readingIcon,
-                                    height: 18.r,
-                                    width: 18.r,
-                                    color: AppColors.whiteColor,
-                                  ),
-                                  SizedBox(width: 8.w),
-                                  Text(
-                                    "ابدأ القراءة",
-                                    style: GoogleFonts.cairo(
-                                      fontSize: 16.sp,
-                                      color: AppColors.whiteColor,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ),
                           ),
                         ],

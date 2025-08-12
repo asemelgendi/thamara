@@ -48,6 +48,19 @@ class BookShowWidget extends StatelessWidget {
                 width: 95.w,
                 height: 115.h,
                 fit: BoxFit.fill,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 95.w,
+                    height: 115.h,
+                    color: Colors.grey[300],
+                    child: Image.asset(
+                      'assets/icons/no-books-icon.png',
+                      width: 60.w,
+                      height: 60.h,
+                      fit: BoxFit.contain,
+                    ),
+                  );
+                },
               ),
             ),
           ),

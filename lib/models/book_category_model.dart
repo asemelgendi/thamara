@@ -74,3 +74,29 @@ class Pagination {
     );
   }
 }
+class CategoriesResponse {
+  final bool status;
+  final String message;
+  final List<BookCategoryModel> categories;
+  final Pagination? pagination;
+
+  CategoriesResponse({
+    required this.status,
+    required this.message,
+    required this.categories,
+    this.pagination,
+  });
+
+  factory CategoriesResponse.fromJson(Map<String, dynamic> json) {
+    return CategoriesResponse(
+      status: json['status'] as bool? ?? false,
+      message: json['message'] as String? ?? '',
+      categories: (json['categories'] as List? ?? [])
+          .map((e) => BookCategoryModel.fromJson(e))
+          .toList(),
+      pagination: json['pagination'] != null
+          ? Pagination.fromJson(json['pagination'])
+          : null,
+    );
+  }
+}
