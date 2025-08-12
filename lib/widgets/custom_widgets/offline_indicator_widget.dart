@@ -10,7 +10,6 @@ class OfflineIndicatorWidget extends StatelessWidget {
   final int? cachedItemsCount;
   final String? cachedItemsLabel;
   final bool showCacheInfo;
-  final VoidCallback? onTap;
 
   const OfflineIndicatorWidget({
     super.key,
@@ -18,7 +17,6 @@ class OfflineIndicatorWidget extends StatelessWidget {
     this.cachedItemsCount,
     this.cachedItemsLabel,
     this.showCacheInfo = true,
-    this.onTap,
   });
 
   @override
@@ -29,9 +27,7 @@ class OfflineIndicatorWidget extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        return GestureDetector(
-          onTap: onTap,
-          child: Container(
+        return Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
             decoration: BoxDecoration(
@@ -72,8 +68,7 @@ class OfflineIndicatorWidget extends StatelessWidget {
                 ],
               ],
             ),
-          ),
-        );
+          );
       },
     );
   }

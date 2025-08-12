@@ -54,13 +54,16 @@ class _OngoingBundleScreenState extends State<OngoingBundleScreen> {
     // Check if the bundle already has books, if not then fetch them
     if (widget.bundle.booksList == null || widget.bundle.booksList!.isEmpty) {
       print('Bundle has no books, fetching from API...');
-      homeController.fetchBooks(widget.bundle.id ?? 0);
+      homeController.fetchBooks(widget.bundle.id ?? 0).then((_) {
+        homeController.fetchCompletedBooksAndUpdateProgress();
+      });
     } else {
       print('Bundle has ${widget.bundle.booksList!.length} books, using existing data');
       // If bundle already has books, use them directly
       homeController.selectedBundleBooks.assignAll(widget.bundle.booksList!);
       homeController.progress.value = homeController.completionPercentage;
       homeController.isLoadingBooks.value = false;
+      homeController.fetchCompletedBooksAndUpdateProgress();
     }
 
     Future.delayed(Duration.zero, () async {

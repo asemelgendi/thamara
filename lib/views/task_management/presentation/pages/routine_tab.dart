@@ -43,17 +43,40 @@ class _RoutineTabState extends State<RoutineTab> {
     return Obx(() {
       final routines = routineController.myRoutines;
       // Build your UI based on routines
-      return _buildRoutineList(context, routines);
+      return routines.isEmpty
+          ? _buildEmptyWithRefresh(context)
+          : _buildRoutineListWithRefresh(context, routines);
     });
   }
 
+  Widget _buildEmptyWithRefresh(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: () async {
+        await routineController.fetchMyRoutines();
+      },
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children:   [
+          SizedBox(height: MediaQuery.of(context).size.height * 0.25),
+          EmptyStateWidget(
+            message: 'لا يوجد روتين حالياً\nابدأ بإضافة روتين جديد',
+            icon: Icons.schedule,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoutineListWithRefresh(BuildContext context, List<Routine> routines) {
+    return RefreshIndicator(
+      onRefresh: () async {
+        await routineController.fetchMyRoutines();
+      },
+      child: _buildRoutineList(context, routines),
+    );
+  }
+
   Widget _buildRoutineList(BuildContext context, List<Routine> routines) {
-    if (routines.isEmpty) {
-      return EmptyStateWidget(
-        message: 'لا يوجد روتين حالياً\nابدأ بإضافة روتين جديد',
-        icon: Icons.schedule,
-      );
-    }
     final textDirection = Directionality.of(context);
     DateTime? lastScrollTime;
 

@@ -13,6 +13,8 @@ import 'package:thamra/models/bundle_model.dart';
 import 'package:thamra/models/category_model.dart';
 import 'package:thamra/models/todo_model.dart';
 import 'package:thamra/utils/app_constants.dart';
+import 'package:thamra/helpers/connectivity_helper.dart';
+import 'package:thamra/services/book_cache_service.dart';
 
 import '../models/overall_stats_model.dart';
 import '../services/local_storage_service.dart';
@@ -26,6 +28,16 @@ class HomeController extends GetxController {
   void updateProgress(int step) {
     if (step >= 0 && step <= 2) {
       progresss.value = step;
+    }
+  }
+
+  /// Initialize cache service
+  Future<void> _initializeCacheService() async {
+    try {
+      await _cacheService.initialize();
+      log('[HomeController] Cache service initialized', name: 'HomeController');
+    } catch (e) {
+      log('[HomeController] Failed to initialize cache service: $e', name: 'HomeController');
     }
   }
 
@@ -50,6 +62,9 @@ class HomeController extends GetxController {
   var isLoadingFreeSummaries = false.obs;
   RxBool isMoreDataAvailableForFreeSummaries = true.obs;
   int currentPageFreeSummaries = 1;
+  
+  // Cache service for offline functionality
+  final BookCacheService _cacheService = BookCacheService();
 
   //Book Categories Variables:
   final RxList<BookCategoryModel> categories = <BookCategoryModel>[].obs;
@@ -90,6 +105,7 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _initializeCacheService();
     fetchFreeBooks();
     fetchCategories(userController.user.value.id);
     fetchBundles();
@@ -412,15 +428,36 @@ class HomeController extends GetxController {
     }
 
     try {
+      // Check connectivity first
+      final isConnected = ConnectivityHelper.isConnected;
+      log('[HomeController] Fetching free books - Connected: $isConnected', name: 'HomeController');
+
+      if (!isConnected) {
+        // Offline mode: try to get cached books
+        log('[HomeController] Offline mode: attempting to load cached books', name: 'HomeController');
+        await _loadCachedFreeBooks();
+        return;
+      }
+
+      // Online mode: fetch from API
+      log('[HomeController] Online mode: fetching from API', name: 'HomeController');
       var response = await http.get(Uri.parse(
           '${AppConstants.baseUrl}/api/v2/books/item/search?page=$currentPageFreeSummaries&userId=${Get.find<UserController>().user.value.id}'));
-     log("url free books: ${AppConstants.baseUrl}/api/v2/books/item/search?page=$currentPageFreeSummaries&userId=${Get.find<UserController>().user.value.id}");
+      log("url free books: ${AppConstants.baseUrl}/api/v2/books/item/search?page=$currentPageFreeSummaries&userId=${Get.find<UserController>().user.value.id}");
+      
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
         List<BooksModel> fetchedBooks =
             (data['books'] as List).map((e) => BooksModel.fromJson(e)).toList();
 
         if (fetchedBooks.isNotEmpty) {
+          // Cache the fetched books for offline use
+          try {
+            await _cacheService.cacheBooks(fetchedBooks);
+            log('[HomeController] Successfully cached ${fetchedBooks.length} books', name: 'HomeController');
+          } catch (cacheError) {
+            log('[HomeController] Failed to cache books: $cacheError', name: 'HomeController');
+          }
 
           // Add the newly fetched books to the freeBooks list
           freeBooks.addAll(fetchedBooks);
@@ -429,11 +466,89 @@ class HomeController extends GetxController {
           isMoreDataAvailableForFreeSummaries.value =
               false; // No more data available
         }
+      } else {
+        // API failed, try cached books as fallback
+        log('[HomeController] API failed with status ${response.statusCode}, trying cached books', name: 'HomeController');
+        await _loadCachedFreeBooks();
       }
     } catch (e) {
-      log("fetch free book error ${e}");
+      log("[HomeController] fetch free book error: $e", name: 'HomeController');
+      // Try cached books as fallback
+      await _loadCachedFreeBooks();
     } finally {
       isLoadingFreeSummaries.value = false; // Reset loading state
+    }
+  }
+
+  /// Load cached free books for offline functionality
+  Future<void> _loadCachedFreeBooks() async {
+    try {
+      log('[HomeController] Loading cached free books', name: 'HomeController');
+      final cachedBooks = await _cacheService.getAllCachedBooks();
+      
+      if (cachedBooks.isNotEmpty) {
+        log('[HomeController] Found ${cachedBooks.length} cached books', name: 'HomeController');
+        freeBooks.assignAll(cachedBooks);
+        isMoreDataAvailableForFreeSummaries.value = false; // No pagination for cached books
+      } else {
+        log('[HomeController] No cached books available', name: 'HomeController');
+        freeBooks.clear();
+        isMoreDataAvailableForFreeSummaries.value = false;
+      }
+    } catch (e) {
+      log('[HomeController] Failed to load cached books: $e', name: 'HomeController');
+      freeBooks.clear();
+      isMoreDataAvailableForFreeSummaries.value = false;
+    }
+  }
+
+  /// Check if we have cached books available
+  Future<bool> hasCachedBooks() async {
+    try {
+      final cachedBooks = await _cacheService.getAllCachedBooks();
+      return cachedBooks.isNotEmpty;
+    } catch (e) {
+      log('[HomeController] Failed to check cached books: $e', name: 'HomeController');
+      return false;
+    }
+  }
+
+  /// Get cache status information
+  Future<Map<String, dynamic>> getCacheStatus() async {
+    try {
+      final cachedBooks = await _cacheService.getAllCachedBooks();
+      final cacheInfo = await _cacheService.getCacheInfo();
+      
+      return {
+        'hasCachedBooks': cachedBooks.isNotEmpty,
+        'cachedBooksCount': cachedBooks.length,
+        'lastUpdate': cacheInfo['lastUpdate'] ?? 'Unknown',
+        'canWorkOffline': cachedBooks.isNotEmpty,
+      };
+    } catch (e) {
+      log('[HomeController] Failed to get cache status: $e', name: 'HomeController');
+      return {
+        'hasCachedBooks': false,
+        'cachedBooksCount': 0,
+        'lastUpdate': 'Unknown',
+        'canWorkOffline': false,
+      };
+    }
+  }
+
+  /// Manually refresh cache (for testing and manual refresh)
+  Future<bool> refreshCache() async {
+    try {
+      log('[HomeController] Manually refreshing cache', name: 'HomeController');
+      
+      // Force refresh free books to update cache
+      await fetchFreeBooks(isRefresh: true);
+      
+      log('[HomeController] Cache refresh completed', name: 'HomeController');
+      return true;
+    } catch (e) {
+      log('[HomeController] Failed to refresh cache: $e', name: 'HomeController');
+      return false;
     }
   }
 
@@ -922,6 +1037,31 @@ class HomeController extends GetxController {
     if (picked != null) {
       reminderTime.value =
           "${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}";
+    }
+  }
+
+  /// Fetch completed books for the user and update bundle progress
+  Future<void> fetchCompletedBooksAndUpdateProgress() async {
+    try {
+      final userId = userController.user.value.id;
+      if (userId == null) return;
+      final response = await http.get(
+        Uri.parse('https://back.thamragroup.com/api/v2/userBooks/completed/$userId'),
+      );
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        final List completedBookIds = data['completedBookIds'] ?? [];
+        // Compare with selectedBundleBooks
+        final bundleBookIds = selectedBundleBooks.map((b) => b.id).toSet();
+        final completedInBundle = bundleBookIds.intersection(completedBookIds.toSet());
+        if (selectedBundleBooks.isNotEmpty) {
+          progress.value = (completedInBundle.length / selectedBundleBooks.length) * 100;
+        } else {
+          progress.value = 0.0;
+        }
+      }
+    } catch (e) {
+      // Optionally handle error
     }
   }
 }

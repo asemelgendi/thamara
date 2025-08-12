@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:thamra/controllers/explore_book_controller.dart';
+import 'package:thamra/services/local_storage_service.dart';
 import 'package:thamra/utils/app_colors.dart';
 import 'package:thamra/utils/app_images.dart';
 import 'package:thamra/views/book_details_screen.dart';
@@ -77,8 +78,8 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
   Future<void> _handleRefresh() async {
     try {
       if (_controller != null) {
-        await _controller!.fetchBooks(refresh: true);
-        await _controller!.fetchCategories();
+        // Use the new controller method that handles refresh properly
+        await _controller!.handlePullToRefresh();
       }
     } catch (e) {
        // Show user-friendly message
@@ -152,7 +153,11 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
                     SizedBox(height: 50.h),
                     _buildHeader(),
                     SizedBox(height: 8.h),
-                    _buildSubtitle(),
+                    InkWell(
+                        onTap: (){
+                          LocalStorageService.clearUserAndTokenFromPrefs();
+                        },
+                        child: _buildSubtitle()),
                     SizedBox(height: 8.h),
                     _buildSearchField(_controller, _searchController),
                     SizedBox(height: 16.h),
@@ -224,8 +229,8 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
               return _buildErrorState();
             }
 
-            // Handle empty state
-            if (_controller?.books.isEmpty == true) {
+            // Handle empty state - only show when we should
+            if (_controller?.shouldShowEmptyState == true) {
               return _buildEmptyState();
             }
 
@@ -372,7 +377,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
             crossAxisCount: 3,
             mainAxisSpacing: 12.w,
             crossAxisSpacing: 12.w,
-            childAspectRatio: 0.7,
+            childAspectRatio: 0.6,
           ),
           itemBuilder: (context, index) {
             try {
@@ -380,6 +385,7 @@ class _ExploreBooksScreenState extends State<ExploreBooksScreen>
               return BookShowWidget(
                 book: book,
                 onTap: () => _navigateToBookDetails(book),
+                showName: true,
               );
             } catch (e) {
                return _buildErrorBookItem();

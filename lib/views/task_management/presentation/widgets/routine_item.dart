@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:thamra/controllers/routine_controller.dart';
 import 'package:thamra/utils/app_colors.dart';
 import 'package:thamra/views/task_management/presentation/pages/create_routine_page.dart';
+import 'package:thamra/controllers/connectivity_controller.dart';
 import '../../domain/entities/routine.dart';
 
 class RoutineItem extends StatelessWidget {
@@ -19,7 +20,15 @@ class RoutineItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
+      onTap: () async {
+        final connectivityController = Get.find<ConnectivityController>();
+        if (!connectivityController.isConnected) {
+          connectivityController.showConnectivityMessage(
+            title: 'لا يوجد اتصال بالإنترنت',
+            message: 'يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.',
+          );
+          return;
+        }
         Get.to(
           () => CreateRoutinesPage(routineId: routine.id),
           transition: Transition.rightToLeft,

@@ -15,6 +15,7 @@ import 'package:thamra/widgets/custom_widgets/book_show_widget.dart';
 import 'package:thamra/widgets/custom_widgets/category_container.dart';
 import 'package:thamra/widgets/custom_widgets/custom_bundle_widget.dart';
 import 'package:thamra/widgets/custom_widgets/shimmer_widget.dart';
+import 'package:thamra/widgets/custom_widgets/offline_indicator_widget.dart';
 
 // import '../../audio_popup/audio_popup_screen.dart';
 // AUDIO FEATURE REMOVED - Audio controller import commented out
@@ -154,6 +155,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     SizedBox(height: 10.h),
+
+
+
                     Obx(() {
                       if (controller.isLoadingFreeSummaries.value &&
                           controller.freeBooks.isEmpty) {
