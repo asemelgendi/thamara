@@ -37,7 +37,8 @@ class HomeController extends GetxController {
       await _cacheService.initialize();
       log('[HomeController] Cache service initialized', name: 'HomeController');
     } catch (e) {
-      log('[HomeController] Failed to initialize cache service: $e', name: 'HomeController');
+      log('[HomeController] Failed to initialize cache service: $e',
+          name: 'HomeController');
     }
   }
 
@@ -62,7 +63,7 @@ class HomeController extends GetxController {
   var isLoadingFreeSummaries = false.obs;
   RxBool isMoreDataAvailableForFreeSummaries = true.obs;
   int currentPageFreeSummaries = 1;
-  
+
   // Cache service for offline functionality
   final BookCacheService _cacheService = BookCacheService();
 
@@ -131,16 +132,142 @@ class HomeController extends GetxController {
     cat1Books.clear();
     cat2Books.clear();
 
-    // Re-fetch all initial APIs
-    await Future.wait([
-      fetchFreeBooks(isRefresh: true),
-      fetchCategories(userController.user.value.id),
-      fetchBundles(isRefresh: true),
-      fetchContinueReading(),
-      fetchOverallStats2(),
-      fetchBooksEducation(),
-      fetchVisibleCategories(),
-    ]);
+    // Check connectivity first
+    final isConnected = ConnectivityHelper.isConnected;
+    log('[HomeController] Refreshing home data - Connected: $isConnected',
+        name: 'HomeController');
+
+    if (!isConnected) {
+      // Offline mode: load cached data
+      log('[HomeController] Offline mode: loading cached data',
+          name: 'HomeController');
+      await Future.wait([
+        _loadCachedFreeBooks(),
+        _loadCachedCategories(),
+        _loadCachedBundles(),
+        _loadCachedContinueReading(),
+        _loadCachedOverallStats(),
+        _loadCachedBooksEducation(),
+        _loadCachedVisibleCategories(),
+      ]);
+    } else {
+      // Online mode: re-fetch all initial APIs
+      log('[HomeController] Online mode: fetching from API',
+          name: 'HomeController');
+      await Future.wait([
+        fetchFreeBooks(isRefresh: true),
+        fetchCategories(userController.user.value.id),
+        fetchBundles(isRefresh: true),
+        fetchContinueReading(),
+        fetchOverallStats2(),
+        fetchBooksEducation(),
+        fetchVisibleCategories(),
+      ]);
+    }
+  }
+
+  /// Load cached categories for offline functionality
+  Future<void> _loadCachedCategories() async {
+    try {
+      log('[HomeController] Loading cached categories', name: 'HomeController');
+      final cachedCategories = await _cacheService.getCachedCategories();
+
+      if (cachedCategories.isNotEmpty) {
+        log('[HomeController] Found ${cachedCategories.length} cached categories',
+            name: 'HomeController');
+        categories.assignAll(cachedCategories);
+      } else {
+        log('[HomeController] No cached categories available',
+            name: 'HomeController');
+        categories.clear();
+      }
+    } catch (e) {
+      log('[HomeController] Failed to load cached categories: $e',
+          name: 'HomeController');
+      categories.clear();
+    }
+  }
+
+  /// Load cached bundles for offline functionality
+  Future<void> _loadCachedBundles() async {
+    try {
+      log('[HomeController] Loading cached bundles', name: 'HomeController');
+      // Note: Bundle caching would need to be implemented in the cache service
+      // For now, we'll just clear the bundles list
+      bundles.clear();
+    } catch (e) {
+      log('[HomeController] Failed to load cached bundles: $e',
+          name: 'HomeController');
+      bundles.clear();
+    }
+  }
+
+  /// Load cached continue reading for offline functionality
+  Future<void> _loadCachedContinueReading() async {
+    try {
+      log('[HomeController] Loading cached continue reading',
+          name: 'HomeController');
+      // Note: Continue reading caching would need to be implemented
+      // For now, we'll just clear the list
+      continueReadingBooks.clear();
+      currentPageNo.clear();
+    } catch (e) {
+      log('[HomeController] Failed to load cached continue reading: $e',
+          name: 'HomeController');
+      continueReadingBooks.clear();
+      currentPageNo.clear();
+    }
+  }
+
+  /// Load cached overall stats for offline functionality
+  Future<void> _loadCachedOverallStats() async {
+    try {
+      log('[HomeController] Loading cached overall stats',
+          name: 'HomeController');
+      // Note: Overall stats caching would need to be implemented
+      // For now, we'll just reset the values
+      longestStreak.value = 0;
+      totalBooks.value = 0;
+      totalBundles.value = 0;
+      totalReadingTime.value = 0;
+      topGenres.clear();
+      earnedBadges.clear();
+    } catch (e) {
+      log('[HomeController] Failed to load cached overall stats: $e',
+          name: 'HomeController');
+    }
+  }
+
+  /// Load cached books education for offline functionality
+  Future<void> _loadCachedBooksEducation() async {
+    try {
+      log('[HomeController] Loading cached books education',
+          name: 'HomeController');
+      // Note: Books education caching would need to be implemented
+      // For now, we'll just clear the lists
+      cat1Books.clear();
+      cat2Books.clear();
+    } catch (e) {
+      log('[HomeController] Failed to load cached books education: $e',
+          name: 'HomeController');
+      cat1Books.clear();
+      cat2Books.clear();
+    }
+  }
+
+  /// Load cached visible categories for offline functionality
+  Future<void> _loadCachedVisibleCategories() async {
+    try {
+      log('[HomeController] Loading cached visible categories',
+          name: 'HomeController');
+      // Note: Visible categories caching would need to be implemented
+      // For now, we'll just clear the list
+      visibleCategories.clear();
+    } catch (e) {
+      log('[HomeController] Failed to load cached visible categories: $e',
+          name: 'HomeController');
+      visibleCategories.clear();
+    }
   }
 
   // Get user's todo logs
@@ -387,6 +514,22 @@ class HomeController extends GetxController {
     categories.clear();
 
     try {
+      // Check connectivity first
+      final isConnected = ConnectivityHelper.isConnected;
+      log('[HomeController] Fetching categories - Connected: $isConnected',
+          name: 'HomeController');
+
+      if (!isConnected) {
+        // Offline mode: try to get cached categories
+        log('[HomeController] Offline mode: attempting to load cached categories',
+            name: 'HomeController');
+        await _loadCachedCategories();
+        return;
+      }
+
+      // Online mode: fetch from API
+      log('[HomeController] Online mode: fetching from API',
+          name: 'HomeController');
       var response = await http.get(
         Uri.parse(
             '${AppConstants.baseUrl}/api/v2/categories/batch?userId=$userId'),
@@ -408,8 +551,27 @@ class HomeController extends GetxController {
             .toList();
 
         categories.assignAll(fetchedCategories);
-      } else {}
+
+        // Cache the categories for offline use
+        try {
+          await _cacheService.cacheCategories(fetchedCategories);
+          log('[HomeController] Successfully cached ${fetchedCategories.length} categories',
+              name: 'HomeController');
+        } catch (cacheError) {
+          log('[HomeController] Failed to cache categories: $cacheError',
+              name: 'HomeController');
+        }
+      } else {
+        log('[HomeController] API failed with status ${response.statusCode}, trying cached categories',
+            name: 'HomeController');
+        // API failed, try cached categories as fallback
+        await _loadCachedCategories();
+      }
     } catch (e) {
+      log('[HomeController] Error fetching categories: $e',
+          name: 'HomeController');
+      // Try cached categories as fallback
+      await _loadCachedCategories();
     } finally {
       isLoadingCategories(false);
     }
@@ -430,21 +592,24 @@ class HomeController extends GetxController {
     try {
       // Check connectivity first
       final isConnected = ConnectivityHelper.isConnected;
-      log('[HomeController] Fetching free books - Connected: $isConnected', name: 'HomeController');
+      log('[HomeController] Fetching free books - Connected: $isConnected',
+          name: 'HomeController');
 
       if (!isConnected) {
         // Offline mode: try to get cached books
-        log('[HomeController] Offline mode: attempting to load cached books', name: 'HomeController');
+        log('[HomeController] Offline mode: attempting to load cached books',
+            name: 'HomeController');
         await _loadCachedFreeBooks();
         return;
       }
 
       // Online mode: fetch from API
-      log('[HomeController] Online mode: fetching from API', name: 'HomeController');
+      log('[HomeController] Online mode: fetching from API',
+          name: 'HomeController');
       var response = await http.get(Uri.parse(
           '${AppConstants.baseUrl}/api/v2/books/item/search?page=$currentPageFreeSummaries&userId=${Get.find<UserController>().user.value.id}'));
       log("url free books: ${AppConstants.baseUrl}/api/v2/books/item/search?page=$currentPageFreeSummaries&userId=${Get.find<UserController>().user.value.id}");
-      
+
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
         List<BooksModel> fetchedBooks =
@@ -454,9 +619,11 @@ class HomeController extends GetxController {
           // Cache the fetched books for offline use
           try {
             await _cacheService.cacheBooks(fetchedBooks);
-            log('[HomeController] Successfully cached ${fetchedBooks.length} books', name: 'HomeController');
+            log('[HomeController] Successfully cached ${fetchedBooks.length} books',
+                name: 'HomeController');
           } catch (cacheError) {
-            log('[HomeController] Failed to cache books: $cacheError', name: 'HomeController');
+            log('[HomeController] Failed to cache books: $cacheError',
+                name: 'HomeController');
           }
 
           // Add the newly fetched books to the freeBooks list
@@ -468,7 +635,8 @@ class HomeController extends GetxController {
         }
       } else {
         // API failed, try cached books as fallback
-        log('[HomeController] API failed with status ${response.statusCode}, trying cached books', name: 'HomeController');
+        log('[HomeController] API failed with status ${response.statusCode}, trying cached books',
+            name: 'HomeController');
         await _loadCachedFreeBooks();
       }
     } catch (e) {
@@ -485,18 +653,22 @@ class HomeController extends GetxController {
     try {
       log('[HomeController] Loading cached free books', name: 'HomeController');
       final cachedBooks = await _cacheService.getAllCachedBooks();
-      
+
       if (cachedBooks.isNotEmpty) {
-        log('[HomeController] Found ${cachedBooks.length} cached books', name: 'HomeController');
+        log('[HomeController] Found ${cachedBooks.length} cached books',
+            name: 'HomeController');
         freeBooks.assignAll(cachedBooks);
-        isMoreDataAvailableForFreeSummaries.value = false; // No pagination for cached books
+        isMoreDataAvailableForFreeSummaries.value =
+            false; // No pagination for cached books
       } else {
-        log('[HomeController] No cached books available', name: 'HomeController');
+        log('[HomeController] No cached books available',
+            name: 'HomeController');
         freeBooks.clear();
         isMoreDataAvailableForFreeSummaries.value = false;
       }
     } catch (e) {
-      log('[HomeController] Failed to load cached books: $e', name: 'HomeController');
+      log('[HomeController] Failed to load cached books: $e',
+          name: 'HomeController');
       freeBooks.clear();
       isMoreDataAvailableForFreeSummaries.value = false;
     }
@@ -508,7 +680,8 @@ class HomeController extends GetxController {
       final cachedBooks = await _cacheService.getAllCachedBooks();
       return cachedBooks.isNotEmpty;
     } catch (e) {
-      log('[HomeController] Failed to check cached books: $e', name: 'HomeController');
+      log('[HomeController] Failed to check cached books: $e',
+          name: 'HomeController');
       return false;
     }
   }
@@ -518,7 +691,7 @@ class HomeController extends GetxController {
     try {
       final cachedBooks = await _cacheService.getAllCachedBooks();
       final cacheInfo = await _cacheService.getCacheInfo();
-      
+
       return {
         'hasCachedBooks': cachedBooks.isNotEmpty,
         'cachedBooksCount': cachedBooks.length,
@@ -526,7 +699,8 @@ class HomeController extends GetxController {
         'canWorkOffline': cachedBooks.isNotEmpty,
       };
     } catch (e) {
-      log('[HomeController] Failed to get cache status: $e', name: 'HomeController');
+      log('[HomeController] Failed to get cache status: $e',
+          name: 'HomeController');
       return {
         'hasCachedBooks': false,
         'cachedBooksCount': 0,
@@ -540,14 +714,15 @@ class HomeController extends GetxController {
   Future<bool> refreshCache() async {
     try {
       log('[HomeController] Manually refreshing cache', name: 'HomeController');
-      
+
       // Force refresh free books to update cache
       await fetchFreeBooks(isRefresh: true);
-      
+
       log('[HomeController] Cache refresh completed', name: 'HomeController');
       return true;
     } catch (e) {
-      log('[HomeController] Failed to refresh cache: $e', name: 'HomeController');
+      log('[HomeController] Failed to refresh cache: $e',
+          name: 'HomeController');
       return false;
     }
   }
@@ -608,9 +783,10 @@ class HomeController extends GetxController {
         if (fetchedBooks.isNotEmpty) {
           selectedBundleBooks.assignAll(fetchedBooks);
           progress.value = completionPercentage;
-          
+
           // Update the bundle in the bundles list with the fetched books
-          int bundleIndex = bundles.indexWhere((bundle) => bundle.id == bundleId);
+          int bundleIndex =
+              bundles.indexWhere((bundle) => bundle.id == bundleId);
           if (bundleIndex != -1) {
             BundleModel currentBundle = bundles[bundleIndex];
             BundleModel updatedBundle = BundleModel(
@@ -630,14 +806,13 @@ class HomeController extends GetxController {
           print('No books returned from API for bundle $bundleId');
         }
       } else {
-        print('Failed to fetch books for bundle $bundleId. Status: ${response.statusCode}');
+        print(
+            'Failed to fetch books for bundle $bundleId. Status: ${response.statusCode}');
         // Keep existing books if API call fails
       }
     } catch (e) {
-
       print('Error fetching books for bundle $bundleId: $e');
       // Keep existing books if there's an error
-
     } finally {
       isLoadingBooks.value = false;
     }
@@ -1046,16 +1221,19 @@ class HomeController extends GetxController {
       final userId = userController.user.value.id;
       if (userId == null) return;
       final response = await http.get(
-        Uri.parse('https://back.thamragroup.com/api/v2/userBooks/completed/$userId'),
+        Uri.parse(
+            'https://back.thamragroup.com/api/v2/userBooks/completed/$userId'),
       );
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         final List completedBookIds = data['completedBookIds'] ?? [];
         // Compare with selectedBundleBooks
         final bundleBookIds = selectedBundleBooks.map((b) => b.id).toSet();
-        final completedInBundle = bundleBookIds.intersection(completedBookIds.toSet());
+        final completedInBundle =
+            bundleBookIds.intersection(completedBookIds.toSet());
         if (selectedBundleBooks.isNotEmpty) {
-          progress.value = (completedInBundle.length / selectedBundleBooks.length) * 100;
+          progress.value =
+              (completedInBundle.length / selectedBundleBooks.length) * 100;
         } else {
           progress.value = 0.0;
         }

@@ -1,11 +1,15 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thamra/controllers/home_controller.dart';
 import 'package:thamra/controllers/user_controller.dart';
-import 'package:thamra/views/book_reading_screen.dart' show Interval, splitPagesOnDivider;
+import 'package:thamra/controllers/streak_controller.dart';
+import 'package:thamra/views/book_reading_screen.dart'
+    show Interval, splitPagesOnDivider;
+import 'package:thamra/helpers/connectivity_helper.dart';
 import '../models/books_model.dart';
 import '../utils/app_constants.dart';
 
@@ -329,9 +333,27 @@ class BookReadingController extends GetxController {
     required int bookId,
     required int counter,
   }) async {
-    final url = Uri.parse('${AppConstants.baseUrl}/api/v2/readingTime');
-
     try {
+      // Check connectivity first
+      final isConnected = ConnectivityHelper.isConnected;
+
+      if (!isConnected) {
+        // Offline mode: record reading session for later sync
+        log('[BookReadingController] Offline mode: recording reading session',
+            name: 'BookReadingController');
+        final streakController = Get.find<StreakController>();
+        await streakController.recordOfflineReadingSession(
+          bookId: bookId,
+          readingTimeSeconds: counter,
+        );
+        return;
+      }
+
+      // Online mode: send to API
+      log('[BookReadingController] Online mode: sending reading time to API',
+          name: 'BookReadingController');
+      final url = Uri.parse('${AppConstants.baseUrl}/api/v2/readingTime');
+
       final response = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
@@ -343,19 +365,35 @@ class BookReadingController extends GetxController {
       );
 
       if (response.statusCode == 200) {
-        // Request was successful.
+        log('[BookReadingController] Reading time sent successfully',
+            name: 'BookReadingController');
       } else {
-        // Handle error response.
+        log('[BookReadingController] Failed to send reading time: ${response.statusCode}',
+            name: 'BookReadingController');
+        // Fallback to offline recording
+        final streakController = Get.find<StreakController>();
+        await streakController.recordOfflineReadingSession(
+          bookId: bookId,
+          readingTimeSeconds: counter,
+        );
       }
     } catch (e) {
-      // Handle connection or other errors.
+      log('[BookReadingController] Error sending reading time: $e',
+          name: 'BookReadingController');
+      // Fallback to offline recording
+      final streakController = Get.find<StreakController>();
+      await streakController.recordOfflineReadingSession(
+        bookId: bookId,
+        readingTimeSeconds: counter,
+      );
     }
   }
 
   Future<void> updateBookProgress(
-      {required int bookId, required int bundleId, bool hasRoutines = false}) async {
-    bool status =
-        currentPage.value == getTotalPagesWithRoutines(hasRoutines);
+      {required int bookId,
+      required int bundleId,
+      bool hasRoutines = false}) async {
+    bool status = currentPage.value == getTotalPagesWithRoutines(hasRoutines);
     if (status) {
       try {
         final userId = Get.find<UserController>().user.value.id;

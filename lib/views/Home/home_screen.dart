@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 // import 'package:thamra/audio_popup/audio_popup_screen.dart';
 import 'package:thamra/controllers/home_controller.dart';
+import 'package:thamra/controllers/streak_controller.dart';
 import 'package:thamra/models/book_category_model.dart';
 import 'package:thamra/models/bundle_model.dart';
 import 'package:thamra/utils/app_colors.dart';
@@ -16,6 +17,7 @@ import 'package:thamra/widgets/custom_widgets/category_container.dart';
 import 'package:thamra/widgets/custom_widgets/custom_bundle_widget.dart';
 import 'package:thamra/widgets/custom_widgets/shimmer_widget.dart';
 import 'package:thamra/widgets/custom_widgets/offline_indicator_widget.dart';
+import 'package:thamra/widgets/other/offline_status_widget.dart';
 
 // import '../../audio_popup/audio_popup_screen.dart';
 // AUDIO FEATURE REMOVED - Audio controller import commented out
@@ -34,11 +36,49 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final HomeController controller = Get.isRegistered()
       ? Get.find<HomeController>()
       : Get.put(HomeController());
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Refresh streak data when screen becomes active
+    _refreshStreakData();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+
+    if (state == AppLifecycleState.resumed) {
+      // App became active, refresh streak data
+      _refreshStreakData();
+    }
+  }
+
+  void _refreshStreakData() {
+    try {
+      final streakController = Get.find<StreakController>();
+      streakController.refreshStreakData();
+    } catch (e) {
+      // StreakController might not be initialized yet
+    }
+  }
 
   final bundles = [
     BundleModel(
@@ -78,13 +118,16 @@ class _HomeScreenState extends State<HomeScreen> {
         body: RefreshIndicator(
           onRefresh: () async {
             await controller.refreshHomeData();
+            // Also refresh streak data
+            _refreshStreakData();
           },
           child: CustomScrollView(
             slivers: [
               const CustomSliverAppBar(
                 showLanguageDropdown: false,
                 height: 90,
-                showLeading: true,showNotification: true,
+                showLeading: true,
+                showNotification: true,
                 showDivider: true,
               ),
               SliverToBoxAdapter(
@@ -155,8 +198,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     SizedBox(height: 10.h),
-
-
 
                     Obx(() {
                       if (controller.isLoadingFreeSummaries.value &&
@@ -263,7 +304,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             shrinkWrap: true,
                             itemCount: controller.continueReadingBooks.length,
                             itemBuilder: (context, index) {
-
                               final data =
                                   controller.continueReadingBooks[index];
 
@@ -401,10 +441,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 print(controller.bundles[index].badge!.image);
                                 return GestureDetector(
                                   onTap: () {
-                                    Get.to(() =>
-                                        OngoingBundleScreen(bundle: controller.bundles[index]));
+                                    Get.to(() => OngoingBundleScreen(
+                                        bundle: controller.bundles[index]));
                                   },
-                                  child: BundlesWidget(bundle: controller.bundles[index]),
+                                  child: BundlesWidget(
+                                      bundle: controller.bundles[index]),
                                 );
                               },
                             ),

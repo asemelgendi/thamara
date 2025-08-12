@@ -10,8 +10,10 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:thamra/controllers/user_controller.dart';
 import 'package:thamra/controllers/connectivity_controller.dart';
+import 'package:thamra/controllers/streak_controller.dart';
 import 'package:thamra/services/notifications/firebase_messaging_service.dart';
 import 'package:thamra/services/notifications/local_notifications_service.dart';
+import 'package:thamra/services/offline_sync_service.dart';
 import 'package:thamra/utils/app_colors.dart';
 import 'package:thamra/utils/localization_service.dart';
 import 'package:thamra/views/onboarding/start_screen.dart';
@@ -28,6 +30,7 @@ Future<void> main() async {
   Get.put(UserController());
   Get.put(ThemeController());
   Get.put(ConnectivityController());
+  Get.put(StreakController());
   await dotenv.load(fileName: ".env");
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -43,6 +46,10 @@ Future<void> main() async {
   init();
   Stripe.publishableKey = dotenv.env['STRIPE_PUBLISHABLE_KEY']!;
   await Stripe.instance.applySettings();
+
+  // Initialize offline sync service
+  final offlineSyncService = OfflineSyncService();
+  await offlineSyncService.initialize();
 
   runApp(const MyApp());
 }
@@ -82,6 +89,22 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         FirebaseMessagingService.instance().markAppAsReady();
         log('App marked as ready for navigation');
       });
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+
+    if (state == AppLifecycleState.resumed) {
+      // App became active, refresh streak data
+      try {
+        final streakController = Get.find<StreakController>();
+        streakController.refreshStreakData();
+        log('App resumed - refreshing streak data');
+      } catch (e) {
+        log('Failed to refresh streak data on app resume: $e');
+      }
     }
   }
 

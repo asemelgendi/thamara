@@ -49,9 +49,7 @@ class CustomSliverAppBar extends StatelessWidget {
     final LanguageController languageController = Get.put(LanguageController());
     final UserController controller =
         Get.isRegistered() ? Get.find() : Get.put(UserController());
-    StreakController streakController = Get.isRegistered()
-        ? Get.find<StreakController>()
-        : Get.put(StreakController());
+    final StreakController streakController = Get.find<StreakController>();
     return Obx(() => SliverAppBar(
           automaticallyImplyLeading: false,
           backgroundColor: AppColors.screenBackgroundColor,
@@ -71,26 +69,27 @@ class CustomSliverAppBar extends StatelessWidget {
                       mainAxisAlignment: showBookImage
                           ? MainAxisAlignment.spaceBetween
                           : MainAxisAlignment.center,
-                      children: [            if (showNotification )
-                        Padding(
-                          padding: EdgeInsets.only(
-                            top: 40.h,
-                            left: 20.w,
-                            right: 21.w,
-                          ),
-                          child: GestureDetector(
-                            onTap: () {
-                              //   LocalStorageService.clearUserAndTokenFromPrefs();
-                              //    Get.to(() => SignInScreen());
-                             Get.to(() => NotificationScreen());
-                            },
-                            child: Icon(
-                              Icons.notifications,
-                              size: 28.r,
-                              color: AppColors.primaryColor,
+                      children: [
+                        if (showNotification)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              top: 40.h,
+                              left: 20.w,
+                              right: 21.w,
+                            ),
+                            child: GestureDetector(
+                              onTap: () {
+                                //   LocalStorageService.clearUserAndTokenFromPrefs();
+                                //    Get.to(() => SignInScreen());
+                                Get.to(() => NotificationScreen());
+                              },
+                              child: Icon(
+                                Icons.notifications,
+                                size: 28.r,
+                                color: AppColors.primaryColor,
+                              ),
                             ),
                           ),
-                        ),
                         Padding(
                           padding: EdgeInsets.only(
                             top: 40.h,
@@ -192,6 +191,10 @@ class CustomSliverAppBar extends StatelessWidget {
                               onTap: () {
                                 Get.to(() => StreakScreen());
                               },
+                              onLongPress: () {
+                                // Debug: Test streak update
+                                streakController.testStreakUpdate();
+                              },
                               child: Stack(
                                 children: [
                                   Padding(
@@ -210,17 +213,16 @@ class CustomSliverAppBar extends StatelessWidget {
                                   Positioned(
                                     bottom: 0.w,
                                     right: 20.w,
-                                    child: Text(
-                                      '${streakController.streakCount.value}',
-                                      style: GoogleFonts.cairo(
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 16.sp,
-                                          color: AppColors.headingGreen),
-                                    ),
+                                    child: Obx(() => Text(
+                                          '${streakController.streakCount.value}',
+                                          style: GoogleFonts.cairo(
+                                              fontWeight: FontWeight.w800,
+                                              fontSize: 16.sp,
+                                              color: AppColors.headingGreen),
+                                        )),
                                   )
                                 ],
                               )),
-
                       ],
                     ),
                     if (iscome == true && controller.user.value.isSubscribed)
@@ -238,6 +240,7 @@ class CustomSliverAppBar extends StatelessWidget {
                         child: Divider(
                           color: AppColors.primaryColor,
                           thickness: 1.h,
+                          height: 12.h,
                         ),
                       ),
                   ],

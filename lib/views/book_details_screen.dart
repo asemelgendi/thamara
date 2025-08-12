@@ -73,25 +73,36 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 children: [
                   Image.network(
                     (widget.booksModel.image != null &&
-                        widget.booksModel.image!.isNotEmpty)
+                            widget.booksModel.image!.isNotEmpty)
                         ? widget.booksModel.image!
                         : 'https://plus.unsplash.com/premium_photo-1669652639337-c513cc42ead6?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
                     width: double.infinity,
                     height: 300.h,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
+                      // return Container(
+                      // width: double.infinity,
+                      // height: 300.h,
+                      //   color: Colors.grey[300],
+                      //   alignment: Alignment.center,
+                      //   child: Text(
+                      //     "Can't load image",
+                      //     style: GoogleFonts.cairo(
+                      //       fontSize: 16.sp,
+                      //       color: Colors.black54,
+                      //       fontWeight: FontWeight.w600,
+                      //     ),
+                      //   ),
+                      // );
                       return Container(
                         width: double.infinity,
                         height: 300.h,
                         color: Colors.grey[300],
-                        alignment: Alignment.center,
-                        child: Text(
-                          "Can't load image",
-                          style: GoogleFonts.cairo(
-                            fontSize: 16.sp,
-                            color: Colors.black54,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        child: Image.asset(
+                          'assets/icons/no-books-icon.png',
+                          width: 60.w,
+                          height: 60.h,
+                          fit: BoxFit.contain,
                         ),
                       );
                     },
@@ -115,9 +126,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                           Expanded(
                             child: Builder(
                               builder: (_) {
-                                final bool isPremiumBook = widget.booksModel.isPremium == true;
-                                final bool isUserSubscribed = Get.find<UserController>().isSubscribed;
-                                final bool isLocked = isPremiumBook && !isUserSubscribed;
+                                final bool isPremiumBook =
+                                    widget.booksModel.isPremium == true;
+                                final bool isUserSubscribed =
+                                    Get.find<UserController>().isSubscribed;
+                                final bool isLocked =
+                                    isPremiumBook && !isUserSubscribed;
                                 return CustomButtonWidget(
                                   borderRadius: 30,
                                   height: 40.h,
@@ -125,19 +139,20 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                                   onPressed: isLocked
                                       ? null
                                       : () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => ReadingScreen(
-                                          book: widget.booksModel,
-                                          pagesAfter: pagesAfter,
-                                          pagesBefore: pagesBefore,
-                                          bundleId: widget.bundleId ?? 0,
-                                          currentPage: widget.pageNo ?? 0,
-                                        ),
-                                      ),
-                                    );
-                                  },
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  ReadingScreen(
+                                                book: widget.booksModel,
+                                                pagesAfter: pagesAfter,
+                                                pagesBefore: pagesBefore,
+                                                bundleId: widget.bundleId ?? 0,
+                                                currentPage: widget.pageNo ?? 0,
+                                              ),
+                                            ),
+                                          );
+                                        },
                                   backgroundColor: isLocked
                                       ? AppColors.primaryColor.withOpacity(0.4)
                                       : AppColors.primaryColor,
@@ -170,8 +185,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                     ),
                   ),
                 ],
-              )
-,
+              ),
 
               SizedBox(height: 50.h),
               Padding(
@@ -342,8 +356,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                     // Todo Section
 
                     SizedBox(height: 12.h),
-
-
                   ],
                 ),
               ),
@@ -353,9 +365,4 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
       ),
     );
   }
-
-
-
-
-
 }
