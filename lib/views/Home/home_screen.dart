@@ -6,6 +6,8 @@ import 'package:google_fonts/google_fonts.dart';
 // import 'package:thamra/audio_popup/audio_popup_screen.dart';
 import 'package:thamra/controllers/home_controller.dart';
 import 'package:thamra/controllers/streak_controller.dart';
+import 'package:thamra/controllers/user_controller.dart';
+import 'package:thamra/helpers/connectivity_helper.dart';
 import 'package:thamra/models/book_category_model.dart';
 import 'package:thamra/models/bundle_model.dart';
 import 'package:thamra/utils/app_colors.dart';
@@ -41,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final HomeController controller = Get.isRegistered()
       ? Get.find<HomeController>()
       : Get.put(HomeController());
+  final UserController userController = Get.find<UserController>();
 
   @override
   void initState() {
@@ -57,16 +60,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Refresh streak data when screen becomes active
     _refreshStreakData();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-
     if (state == AppLifecycleState.resumed) {
-      // App became active, refresh streak data
       _refreshStreakData();
     }
   }
@@ -110,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     controller.fetchBooksEducation();
 
     return WillPopScope(
-      onWillPop: () async => false, // Prevent back navigation
+      onWillPop: () async => false,
       child: Scaffold(
         backgroundColor: AppColors.screenBackgroundColor,
         key: _scaffoldKey,
@@ -118,11 +118,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         body: RefreshIndicator(
           onRefresh: () async {
             await controller.refreshHomeData();
-            // Also refresh streak data
             _refreshStreakData();
           },
           child: CustomScrollView(
             slivers: [
+           
               const CustomSliverAppBar(
                 showLanguageDropdown: false,
                 height: 90,
@@ -134,6 +134,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Visible Categories Section
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 21.0.w),
                       child: Text(
@@ -161,13 +162,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         );
                       }
                       if (controller.visibleCategories.isEmpty) {
-                        return const Center(child: Text('لا توجد كتب مجانية '));
+                        return const Center(child: Text('لا توجد فئات متاحة'));
                       }
                       return Padding(
                         padding: EdgeInsets.symmetric(
                             horizontal: 10.0.w, vertical: 10.h),
                         child: SizedBox(
-                          // height: 168.h,
                           height: 175.h,
                           child: ListView.builder(
                             scrollDirection: Axis.horizontal,
@@ -186,10 +186,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       );
                     }),
                     SizedBox(height: 18.h),
+                    // Free Summaries / All Books Section
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 21.0.w),
                       child: Text(
-                        'free_summaries'.tr,
+                        userController.isSubscribed && ConnectivityHelper.isConnected
+                            ? 'all_books'.tr
+                            : 'free_summaries'.tr,
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.w700,
                           fontSize: 18.sp,
@@ -198,7 +201,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                     ),
                     SizedBox(height: 10.h),
-
                     Obx(() {
                       if (controller.isLoadingFreeSummaries.value &&
                           controller.freeBooks.isEmpty) {
@@ -214,13 +216,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         );
                       }
                       if (controller.freeBooks.isEmpty) {
-                        return const Center(child: Text('لا توجد كتب مجانية'));
+                        return Center(
+                          child: Text(
+                            ConnectivityHelper.isConnected
+                                ? 'لا توجد كتب متاحة'
+                                : 'لا توجد كتب مجانية محفوظة للعرض دون اتصال',
+                          ),
+                        );
                       }
                       return Padding(
                         padding: EdgeInsets.symmetric(
                             horizontal: 10.0.w, vertical: 10.h),
                         child: SizedBox(
-                          // height: 168.h,
                           height: 175.h,
                           child: ListView.builder(
                             scrollDirection: Axis.horizontal,
@@ -245,6 +252,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       );
                     }),
                     SizedBox(height: 18.h),
+                    // Continue Reading Section
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 21.0.w),
                       child: Text(
@@ -304,13 +312,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             shrinkWrap: true,
                             itemCount: controller.continueReadingBooks.length,
                             itemBuilder: (context, index) {
-                              final data =
-                                  controller.continueReadingBooks[index];
-
-                              final currentPage =
-                                  controller.currentPageNo[index] ?? 0;
-                              final totalPages =
-                                  int.tryParse(data.pages ?? '1') ?? 1;
+                              final data = controller.continueReadingBooks[index];
+                              final currentPage = controller.currentPageNo[index] ?? 0;
+                              final totalPages = int.tryParse(data.pages ?? '1') ?? 1;
 
                               return Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 6.w),
@@ -336,29 +340,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                             width: double.infinity,
                                             decoration: BoxDecoration(
                                               color: Colors.grey[200],
-                                              borderRadius:
-                                                  BorderRadius.circular(6.r),
+                                              borderRadius: BorderRadius.circular(6.r),
                                             ),
                                           ),
                                           LayoutBuilder(
-                                            builder: (BuildContext context,
-                                                BoxConstraints constraints) {
-                                              double percentage = currentPage ==
-                                                      0
+                                            builder: (BuildContext context, BoxConstraints constraints) {
+                                              double percentage = currentPage == 0
                                                   ? 0
-                                                  : (currentPage / totalPages) *
-                                                      100;
-                                              double progressWidth =
-                                                  (percentage / 100) *
-                                                      constraints.maxWidth;
+                                                  : (currentPage / totalPages) * 100;
+                                              double progressWidth = (percentage / 100) * constraints.maxWidth;
                                               return Container(
                                                 height: 6.h,
                                                 width: progressWidth,
                                                 decoration: BoxDecoration(
                                                   color: AppColors.primaryColor,
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          6.r),
+                                                  borderRadius: BorderRadius.circular(6.r),
                                                 ),
                                               );
                                             },
@@ -383,6 +379,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                       );
                     }),
+                    // Explore Bundles Section
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 21.0.w),
                       child: Text(
@@ -420,8 +417,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         onNotification: (scrollNotification) {
                           if (scrollNotification is ScrollEndNotification &&
                               scrollNotification.metrics.pixels >=
-                                  scrollNotification.metrics.maxScrollExtent -
-                                      50 &&
+                                  scrollNotification.metrics.maxScrollExtent - 50 &&
                               !controller.isLoadingBundles.value &&
                               !controller.isLastBundlePage.value) {
                             controller.fetchBundles();
@@ -438,7 +434,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               shrinkWrap: true,
                               itemCount: controller.bundles.length,
                               itemBuilder: (context, index) {
-                                print(controller.bundles[index].badge!.image);
                                 return GestureDetector(
                                   onTap: () {
                                     Get.to(() => OngoingBundleScreen(
@@ -453,7 +448,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                       );
                     }),
-                    // SizedBox(height: 15.h,),
+                    // Education Books Section
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 25.w),
                       child: Row(
@@ -469,9 +464,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ],
                       ),
                     ),
-                    SizedBox(
-                      height: 5.h,
-                    ),
+                    SizedBox(height: 5.h),
                     Obx(() {
                       if (controller.isLoading.value) {
                         return SizedBox(
@@ -490,7 +483,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 40.w),
                             child: Text(
-                              "لم يتم العثور على كتب تعليمية.",
+                              ConnectivityHelper.isConnected
+                                  ? "لم يتم العثور على كتب تعليمية."
+                                  : "لا توجد كتب تعليمية مجانية محفوظة للعرض دون اتصال.",
                               style: TextStyle(fontSize: 16),
                             ),
                           ),
@@ -506,14 +501,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             shrinkWrap: true,
                             itemCount: controller.cat1Books.length,
                             itemBuilder: (context, index) {
-                              final category = controller.cat1Books[index];
+                              final book = controller.cat1Books[index];
                               return Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 6.w),
                                 child: BookShowWidget(
-                                  book: category,
+                                  book: book,
                                   onTap: () {
-                                    Get.to(() => BookDetailsScreen(
-                                        booksModel: category));
+                                    Get.to(() =>
+                                        BookDetailsScreen(booksModel: book));
                                   },
                                 ),
                               );
@@ -522,9 +517,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                       );
                     }),
-                    SizedBox(
-                      height: 15.h,
-                    ),
+                    SizedBox(height: 15.h),
+                    // Leadership Books Section
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 25.w),
                       child: Row(
@@ -540,9 +534,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ],
                       ),
                     ),
-                    SizedBox(
-                      height: 5.h,
-                    ),
+                    SizedBox(height: 5.h),
                     Obx(() {
                       if (controller.isLoading.value) {
                         return SizedBox(
@@ -564,7 +556,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 40.w),
                             child: Text(
-                              "لم يتم العثور على كتب قيادية.",
+                              ConnectivityHelper.isConnected
+                                  ? "لم يتم العثور على كتب قيادية."
+                                  : "لا توجد كتب قيادية مجانية محفوظة للعرض دون اتصال.",
                               style: TextStyle(fontSize: 16),
                             ),
                           ),
@@ -581,14 +575,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             shrinkWrap: true,
                             itemCount: controller.cat2Books.length,
                             itemBuilder: (context, index) {
-                              final category = controller.cat2Books[index];
+                              final book = controller.cat2Books[index];
                               return Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 6.w),
                                 child: BookShowWidget(
-                                  book: category,
+                                  book: book,
                                   onTap: () {
-                                    Get.to(() => BookDetailsScreen(
-                                        booksModel: category));
+                                    Get.to(() =>
+                                        BookDetailsScreen(booksModel: book));
                                   },
                                 ),
                               );
@@ -597,7 +591,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                       );
                     }),
-                    SizedBox(height: 20.h),
                     SizedBox(height: 20.h),
                   ],
                 ),
@@ -609,7 +602,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 }
-
 class BookCategoriesWidget extends StatelessWidget {
   final BookCategoryModel bookCategoryModel;
 

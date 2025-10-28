@@ -180,30 +180,36 @@ class BookCacheService {
   }
 
   /// Get all cached books
-  Future<List<BooksModel>> getAllCachedBooks() async {
-    try {
-      final prefs = await _preferences;
-      final cachedData = prefs.getString(_allBooksKey);
+ Future<List<BooksModel>> getAllCachedBooks({bool freeOnly = false}) async {
+  try {
+    final prefs = await _preferences;
+    final cachedData = prefs.getString(_allBooksKey);
 
-      if (cachedData != null) {
-        final cacheEntry = jsonDecode(cachedData) as Map<String, dynamic>;
-        final booksJson = cacheEntry['books'] as List? ?? [];
-        final books = booksJson
-            .map((json) => _bookFromJson(json))
-            .where((book) => book != null)
-            .cast<BooksModel>()
-            .toList();
-        log('Retrieved ${books.length} books from all books cache',
-            name: 'BookCache');
-        return books;
+    if (cachedData != null) {
+      final cacheEntry = jsonDecode(cachedData) as Map<String, dynamic>;
+      final booksJson = cacheEntry['books'] as List? ?? [];
+      final books = booksJson
+          .map((json) => _bookFromJson(json))
+          .where((book) => book != null)
+          .cast<BooksModel>()
+          .toList();
+      
+      if (freeOnly) {
+        final freeBooks = books.where((book) => book.isPremium == false).toList();
+        log('Retrieved ${freeBooks.length} free books from all books cache', name: 'BookCache');
+        return freeBooks;
       }
-      log('No all books cache found', name: 'BookCache');
-      return [];
-    } catch (e) {
-      log('Failed to get all cached books: $e', name: 'BookCache');
-      return [];
+      
+      log('Retrieved ${books.length} books from all books cache', name: 'BookCache');
+      return books;
     }
+    log('No all books cache found', name: 'BookCache');
+    return [];
+  } catch (e) {
+    log('Failed to get all cached books: $e', name: 'BookCache');
+    return [];
   }
+}
 
   /// Advanced search in cached books
   Future<List<BooksModel>> searchCachedBooks({
